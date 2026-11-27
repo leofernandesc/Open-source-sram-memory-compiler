@@ -52,7 +52,7 @@ def clamp_pwl(line: str, cut_ns: float) -> str:
     return prefix + 'PWL(' + ' '.join(f'{t:g}n {v:g}' for t, v in before) + ')'
 
 
-def prepare(corner: str, mode: str, threads: int = 1) -> Path:
+def prepare(corner: str, mode: str, threads: int = 1, output_root: Path = OUTPUT) -> Path:
     source = SOURCE / corner
     pre = json.loads((source / 'preflight.json').read_text())
     assert pre['gate'] == 'READY' and pre['topology'] == 'PHYSICAL_V6_READY'
@@ -61,7 +61,7 @@ def prepare(corner: str, mode: str, threads: int = 1) -> Path:
     for name, expected in pre['outputs'].items():
         assert sha(source / name) == expected, name
     assert 1 <= threads <= 16
-    destination = OUTPUT / (f'threads{threads}' if threads != 1 else '') / mode / corner
+    destination = output_root / (f'threads{threads}' if threads != 1 else '') / mode / corner
     destination.mkdir(parents=True, exist_ok=False)
     for name in ('binding.spice', 'fabric.spice', 'model_hashes.json'):
         shutil.copyfile(source / name, destination / name)
@@ -163,7 +163,7 @@ def run(folder: Path) -> dict:
             with (folder / 'ngspice.log').open('xb') as log:
                 result = subprocess.run([NGSPICE, '-n', '-b', 'bench.spice'], cwd=folder, stdin=subprocess.DEVNULL,
                                         stdout=log, stderr=subprocess.STDOUT, timeout=7200,
-                                        env={**os.environ, 'OMP_NUM_THREADS': str(receipt['threads'])})
+                                        env={**os.environ, 'OMP_NUM_THREADS': str(receipt.get('threads', 1))})
     except (OSError, subprocess.TimeoutExpired) as error:
         receipt['status'] = 'INCONCLUSIVE'
         receipt['error'] = str(error)
@@ -198,13 +198,15 @@ def main() -> None:
     parser.add_argument('mode', choices=('idle', 'static'))
     parser.add_argument('corner', choices=('TT', 'SS', 'FF'))
     parser.add_argument('--threads', type=int, default=1)
+    parser.add_argument('--output-root', type=Path, default=OUTPUT,
+                        help='New evidence directory; never overwrite an interrupted run')
     group = parser.add_mutually_exclusive_group()
     group.add_argument('--prepare-only', action='store_true')
     group.add_argument('--run-prepared', action='store_true')
     args = parser.parse_args()
-    folder = OUTPUT / (f'threads{args.threads}' if args.threads != 1 else '') / args.mode / args.corner
+    folder = args.output_root / (f'threads{args.threads}' if args.threads != 1 else '') / args.mode / args.corner
     if not args.run_prepared:
-        folder = prepare(args.corner, args.mode, args.threads)
+        folder = prepare(args.corner, args.mode, args.threads, args.output_root)
         print(f'PREPARED {folder}', flush=True)
     if not args.prepare_only:
         result = run(folder)
