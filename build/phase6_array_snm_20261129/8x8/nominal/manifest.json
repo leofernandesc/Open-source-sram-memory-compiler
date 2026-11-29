@@ -1,0 +1,240 @@
+{
+  "scope": "BARE_ARRAY_EXTRACTED_MOS_CLAMPED_TERMINALS",
+  "status": "PROVISIONAL",
+  "vdd_v": 1.8,
+  "temp_c": 27,
+  "step_v": 0.001,
+  "cell": {
+    "rows": 8,
+    "cols": 8,
+    "row": 4,
+    "bit": 4,
+    "nodes": {
+      "q": "a_14465_12224#",
+      "qb": "a_14417_12136#",
+      "wl": "WL4",
+      "bl": "BL4",
+      "blb": "BLB4",
+      "vdd": "VDD",
+      "vss": "VSS"
+    },
+    "devices": [
+      {
+        "original": [
+          "X29",
+          "a_14417_12136#",
+          "WL4",
+          "BLB4",
+          "VSS",
+          "sky130_fd_pr__nfet_01v8",
+          "ad=0.174",
+          "pd=1.78",
+          "as=0.174",
+          "ps=1.78",
+          "w=0.6",
+          "l=0.15"
+        ],
+        "terminals": [
+          "qb",
+          "wl",
+          "blb",
+          "vss"
+        ]
+      },
+      {
+        "original": [
+          "X70",
+          "a_14465_12224#",
+          "a_14417_12136#",
+          "VDD",
+          "VDD",
+          "sky130_fd_pr__pfet_01v8",
+          "ad=0.1218",
+          "pd=1.42",
+          "as=0.1218",
+          "ps=1.42",
+          "w=0.42",
+          "l=0.15"
+        ],
+        "terminals": [
+          "q",
+          "qb",
+          "vdd",
+          "vdd"
+        ]
+      },
+      {
+        "original": [
+          "X173",
+          "a_14417_12136#",
+          "a_14465_12224#",
+          "VDD",
+          "VDD",
+          "sky130_fd_pr__pfet_01v8",
+          "ad=0.1218",
+          "pd=1.42",
+          "as=0.1218",
+          "ps=1.42",
+          "w=0.42",
+          "l=0.15"
+        ],
+        "terminals": [
+          "qb",
+          "q",
+          "vdd",
+          "vdd"
+        ]
+      },
+      {
+        "original": [
+          "X178",
+          "a_14465_12224#",
+          "a_14417_12136#",
+          "VSS",
+          "VSS",
+          "sky130_fd_pr__nfet_01v8",
+          "ad=0.3654",
+          "pd=3.1",
+          "as=0.3654",
+          "ps=3.1",
+          "w=1.26",
+          "l=0.15"
+        ],
+        "terminals": [
+          "q",
+          "qb",
+          "vss",
+          "vss"
+        ]
+      },
+      {
+        "original": [
+          "X281",
+          "a_14465_12224#",
+          "WL4",
+          "BL4",
+          "VSS",
+          "sky130_fd_pr__nfet_01v8",
+          "ad=0.174",
+          "pd=1.78",
+          "as=0.174",
+          "ps=1.78",
+          "w=0.6",
+          "l=0.15"
+        ],
+        "terminals": [
+          "q",
+          "wl",
+          "bl",
+          "vss"
+        ]
+      },
+      {
+        "original": [
+          "X301",
+          "a_14417_12136#",
+          "a_14465_12224#",
+          "VSS",
+          "VSS",
+          "sky130_fd_pr__nfet_01v8",
+          "ad=0.3654",
+          "pd=3.1",
+          "as=0.3654",
+          "ps=3.1",
+          "w=1.26",
+          "l=0.15"
+        ],
+        "terminals": [
+          "qb",
+          "q",
+          "vss",
+          "vss"
+        ]
+      }
+    ],
+    "source_receipt_sha256": "90425f70e71e0e2c7f96f818d35a77957743e1b90d3debb3b02a9721118f7c61",
+    "stream_receipt_sha256": "0d3ca7d883ee50e2dbb091023d235a3304b9cce80d503a4f8f4202cb464bc755",
+    "gds_sha256": "934380bfe3efbeb8711fe6e85c2b161a588fb1c18f364cd97f172ec26917c158",
+    "spice_sha256": "2423f65ce0c2b590fb2924f3b7e4ea2d3b8b4815601124b94f014125d65e9c38"
+  },
+  "cases": [
+    {
+      "mode": "hold",
+      "corner": "tt",
+      "seed": 1001
+    },
+    {
+      "mode": "hold",
+      "corner": "ss",
+      "seed": 1002
+    },
+    {
+      "mode": "hold",
+      "corner": "ff",
+      "seed": 1003
+    },
+    {
+      "mode": "read",
+      "corner": "tt",
+      "seed": 1001
+    },
+    {
+      "mode": "read",
+      "corner": "ss",
+      "seed": 1002
+    },
+    {
+      "mode": "read",
+      "corner": "ff",
+      "seed": 1003
+    }
+  ],
+  "selection": "row=rows//2, bit=cols//2; center cell selected before simulation",
+  "model_config": {
+    "path": "/opt/pdks/sky130A/libs.tech/combined/continuous/sky130.lib.spice",
+    "resolved": "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/sky130.lib.spice",
+    "sections": {
+      "ff": {
+        "mismatch": 0,
+        "global_process": 0,
+        "fet_parameters": "parameters_fet_ff.spice"
+      },
+      "ss": {
+        "mismatch": 0,
+        "global_process": 0,
+        "fet_parameters": "parameters_fet_ss.spice"
+      },
+      "tt": {
+        "mismatch": 0,
+        "global_process": 0,
+        "fet_parameters": "parameters_fet_tt.spice"
+      }
+    },
+    "sha256": {
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/sky130.lib.spice": "c7e9fe87ffc2685bc56da02f92cd48b1403a5e9da85cc7978027fb0ca347d581",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_fet_tt.spice": "1079c5af023f59628e61e4749be70e94d165c9dde71b93b8da63cbf7a857f35f",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_res_nom.spice": "bc2401ac75547b56a48cf11c1ab5dedb37c72d518a8ef3d5abf5d2cdea083be6",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_cap_nom.spice": "74a1f0933e3220061816ba11b15a2192760a1c95e250e67ffd1bde6b8a5e5ae9",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/models_global.spice": "ac9df6f40a23e46d0aa65268e3006915e6da4e398017b562afbd17ce1d9e171f",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/models_fet.spice": "18be82d04a5a300410475eda3bb4f569b2fe092d9accdc4215ec7179b1894f18",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/models_bjt.spice": "dddf98199f127049c8f4386ee3e2e173a9098d0a4916be93055eb394d2a4555d",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/models_diodes.spice": "afdcf7595bee58671b42d06647dc525da132e03d0891589d86af296f93bdaebf",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/models_resistors.spice": "d406fec360a7a35e473b7ce260c5b5f0ad75c95faa26d1d24fb2aa32d2f1ae6f",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/models_capacitors.spice": "c31dc25abbb8948f2cbc0173e2dcd6eeaabb621d8d3aa7f017c15a89486293df",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_fet_sf.spice": "20be6d9570a0a3cde62f94e3c5771e907cff5862d2167dd3bbe404e17bc35a7b",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_fet_ff.spice": "b02aa2816444bc5f2c053c7ed35f178c344d03db914082df7c8556a4380aaf3e",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_fet_ss.spice": "1ddb06ebec4e73ea630b9e6ae759db3410ee04da3678ace417cb3aa28e4f7880",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_fet_fs.spice": "1f77a3d84a81d6c1fda2e3baf9c703d7a5b9e770937b4f5fb5122026db8a6a4c",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_res_low.spice": "b75c5714f065f65be8b052338f9aa7418d69f005d64803e77e7735064715c238",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_cap_low.spice": "96ebe0bbb20519295bc7a23e29a388586bd249edd03e73c495dc032652f7fa76",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_res_high.spice": "a776f09e5a7177c9450b7d05daa324261e2f133e78ece987f85be430787dc8be",
+      "/opt/pdks/volare/sky130/versions/0fe599b2afb6708d281543108caf8310912f54af/sky130A/libs.tech/combined/continuous/parameters_cap_high.spice": "9aae3a661e7d9ba2ce151e5cca728a2ddc14ee8d73cd19717ed331016918d376"
+    }
+  },
+  "source_sha256": "77d221f9bdf8d58179626d94b6c185a659ffa6721eb34efb11a75388f6432a1b",
+  "runner_sha256": "7dd1a5db09d675f446b951bf68528e6f7cc69e29fb659649637be4b7f2a5bea8",
+  "measurement_sha256": "312927adb71f467f150de55024a8ff9607f88ae86c57bab77dc719a12a6235b2",
+  "template_sha256": "243fa0a8c6e4f749551515c8fd31755453fb6a142abf4fab6d51064013264498",
+  "ngspice_version": "******\n** ngspice-44.2 : Circuit level simulation program\n** Compiled with KLU Direct Linear Solver\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2024, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at http://ngspice.sourceforge.net/bugrep.html\n** Creation Date: Tue Mar 17 20:34:29 UTC 2026\n******\n",
+  "limitation": "Local ideal clamps; bare array geometry, no distributed RC or peripheral qualification; mismatch only, no yield claim."
+}

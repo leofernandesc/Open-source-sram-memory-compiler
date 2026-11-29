@@ -1,0 +1,23 @@
+* Two independent inverter VTCs for mismatch butterfly SNM.
+.title bitcell_hold_mismatch_tt_mm_20047
+.options seed=20047 seedinfo
+.lib "/opt/pdks/sky130A/libs.tech/combined/continuous/sky130.lib.spice" tt_mm
+.temp 27
+VDD vdd 0 1.8
+VIN in 0 0
+X64 out_r in vdd vdd sky130_fd_pr__pfet_01v8 ad=0.1218 pd=1.42 as=0.1218 ps=1.42 w=0.42 l=0.15
+X73 out_l in 0 0 sky130_fd_pr__nfet_01v8 ad=0.3654 pd=3.1 as=0.3654 ps=3.1 w=1.26 l=0.15
+X504 out_l 0 vdd 0 sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0.174 ps=1.78 w=0.6 l=0.15
+X593 out_r in 0 0 sky130_fd_pr__nfet_01v8 ad=0.3654 pd=3.1 as=0.3654 ps=3.1 w=1.26 l=0.15
+X1032 out_r 0 vdd 0 sky130_fd_pr__nfet_01v8 ad=0.174 pd=1.78 as=0.174 ps=1.78 w=0.6 l=0.15
+X1208 out_l in vdd vdd sky130_fd_pr__pfet_01v8 ad=0.1218 pd=1.42 as=0.1218 ps=1.42 w=0.42 l=0.15
+.options ngbehavior=ps reltol=1e-6 vabstol=1e-9 iabstol=1e-12
+.dc VIN 0 1.8 0.001
+.control
+run
+set wr_singlescale
+set wr_vecnames
+wrdata vtc.dat v(in) v(out_l) v(out_r)
+quit
+.endc
+.end
