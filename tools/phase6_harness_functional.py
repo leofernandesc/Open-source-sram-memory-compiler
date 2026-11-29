@@ -21,15 +21,26 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def make_deck(depth: int, corner: str) -> tuple[str, list[dict]]:
+def selected_rows(depth: int, rows: list[int] | None = None) -> list[int]:
+    result = list(range(depth)) if rows is None else list(rows)
+    if not result or len(set(result)) != len(result) or any(row < 0 or row >= depth for row in result):
+        raise ValueError('Rows must be unique addresses within the selected depth')
+    return result
+
+
+def make_deck(depth: int, corner: str, rows: list[int] | None = None,
+              solver: str = 'sparse') -> tuple[str, list[dict]]:
+    rows = selected_rows(depth, rows)
+    if solver not in ('sparse', 'klu'):
+        raise ValueError('Unsupported solver')
     bits = 3 if depth == 8 else 5
     # Every row is written before any read; alternate patterns stress both
     # polarities and every bitline. No storage initial condition is imposed.
     word = lambda row: (0xA7 ^ ((row * 37) & 0xFF))
-    cycles = [('write', row, word(row)) for row in range(depth)]
-    cycles += [('read', row, word(row)) for row in range(depth)]
+    cycles = [('write', row, word(row)) for row in rows]
+    cycles += [('read', row, word(row)) for row in rows]
     cycles += [('idle', 0, 0)] * 2
-    cycles += [('read', row, word(row)) for row in reversed(range(depth))]
+    cycles += [('read', row, word(row)) for row in reversed(rows)]
     signals = {name: [(0., 0.)] for name in
                ('CLK', 'PCLK', 'PRECH', 'SCLK', 'WE', 'WL_EN')}
     signals.update({f'A{bit}': [(0., 0.)] for bit in range(bits)})
@@ -72,6 +83,8 @@ def make_deck(depth: int, corner: str) -> tuple[str, list[dict]]:
              '.include "core.spice"', '.include "capture_ff.spice"',
              '.temp 27', '.options method=gear reltol=1e-4 vabstol=1e-8 iabstol=1e-12',
              'VSS_SRC VSS 0 0', 'VDD_SRC VDD 0 PWL(0 0 1n 1.8)']
+    if solver == 'klu':
+        lines.append('.options klu')
     for name, events in signals.items():
         lines.append(f'V_{name} {name} 0 PWL(' +
                      ' '.join(f'{t:.6g}n {value * 1.8:.6g}' for t, value in events) + ')')
@@ -80,16 +93,20 @@ def make_deck(depth: int, corner: str) -> tuple[str, list[dict]]:
     for bit in range(8):
         lines.append(f'XFF{bit} CLKB DOUT{bit} VSS VSS VDD VDD Q{bit} sky130_fd_sc_hd__dfxtp_1')
         lines.append(f'C_Q{bit} Q{bit} VSS 1f')
-    lines.extend(['.control', 'set noaskquit', 'set wr_singlescale', 'set wr_vecnames',
+    lines.extend(['.save ' + ' '.join(f'v(Q{bit})' for bit in range(8)),
+                  '.control', 'set noaskquit', 'set wr_singlescale', 'set wr_vecnames',
+                  'set num_threads=1',
                   f'tran 10p {10 + 20 * len(cycles)}n 0 10p',
                   'wrdata waveform.dat ' + ' '.join(f'v(Q{bit})' for bit in range(8)),
                   'quit', '.endc', '.end'])
     return '\n'.join(lines) + '\n', samples
 
 
-def prepare(depth: int, corner: str, output: Path) -> None:
+def prepare(depth: int, corner: str, output: Path, rows: list[int] | None = None,
+            solver: str = 'sparse') -> None:
     if depth not in (8, 32) or corner not in ('TT', 'SS', 'FF'):
         raise ValueError('Unsupported dimension/corner')
+    rows = selected_rows(depth, rows)
     source = ROOT / 'build/phase6_harness_20261127' / f'{depth}x8'
     manifest = json.loads((source / 'manifest.json').read_text())
     if manifest['status'] != 'STRUCTURAL_PASS' or manifest['depth'] != depth:
@@ -103,12 +120,15 @@ def prepare(depth: int, corner: str, output: Path) -> None:
     if not match:
         raise ValueError('Missing capture flop')
     (output / 'capture_ff.spice').write_text(match.group(0) + '\n')
-    deck, samples = make_deck(depth, corner)
+    deck, samples = make_deck(depth, corner, rows, solver)
     (output / 'bench.spice').write_text(deck)
     (output / 'samples.json').write_text(json.dumps(samples, indent=2) + '\n')
     (output / 'manifest.json').write_text(json.dumps({
         'status': 'PREPARED', 'scope': 'IDEAL_PHASE_DIAGNOSTIC',
-        'depth': depth, 'corner': corner, 'source_manifest_sha256': sha(source / 'manifest.json'),
+        'depth': depth, 'corner': corner, 'selected_rows': rows,
+        'solver': solver, 'saved_vectors': [f'v(Q{bit})' for bit in range(8)],
+        'coverage': 'FULL' if len(rows) == depth else 'SUBSET',
+        'source_manifest_sha256': sha(source / 'manifest.json'),
         'inputs': {name: sha(output / name) for name in
                    ('core.spice', 'capture_ff.spice', 'bench.spice', 'samples.json')},
         'qualification': 'NOT_CHARACTERIZED'}, indent=2) + '\n')
@@ -119,8 +139,10 @@ def main() -> None:
     parser.add_argument('depth', type=int, choices=(8, 32))
     parser.add_argument('corner', choices=('TT', 'SS', 'FF'))
     parser.add_argument('output', type=Path)
+    parser.add_argument('--rows', nargs='+', type=int, help='Diagnostic subset of row addresses; default is all rows')
+    parser.add_argument('--solver', choices=('sparse', 'klu'), default='sparse')
     args = parser.parse_args()
-    prepare(args.depth, args.corner, args.output)
+    prepare(args.depth, args.corner, args.output, args.rows, args.solver)
     print(args.output)
 
 

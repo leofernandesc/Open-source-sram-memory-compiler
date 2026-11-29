@@ -9,6 +9,7 @@ import json
 import math
 from pathlib import Path
 import re
+from collections import Counter
 
 
 def sha(path: Path) -> str:
@@ -47,8 +48,18 @@ def audit(folder: Path) -> dict:
         raise ValueError('Nonmonotonic waveform')
     samples = json.loads((folder / 'samples.json').read_text())
     reads = [sample for sample in samples if sample['operation'] == 'read']
-    if len(reads) != 2 * depth or {sample['row'] for sample in reads} != set(range(depth)):
+    selected = manifest.get('selected_rows', list(range(depth)))
+    if not selected or len(set(selected)) != len(selected) or any(row < 0 or row >= depth for row in selected):
+        raise ValueError('Invalid selected rows')
+    full = len(selected) == depth
+    coverage = 'FULL' if full else 'SUBSET'
+    if manifest.get('coverage', 'FULL') != coverage:
+        raise ValueError('Incorrect fixture coverage declaration')
+    writes = [sample for sample in samples if sample['operation'] == 'write']
+    if Counter(sample['row'] for sample in reads) != Counter({row: 2 for row in selected}):
         raise ValueError('Incomplete row read coverage')
+    if Counter(sample['row'] for sample in writes) != Counter({row: 1 for row in selected}):
+        raise ValueError('Incomplete row write coverage')
     failures = []
     for sample in reads:
         for bit in range(8):
@@ -57,7 +68,8 @@ def audit(folder: Path) -> dict:
             if (expected and value < 1.44) or (not expected and value > .36):
                 failures.append({'row': sample['row'], 'bit': bit, 'expected': expected,
                                  'voltage_v': value, 'sample_ns': sample['sample_ns']})
-    return {'status': 'PASS_PHASE_FIXTURE' if not failures else 'FAIL_PHASE_FIXTURE',
+    return {'status': ('PASS_PHASE_FIXTURE' if full else 'PASS_PHASE_SUBSET') if not failures else 'FAIL_PHASE_FIXTURE',
+            'coverage': coverage, 'selected_rows': selected,
             'depth': depth, 'corner': manifest['corner'], 'read_bits': len(reads) * 8,
             'failures': failures[:20], 'failure_count': len(failures),
             'waveform_sha256': sha(folder / 'waveform.dat'),
@@ -73,7 +85,7 @@ def main() -> None:
     result = audit(args.folder)
     (args.folder / 'audit.json').write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))
-    if result['status'] != 'PASS_PHASE_FIXTURE':
+    if result['status'] not in ('PASS_PHASE_FIXTURE', 'PASS_PHASE_SUBSET'):
         raise SystemExit(1)
 
 
