@@ -18,14 +18,15 @@ The [Phase 3 handoff](docs/phase3_handoff_equipe_20261122.md) documents the
 integration history, local-file inventory, checkpoint recovery and remaining
 decisions. The current experimental physical candidate is **v6**, containing
 three StrongARM sense amplifiers (bits 3, 6 and 7) and five original senses.
-Its **250 ns post-layout fixture passed in TT, SS and FF** using one verified
-GDS-bound RC extraction. The integrated 18-cycle regression has **not run**
-on v6, so functional closure is still inconclusive and electrical qualification
-remains `NOT_CHARACTERIZED`.
+Its **250 ns post-layout fixture and integrated 18-cycle regression passed
+in TT, SS and FF**, with 72/72 read bits per corner, using the verified
+GDS-bound RC extraction. See the [P4 technical closure](docs/phase3_p4_validacao_pex_v6_20261125.md).
+Team acceptance of the candidate is pending. P5 timing, power and SNM
+pilots are provisional; the characterization domain, constraint sweeps
+and qualified Liberty remain open. Electrical qualification remains
+`NOT_CHARACTERIZED`.
 
-The exploratory option to use eight StrongARM senses is **not an approved
-architecture or implemented ECO**. The team must decide whether to study it
-before spending time on the integrated regression of the hybrid candidate.
+The eight-StrongARM option remains exploratory.
 See the [transfer quickstart](docs/phase3_transfer_quickstart.md) before
 changing a reconstructed checkout. Large PEX, GDS and waveform checkpoints
 are held in separately hashed ZIP archives, not embedded in this Git branch.
