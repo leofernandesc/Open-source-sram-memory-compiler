@@ -109,7 +109,9 @@ def physical_checks(build, top, ports, expected, output, prefix='candidate'):
     text=run(['magic','-dnull','-noconsole','-rcfile',RC],build,output/'magic.txt',tcl)
     if re.findall(r'^ABUT_DRC=(\d+)$',text,re.M)!=['0']:raise ValueError('Full DRC failed; see native details')
     extracted=(build/'extracted.spice').read_text()
-    header=next((l.split()[2:] for l in extracted.splitlines() if l.lower().startswith('.subckt ')),None)
+    # Magic wraps long formal pin lists onto SPICE continuation lines.
+    unfolded=re.sub(r'\n\+\s*',' ',extracted)
+    header=next((l.split()[2:] for l in unfolded.splitlines() if l.lower().startswith('.subckt ')),None)
     if header is None or set(header)!=set(ports) or len(header)!=len(ports):
         raise ValueError(f'Extracted top has missing/wrong formal ports: {header}')
     normalized,count=normal_mos(extracted,top)
