@@ -16,6 +16,8 @@ module tb_sram_4x8;
 
 `ifdef TEST_WRAPPER
     sram_4x8_wrapper dut (.*);
+`elsif TEST_EXPORTED_MODEL
+    `TEST_EXPORTED_MODEL dut (.*);
 `else
     sram_model #(.DEPTH(DEPTH)) dut (.*);
 `endif

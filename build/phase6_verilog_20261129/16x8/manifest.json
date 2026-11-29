@@ -1,0 +1,93 @@
+{
+  "status": "PASS_BEHAVIORAL_VIEW",
+  "depth": 16,
+  "module": "sram_16x8_wrapper",
+  "physical_identity": null,
+  "qualification": "NOT_CHARACTERIZED",
+  "inputs": {
+    "rtl/sram_model.v": "3c60b89cf12285e9c9ae955bd3c023343c99a7e391fbd1f6e6339a202cab80de",
+    "tb/tb_sram_4x8.sv": "6baa818ae78ad078644d019238451de4046050ef09064c58ad3697f267cd775f",
+    "tb/sram_ref_model.sv": "4ed6874211d334ed2d890fafb05e5fe1b03e471368318ef4c69ba0d492b37b91",
+    "tools/export_sram_verilog.py": "e289f6c782f7bfbb28a3e584689c58321ef5b3ddbf7dffd69ff4186c9261bee6"
+  },
+  "commands": [
+    [
+      "iverilog",
+      "-g2012",
+      "-DTEST_EXPORTED_MODEL=sram_16x8_wrapper",
+      "-s",
+      "tb_sram_4x8",
+      "-Ptb_sram_4x8.DEPTH=16",
+      "-o",
+      "/work/build/phase6_verilog_20261129/16x8/regression.vvp",
+      "/work/build/phase6_verilog_20261129/16x8/sram_16x8.v",
+      "/work/tb/sram_ref_model.sv",
+      "/work/tb/tb_sram_4x8.sv"
+    ],
+    [
+      "vvp",
+      "/work/build/phase6_verilog_20261129/16x8/regression.vvp",
+      "+seed=23063",
+      "+random_ops=2048"
+    ]
+  ],
+  "outputs": {
+    "sram_16x8.v": "4ea4885957557b2dfd5391b16cbd40b00bfccaeea988bfe6638d29f8a6574188",
+    "compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "regression.log": "28399cc5611ba350d652a462c72ccda77f32a889d5a2350160690ec6c60bb398"
+  },
+  "regression": {
+    "depth": 16,
+    "seed": 23063,
+    "random_ops": 2048,
+    "transactions": 5024,
+    "checks": 30931,
+    "control_transitions": 64,
+    "controls": [
+      298,
+      2669,
+      626,
+      269,
+      278,
+      293,
+      285,
+      306
+    ],
+    "read_addresses": [
+      167,
+      180,
+      167,
+      165,
+      168,
+      175,
+      172,
+      169,
+      164,
+      164,
+      161,
+      159,
+      161,
+      166,
+      164,
+      167
+    ],
+    "write_addresses": [
+      39,
+      46,
+      50,
+      35,
+      39,
+      34,
+      33,
+      40,
+      41,
+      41,
+      34,
+      35,
+      35,
+      42,
+      37,
+      45
+    ]
+  }
+}
