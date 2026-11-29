@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit isolated 8/32-row transistor decoder waveforms against pinned inputs."""
+"""Audit isolated 8/16/32-row transistor decoder waveforms against pinned inputs."""
 from __future__ import annotations
 
 import argparse
@@ -40,7 +40,7 @@ def crossing(rows: list[list[float]], column: int, start_ns: float, stop_ns: flo
 
 def audit(folder: Path) -> dict:
     manifest = json.loads((folder / 'manifest.json').read_text())
-    if manifest['status'] != 'EXPERIMENTAL_PREPARED' or manifest['depth'] not in (8, 32):
+    if manifest['status'] != 'EXPERIMENTAL_PREPARED' or manifest['depth'] not in (8, 16, 32):
         raise ValueError('Unexpected experiment identity')
     if any(sha(folder / name) != digest for name, digest in manifest['inputs'].items()):
         raise ValueError('Input hash mismatch')

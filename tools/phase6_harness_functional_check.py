@@ -28,7 +28,7 @@ def at(rows: list[list[float]], times: list[float], instant_ns: float, bit: int)
 def audit(folder: Path) -> dict:
     manifest = json.loads((folder / 'manifest.json').read_text())
     depth = manifest['depth']
-    if manifest['status'] != 'PREPARED' or depth not in (8, 32):
+    if manifest['status'] != 'PREPARED' or depth not in (8, 16, 32):
         raise ValueError('Wrong fixture identity')
     if any(sha(folder / name) != digest for name, digest in manifest['inputs'].items()):
         raise ValueError('Input hash mismatch')

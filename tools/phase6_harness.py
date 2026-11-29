@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble an isolated 8/32-row phase-port electrical harness.
+"""Assemble an isolated 8/16/32-row phase-port electrical harness.
 
 This reuses frozen leaf definitions but contains no public SRAM control,
 v6 sense ECO, layout, parasitics, or dimensional qualification.
@@ -25,9 +25,9 @@ def sha(path: Path) -> str:
 
 
 def graph(depth: int) -> dict:
-    if depth not in (8, 32):
-        raise ValueError('Only 8x8 and 32x8 are specified')
-    bits = 3 if depth == 8 else 5
+    if depth not in (8, 16, 32):
+        raise ValueError('Only 8x8, 16x8 and 32x8 are specified')
+    bits = depth.bit_length() - 1
     instances = []
 
     def put(name: str, cell: str, pins: dict[str, str]) -> None:
@@ -67,7 +67,7 @@ def graph(depth: int) -> dict:
 
 def audit(design: dict) -> dict:
     depth = design['rows']
-    if depth not in (8, 32) or design['bits'] != 8:
+    if depth not in (8, 16, 32) or design['bits'] != 8:
         raise ValueError('Wrong dimension')
     instances = design['instances']
     names = [item['name'] for item in instances]
@@ -120,7 +120,7 @@ def emit(depth: int, output: Path) -> dict:
         formals[name] = item['pins']
     definitions += [LEAF.read_text(), circuit(depth)]
     formals[f'decoder_{depth}'] = ['VDD', 'VSS', 'PCLK',
-                                   *[f'A{i}' for i in range(3 if depth == 8 else 5)],
+                                   *[f'A{i}' for i in range(depth.bit_length() - 1)],
                                    *[f'DEC{i}' for i in range(depth)]]
     hd = HD.read_text()
     for name in ('sky130_fd_sc_hd__inv_1', 'sky130_fd_sc_hd__and2_1'):
@@ -152,7 +152,7 @@ def emit(depth: int, output: Path) -> dict:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument('depth', type=int, choices=(8, 32))
+    parser.add_argument('depth', type=int, choices=(8, 16, 32))
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     print(json.dumps(emit(args.depth, args.output), indent=2))

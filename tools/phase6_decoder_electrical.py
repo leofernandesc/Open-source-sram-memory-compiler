@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an isolated transistor-level predecoder experiment for 8/32 rows.
+"""Generate an isolated transistor-level predecoder experiment for 8/16/32 rows.
 
 The selected 33-MOS 2-to-4 leaf is copied without editing. Upper predecode and
 final row gates are exploratory CMOS; this is not a placed or extracted macro.
@@ -43,9 +43,9 @@ def nand(name: str, output: str, inputs: list[str]) -> list[str]:
 
 
 def circuit(depth: int) -> str:
-    if depth not in (8, 32):
-        raise ValueError('Only the specified 8x8 and 32x8 configurations are supported')
-    high_bits = 1 if depth == 8 else 3
+    if depth not in (8, 16, 32):
+        raise ValueError('Only 8x8, 16x8 and 32x8 configurations are supported')
+    high_bits = depth.bit_length() - 3
     pins = ['VDD', 'VSS', 'PCLK', *[f'A{i}' for i in range(high_bits + 2)],
             *[f'DEC{i}' for i in range(depth)]]
     lines = [f'.subckt decoder_{depth} ' + ' '.join(pins),
@@ -53,11 +53,8 @@ def circuit(depth: int) -> str:
     for bit in range(2, high_bits + 2):
         lines += inverter(f'H{bit}', f'A{bit}B', f'A{bit}')
     for group in range(depth // 4):
-        if depth == 8:
-            literals = ['A2' if group else 'A2B']
-        else:
-            literals = [f'A{bit}' if (group >> (bit - 2)) & 1 else f'A{bit}B'
-                        for bit in range(2, 5)]
+        literals = [f'A{bit}' if (group >> (bit - 2)) & 1 else f'A{bit}B'
+                    for bit in range(2, high_bits + 2)]
         # Both old and new high-address groups must be off during precharge.
         # This masks the low decoder's finite PCLK-to-off tail while A2..A4 change.
         lines += nand(f'G{group}', f'G{group}N', [*literals, 'PCLK'])
@@ -78,7 +75,7 @@ def pwl(events: list[tuple[float, float]]) -> str:
 def bench(depth: int, corner: str) -> str:
     if corner not in ('TT', 'SS', 'FF'):
         raise ValueError('Invalid corner')
-    bits = 3 if depth == 8 else 5
+    bits = depth.bit_length() - 1
     stop = 8 * depth + 1  # capture the release of the final selected row
     lines = [f'* Experimental {depth}x8 row decoder, no layout or PEX',
              f'.lib "/opt/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice" {corner.lower()}',
@@ -126,7 +123,7 @@ def prepare(depth: int, corner: str, output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument('depth', type=int, choices=(8, 32))
+    parser.add_argument('depth', type=int, choices=(8, 16, 32))
     parser.add_argument('corner', choices=('TT', 'SS', 'FF'))
     parser.add_argument('output', type=Path)
     args = parser.parse_args()

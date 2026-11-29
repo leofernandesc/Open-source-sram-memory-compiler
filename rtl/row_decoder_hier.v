@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 `default_nettype none
 
-// Logical candidate for the 8- and 32-row decoders. The selected 4-row
+// Logical candidate for the 8-, 16- and 32-row decoders. The selected 4-row
 // electrical cell, predecode gates, wordline loads and physical timing are
 // deliberately outside this view.
 module row_decoder_hier #(

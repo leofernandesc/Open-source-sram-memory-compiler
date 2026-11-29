@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prepare a hash-bound write/read phase fixture for the 8/32-row harness.
+"""Prepare a hash-bound write/read phase fixture for the 8/16/32-row harness.
 
 Ideal phase sources and the legacy selected sense leaf make this a diagnostic,
 not public-macro qualification. Run serially after the current P5 simulator.
@@ -33,7 +33,7 @@ def make_deck(depth: int, corner: str, rows: list[int] | None = None,
     rows = selected_rows(depth, rows)
     if solver not in ('sparse', 'klu'):
         raise ValueError('Unsupported solver')
-    bits = 3 if depth == 8 else 5
+    bits = depth.bit_length() - 1
     # Every row is written before any read; alternate patterns stress both
     # polarities and every bitline. No storage initial condition is imposed.
     word = lambda row: (0xA7 ^ ((row * 37) & 0xFF))
@@ -103,11 +103,11 @@ def make_deck(depth: int, corner: str, rows: list[int] | None = None,
 
 
 def prepare(depth: int, corner: str, output: Path, rows: list[int] | None = None,
-            solver: str = 'sparse') -> None:
-    if depth not in (8, 32) or corner not in ('TT', 'SS', 'FF'):
+            solver: str = 'sparse', harness: Path | None = None) -> None:
+    if depth not in (8, 16, 32) or corner not in ('TT', 'SS', 'FF'):
         raise ValueError('Unsupported dimension/corner')
     rows = selected_rows(depth, rows)
-    source = ROOT / 'build/phase6_harness_20261127' / f'{depth}x8'
+    source = harness if harness is not None else ROOT / 'build/phase6_harness_20261127' / f'{depth}x8'
     manifest = json.loads((source / 'manifest.json').read_text())
     if manifest['status'] != 'STRUCTURAL_PASS' or manifest['depth'] != depth:
         raise ValueError('Harness is not ready')
@@ -136,13 +136,14 @@ def prepare(depth: int, corner: str, output: Path, rows: list[int] | None = None
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument('depth', type=int, choices=(8, 32))
+    parser.add_argument('depth', type=int, choices=(8, 16, 32))
     parser.add_argument('corner', choices=('TT', 'SS', 'FF'))
     parser.add_argument('output', type=Path)
     parser.add_argument('--rows', nargs='+', type=int, help='Diagnostic subset of row addresses; default is all rows')
     parser.add_argument('--solver', choices=('sparse', 'klu'), default='sparse')
+    parser.add_argument('--harness', type=Path, help='Explicit hash-bound source harness directory')
     args = parser.parse_args()
-    prepare(args.depth, args.corner, args.output, args.rows, args.solver)
+    prepare(args.depth, args.corner, args.output, args.rows, args.solver, args.harness)
     print(args.output)
 
 
