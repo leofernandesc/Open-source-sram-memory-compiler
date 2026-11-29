@@ -67,10 +67,12 @@ def check_baseline():
     return state
 
 
-def magic_script(gds, target, profile='all'):
+def magic_script(gds, target, profile='all', *, top='sram_4x8_wrapper'):
     """Reimport GDS; optionally restrict expensive resistance extraction to named nets."""
     if profile not in ('all', 'critical_signals'):
         raise ValueError('Unsupported RC extraction profile: ' + profile)
+    if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', top):
+        raise ValueError('Invalid GDS top name')
     # TCL double-quoted paths reject unusual shell characters; GDS path is
     # repository-controlled, while output is generated under the run directory.
     for path in (gds, target):
@@ -119,7 +121,7 @@ extresist stats
 puts "PHASE3_EXTRESIST_COMPLETE=1"
 '''
     return f'''gds read "{gds}"
-load sram_4x8_wrapper
+load {top}
 select top cell
 expand
 flatten phase3_rc_flat
@@ -185,13 +187,13 @@ def inspect_dc_supply_paths(extracted):
     }
 
 
-def inspect_netlist(path, *, expected_mos=1493):
+def inspect_netlist(path, *, expected_mos=1493, expected_pins=EXPECTED_PINS):
     cards = logical_cards(path.read_text())
     subckts = [c.split() for c in cards if c.lower().startswith('.subckt ')]
     if len(subckts) != 1 or subckts[0][1].lower() != 'phase3_rc_flat':
         raise ValueError(f'Unexpected extracted subcircuits: {subckts[:3]}')
     pins = subckts[0][2:]
-    if len(pins) != len(EXPECTED_PINS) or set(pins) != set(EXPECTED_PINS):
+    if len(pins) != len(expected_pins) or set(pins) != set(expected_pins):
         raise ValueError(f'Port mismatch: {pins}')
     parts = Counter(c[0][0].upper() for c in cards if c and not c.startswith('.'))
     if parts['X'] != expected_mos:
