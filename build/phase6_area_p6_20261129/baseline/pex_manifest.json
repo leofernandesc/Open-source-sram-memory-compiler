@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "status": "PASS_RC_STRUCTURE",
+  "profile": "all",
+  "command": [
+    "/work/build/phase3/magic-8.3.703-opt/bin/magic",
+    "-dnull",
+    "-noconsole",
+    "-rcfile",
+    "/opt/pdks/sky130A/libs.tech/magic/sky130A.magicrc",
+    "extract.tcl"
+  ],
+  "extraction": "distributed RC",
+  "gds_path": "/work/build/phase3/strongarm_triple_20261122/physical/macro_v6/gds_check/sram_4x8.gds",
+  "gds_sha256": "315c2ebceb2bc4cf258fa63be2279843805db3010637d0c273aea9db12813e37",
+  "geometry_receipt_sha256": "6aba22a3c66867bc85f3c546a43a5aa253db44ae782d7629df5c54074274552b",
+  "rcfile_sha256": "7bc1d5d14d910bd1407287ec1ab1305b17e1d7ac384f918c5dad34e97494b94d",
+  "mos": 1785,
+  "electrical_qualification": "NOT_CHARACTERIZED",
+  "extraction_stats": {
+    "mos": 1785,
+    "resistors": 16442,
+    "capacitors": 12612,
+    "zero_capacitors": 2056,
+    "positive_capacitors": 10556,
+    "ports": [
+      "ADDR[0]",
+      "ADDR[1]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "VDD",
+      "VSS",
+      "WEb"
+    ],
+    "netlist_sha256": "a1e812f717b91089596a10380eb14b53991678513d6db795e28383d02912474f",
+    "netlist_bytes": 1502285
+  },
+  "power_connectivity": {
+    "VDD": {
+      "mos_terminals_reachable": 1544
+    },
+    "VSS": {
+      "mos_terminals_reachable": 1505
+    },
+    "rails_short_through_resistors": false
+  },
+  "artifacts": {
+    "capacitance_audit.csv": "381e88c79508adb88c6c21dfa43503b06acb419edf95971d8354372a89808c69",
+    "extracted_rc.spice": "a1e812f717b91089596a10380eb14b53991678513d6db795e28383d02912474f",
+    "phase3_rc_flat.ext": "c0125feb4fec70e9d5578987728321ab127e0933c2bfd1e079cb42c8f1ed7e5b",
+    "phase3_rc_flat.res.ext": "f11636b91f874e7f3920019dd2f21ea1ce0c3b4e0c9d6ce90b9cd73a0ea54d1b",
+    "subatto_caps.json": "03176c3d3d7c06c1a18213b223fc3bdc215895ac25e99e98726e77c9800c49bf"
+  },
+  "raw_magic_receipt_sha256": "714cd10d7b8841fa0ef24b709e50218fe89ed4493c5ac6a866a6c45c078be2a9",
+  "normalized_subcircuit_headers": {
+    "extracted_rc.spice": {
+      "original": ".subckt phase3_rc_flat VDD VSS ADDR[0] ADDR[1] CLK CSb DATA[0] DATA[1] DATA[2] DATA[3] DATA[4] DATA[5] DATA[6] DATA[7] OEb WEb",
+      "canonical": ".subckt phase3_rc_flat ADDR[0] ADDR[1] CLK CSb DATA[0] DATA[1] DATA[2] DATA[3] DATA[4] DATA[5] DATA[6] DATA[7] OEb VDD VSS WEb"
+    },
+    "c_only.spice": {
+      "original": ".subckt phase3_rc_flat VDD VSS ADDR[0] ADDR[1] CLK CSb DATA[0] DATA[1] DATA[2] DATA[3] DATA[4] DATA[5] DATA[6] DATA[7] OEb WEb",
+      "canonical": ".subckt phase3_rc_flat ADDR[0] ADDR[1] CLK CSb DATA[0] DATA[1] DATA[2] DATA[3] DATA[4] DATA[5] DATA[6] DATA[7] OEb VDD VSS WEb"
+    }
+  },
+  "original_rc_manifest_sha256": "995169bd40c829bc2ed0b7f7089983f3d2f4b422fb0639919678a3cccaf0e547",
+  "capacitance_audit": {
+    "pairs": 5247,
+    "different": 0,
+    "repaired": 92,
+    "restored_ff": 0.0486928558
+  }
+}
