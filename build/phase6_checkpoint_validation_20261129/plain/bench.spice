@@ -1,0 +1,14 @@
+* RC checkpoint mechanism test
+V1 in 0 PULSE(0 1.8 1n 50p 50p 9n 20n)
+R1 in out 1k
+C1 out 0 1p
+.options klu method=gear reltol=1e-4 vabstol=1e-8 iabstol=1e-12
+.control
+set noaskquit
+set wr_singlescale
+set wr_vecnames
+tran 10p 90n 0 25p
+wrdata waveform.dat v(out)
+quit
+.endc
+.end

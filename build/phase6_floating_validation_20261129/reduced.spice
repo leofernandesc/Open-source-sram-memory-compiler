@@ -1,0 +1,20 @@
+* reduced capacitive star, zero initial charge
+.subckt star a b 0
+C_DIAG_STAR_1 0 a 1f
+C_DIAG_STAR_2 0 b 1.5f
+C_DIAG_STAR_3 a b 0.6f
+.ends star
+V1 drive 0 PWL(0 0 1n 0 1.05n 1.8 3n 1.8 3.05n 0 5n 0)
+R1 drive a 100k
+R2 b 0 200k
+C4 b 0 10f
+X1 a b 0 star
+.options method=gear reltol=1e-7 vabstol=1e-10 iabstol=1e-14
+.control
+set wr_singlescale
+set wr_vecnames
+tran 1p 5n 0 1p uic
+wrdata reduced.dat v(a) v(b) i(V1)
+quit
+.endc
+.end
