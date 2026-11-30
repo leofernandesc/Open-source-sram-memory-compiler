@@ -20,7 +20,8 @@ MODEL_HASHES = ROOT / 'build/phase3/p5_control_long_probe_20261129/OEb/SS/model_
 GATE_NETS = ['n67', 'n66', 'n65', 'n64', 'n63', 'n62', 'n61', 'n19']
 
 
-def make_deck(depth: int, corner: str, rows: list[int], solver: str) -> tuple[str, dict]:
+def make_deck(depth: int, corner: str, rows: list[int], solver: str, *,
+              diagnostic: bool = False) -> tuple[str, dict]:
     rows = selected_rows(depth, rows)
     bits = depth.bit_length() - 1
     # Distinct row payloads, followed by reverse-order complements and reads.
@@ -32,6 +33,12 @@ def make_deck(depth: int, corner: str, rows: list[int], solver: str) -> tuple[st
     cycles += [('write', row, word(row) ^ 255) for row in reversed(rows)]
     cycles += [('read', row, word(row) ^ 255) for row in reversed(rows)]
     cycles += [('idle', 0, 0)]
+    if diagnostic:
+        if len(rows) != 1:
+            raise ValueError('The short diagnostic requires exactly one row')
+        row, = rows
+        cycles = [('idle', 0, 0), ('write', row, word(row)),
+                  ('read', row, word(row)), ('idle', 0, 0)]
     signals = {name: [(0., int(name in ('CSb', 'OEb', 'WEb')))]
                for name in ['CLK', 'CSb', 'OEb', 'WEb', 'HOST_EN', 'WEAK_EN',
                             *[f'ADDR{i}' for i in range(bits)], *[f'HOST{i}' for i in range(8)]]}
@@ -91,7 +98,8 @@ def make_deck(depth: int, corner: str, rows: list[int], solver: str) -> tuple[st
               f'tran 10p {stop}n 0 25p', 'wrdata waveform.dat ' + ' '.join(vectors),
               'quit', '.endc', '.end']
     return '\n'.join(lines) + '\n', {'cycles': records, 'rows': rows, 'stop_ns': stop,
-                                       'vectors': vectors, 'coverage': 'FULL' if len(rows) == depth else 'SUBSET'}
+                                       'vectors': vectors, 'coverage': ('DIAGNOSTIC' if diagnostic else
+                                                    'FULL' if len(rows) == depth else 'SUBSET')}
 
 
 def prepare(source: Path, output: Path, corner: str, rows: list[int] | None, solver: str) -> None:
@@ -118,54 +126,106 @@ def validate(folder: Path) -> tuple[dict, dict]:
     info = json.loads((folder / 'manifest.json').read_text())
     if any(sha(folder / name) != expected for name, expected in info['inputs'].items()):
         raise ValueError('Input hash mismatch')
-    return info, json.loads((folder / 'plan.json').read_text())
+    plan = json.loads((folder / 'plan.json').read_text())
+    reduction = info.get('diagnostic_reduction')
+    if reduction or 'reduction.json' in info['inputs'] or (folder / 'reduction.json').exists():
+        if (not reduction or info.get('coverage') != 'DIAGNOSTIC' or
+                plan['coverage'] != 'DIAGNOSTIC' or not info.get('physical_identity') or
+                info['inputs'].get('reduction.json') != reduction.get('report_sha256')):
+            raise ValueError('Reduced RC requires diagnostic coverage and report hash')
+        proof = json.loads((folder / 'reduction.json').read_text())
+        if (proof['status'] != 'DIAGNOSTIC_ONLY' or
+                proof['reduced_core_sha256'] != info['inputs']['core.spice'] or
+                proof['parent_manifest_sha256'] != reduction['parent_manifest_sha256']):
+            raise ValueError('Reduced RC provenance mismatch')
+    return info, plan
+
+
+def audit_samples(stream, info, plan):
+    """Audit native samples in one pass, including distributed gate endpoints."""
+    if [token.lower() for token in stream.readline().split()] != ['time', *[v.lower() for v in plan['vectors']]]:
+        raise ValueError('Unexpected waveform header')
+    gate_groups = plan.get('gate_groups', [[i] for i in range(11, 19)])
+    row_groups = plan.get('row_groups', [[i] for i in range(19, 19 + info['depth'])])
+    if (len(gate_groups) != 8 or len(row_groups) != info['depth'] or
+            any(not group for group in gate_groups + row_groups) or
+            sorted(i for group in gate_groups + row_groups for i in group) !=
+            list(range(11, len(plan['vectors']) + 1))):
+        raise ValueError('Invalid ownership or wordline probe groups')
+    results = [dict(**cycle, native_samples=0, bits_ok=[True]*8, gate_ok=True,
+                    ownership_ok=True, evaluation_samples=0, selected_exclusive=True,
+                    selected_high=False) for cycle in plan['cycles']]
+    if not results or any(a['sample_end_ns'] >= b['rise_ns'] + 1 for a,b in zip(results, results[1:])):
+        raise ValueError('Invalid cycle windows')
+    overlap, index, previous = 0, 0, -math.inf
+    for line in stream:
+        sample = [float(token) for token in line.split()]
+        if len(sample) != 1 + len(plan['vectors']) or not all(map(math.isfinite, sample)):
+            raise ValueError('Invalid native samples')
+        if sample[0] <= previous:
+            raise ValueError('Nonmonotonic waveform')
+        previous = sample[0]
+        instant = previous * 1e9
+        active = [any(sample[i] >= .9 for i in group) for group in row_groups]
+        overlap += sum(active) > 1
+        while index < len(results) and instant > results[index]['sample_end_ns']:
+            index += 1
+        if index == len(results):
+            continue
+        cycle = results[index]
+        operation = cycle['operation']
+        if cycle['rise_ns'] + 1 <= instant <= cycle['rise_ns'] + 9:
+            cycle['evaluation_samples'] += 1
+            cycle['selected_exclusive'] &= all(not on or (operation != 'idle' and i == cycle['address'])
+                                               for i,on in enumerate(active))
+            if operation != 'idle':
+                cycle['selected_high'] |= all(sample[i] >= 1.44 for i in row_groups[cycle['address']])
+        if cycle['sample_start_ns'] <= instant <= cycle['sample_end_ns']:
+            cycle['native_samples'] += 1
+            expected = cycle['expected']
+            for bit in range(8):
+                cycle['bits_ok'][bit] &= (sample[3 + bit] >= 1.44 if expected & (1 << bit)
+                                         else sample[3 + bit] <= .36)
+            cycle['gate_ok'] &= all(sample[i] <= .36 if operation == 'read' else sample[i] >= 1.44
+                                    for group in gate_groups for i in group)
+            cycle['ownership_ok'] &= ((sample[1] >= 1.44 if operation == 'write' else sample[1] <= .36) and
+                                      (sample[2] >= 1.44 if operation == 'idle' else sample[2] <= .36))
+    if previous < (plan['stop_ns'] - .025) * 1e-9:
+        raise ValueError('Incomplete waveform')
+    for cycle in results:
+        if cycle['native_samples'] < 3:
+            raise ValueError('Insufficient native plateau samples')
+        cycle['selected_row_ok'] = (cycle['evaluation_samples'] > 0 and cycle['selected_exclusive'] and
+                                    (cycle['operation'] == 'idle' or cycle['selected_high']))
+        cycle['pass'] = (all(cycle['bits_ok']) and cycle['gate_ok'] and cycle['ownership_ok'] and
+                         cycle['selected_row_ok'])
+    return overlap, results
 
 
 def audit(folder: Path) -> dict:
     info, plan = validate(folder)
     receipt = json.loads((folder / 'receipt.json').read_text())
     log = (folder / 'ngspice.log').read_text(errors='replace')
-    if receipt['returncode'] != 0 or receipt['log_sha256'] != sha(folder / 'ngspice.log') or \
+    if (receipt['manifest_sha256'] != sha(folder / 'manifest.json') or
+            receipt['returncode'] != 0 or receipt['log_sha256'] != sha(folder / 'ngspice.log')) or \
        receipt.get('waveform_sha256') != sha(folder / 'waveform.dat') or \
        'ngspice-44.2 done' not in log or re.search(r'^\s*(Error:|Fatal:|.*analysis aborted)', log, re.I | re.M):
         raise ValueError('Incomplete simulation or receipt')
     with (folder / 'waveform.dat').open() as stream:
-        if [token.lower() for token in stream.readline().split()] != ['time', *[v.lower() for v in plan['vectors']]]:
-            raise ValueError('Unexpected waveform header')
-        samples = [[float(token) for token in line.split()] for line in stream]
-    if not samples or any(len(row) != 1 + len(plan['vectors']) or not all(map(math.isfinite, row)) for row in samples):
-        raise ValueError('Invalid native samples')
-    if any(b[0] <= a[0] for a, b in zip(samples, samples[1:])) or samples[-1][0] < (plan['stop_ns'] - .025) * 1e-9:
-        raise ValueError('Incomplete or nonmonotonic waveform')
-    overlap = sum(sum(v >= .9 for v in row[19:]) > 1 for row in samples)
-    results = []
-    for cycle in plan['cycles']:
-        window = [row for row in samples if cycle['sample_start_ns'] <= row[0] * 1e9 <= cycle['sample_end_ns']]
-        if len(window) < 3:
-            raise ValueError('Insufficient native plateau samples')
-        operation = cycle['operation']
-        expected = cycle['expected']
-        bits_ok = [all((row[3 + bit] >= 1.44 if expected & (1 << bit) else row[3 + bit] <= .36)
-                       for row in window) for bit in range(8)]
-        gate_ok = all(all((gate <= .36 if operation == 'read' else gate >= 1.44) for gate in row[11:19]) for row in window)
-        ownership_ok = all((row[1] >= 1.44 if operation == 'write' else row[1] <= .36) and
-                           (row[2] >= 1.44 if operation == 'idle' else row[2] <= .36) for row in window)
-        rise = cycle['rise_ns']
-        evaluation = [row for row in samples if rise + 1 <= row[0] * 1e9 <= rise + 9]
-        selected_ok = bool(evaluation) and all(
-            all(v < .9 or (operation != 'idle' and i == cycle['address']) for i, v in enumerate(row[19:]))
-            for row in evaluation) and (operation == 'idle' or any(row[19 + cycle['address']] >= 1.44 for row in evaluation))
-        results.append({**cycle, 'native_samples': len(window), 'bits_ok': bits_ok,
-                        'gate_ok': gate_ok, 'ownership_ok': ownership_ok, 'selected_row_ok': selected_ok,
-                        'pass': all(bits_ok) and gate_ok and ownership_ok and selected_ok})
+        overlap, results = audit_samples(stream, info, plan)
     reads = [r for r in results if r['operation'] == 'read']
     passed = not overlap and all(r['pass'] for r in results)
-    report = {'status': 'PASS_PUBLIC_SCHEMATIC' if passed else 'FAIL_PUBLIC_SCHEMATIC',
+    kind = 'RC' if info.get('physical_identity') else 'SCHEMATIC'
+    if info.get('diagnostic_reduction'):
+        kind = 'RC_REDUCED_DIAGNOSTIC'
+    report = {'status': ('PASS_PUBLIC_' if passed else 'FAIL_PUBLIC_') + kind,
               'depth': info['depth'], 'corner': info['corner'], 'coverage': plan['coverage'],
               'read_bits_passed': sum(sum(r['bits_ok']) for r in reads), 'read_bits_total': len(reads) * 8,
               'overlap_samples': overlap, 'cycles_passed': sum(r['pass'] for r in results),
               'cycles_total': len(results), 'cycles': results, 'qualification': 'NOT_CHARACTERIZED',
-              'physical_identity': None, 'receipt_sha256': sha(folder / 'receipt.json')}
+              'physical_identity': info.get('physical_identity'), 'receipt_sha256': sha(folder / 'receipt.json')}
+    if info.get('diagnostic_reduction'):
+        report['diagnostic_reduction'] = info['diagnostic_reduction']
     with (folder / 'audit.json').open('x') as stream:
         json.dump(report, stream, indent=2)
         stream.write('\n')
@@ -173,14 +233,49 @@ def audit(folder: Path) -> dict:
     return report
 
 
+def audit_checkpoints(folder: Path, info: dict, plan: dict, receipt: dict) -> None:
+    """Evaluate complete diagnostic prefixes without issuing a full-run verdict."""
+    results = []
+    for index, entry in enumerate(plan.get('checkpoints', []), 1):
+        name = entry['file']
+        digest = receipt['checkpoint_sha256'].get(name)
+        if digest is None:
+            continue
+        result = dict(file=name, sha256=digest, cycles_expected=index)
+        try:
+            if sha(folder / name) != digest:
+                raise ValueError('Checkpoint hash mismatch')
+            prefix = dict(plan, cycles=plan['cycles'][:index], stop_ns=entry['after_ns'])
+            with (folder / name).open() as stream:
+                overlap, cycles = audit_samples(stream, info, prefix)
+            result.update(status='DIAGNOSTIC_PREFIX_AUDITED', overlap_samples=overlap,
+                          cycles_passed=sum(c['pass'] for c in cycles), cycles=cycles)
+        except (ValueError, OSError) as exc:
+            result.update(status='INCOMPLETE_OR_INVALID_PREFIX', error=str(exc))
+        results.append(result)
+    if results:
+        with (folder / 'checkpoint_audit.json').open('x') as stream:
+            json.dump(dict(status='DIAGNOSTIC_ONLY', qualification='NOT_CHARACTERIZED',
+                           receipt_sha256=sha(folder / 'receipt.json'), prefixes=results,
+                           **({'diagnostic_reduction': info['diagnostic_reduction']}
+                              if info.get('diagnostic_reduction') else {})), stream, indent=2)
+            stream.write('\n')
+
+
 def run(folder: Path, timeout: int) -> None:
-    info, _ = validate(folder)
+    info, plan = validate(folder)
+    checkpoints = [entry['file'] for entry in plan.get('checkpoints', [])]
+    expected_checkpoints = [dict(file=f'checkpoint_{i:02d}.dat', after_ns=c['sample_end_ns'] + 1)
+                            for i, c in enumerate(plan['cycles'], 1)]
+    if checkpoints and (plan['coverage'] != 'DIAGNOSTIC' or plan['checkpoints'] != expected_checkpoints):
+        raise ValueError('Invalid diagnostic checkpoint files')
     for name, expected in json.loads((folder / 'model_hashes.json').read_text()).items():
         if sha(Path(name)) != expected:
             raise ValueError(f'PDK model hash mismatch: {name}')
     with (ROOT / 'build/phase3/.eco_simulator.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if any((folder / name).exists() for name in ('receipt.json', 'ngspice.log', 'waveform.dat', 'audit.json')):
+        if any((folder / name).exists() for name in ('receipt.json', 'ngspice.log', 'waveform.dat', 'audit.json',
+                                                    'checkpoint_audit.json', *checkpoints)):
             raise FileExistsError('Attempt already exists')
         simulator = Path(shutil.which('ngspice'))
         started = time.time()
@@ -196,14 +291,18 @@ def run(folder: Path, timeout: int) -> None:
                    'timeout_s': timeout, 'manifest_sha256': sha(folder / 'manifest.json'),
                    'simulator_sha256': sha(simulator), 'runner_sha256': sha(Path(__file__)),
                    'log_sha256': sha(folder / 'ngspice.log'), 'waveform_sha256':
-                   sha(folder / 'waveform.dat') if (folder / 'waveform.dat').exists() else None}
+                   sha(folder / 'waveform.dat') if (folder / 'waveform.dat').exists() else None,
+                   'checkpoint_sha256': {name: sha(folder / name) for name in checkpoints
+                                         if (folder / name).is_file()}}
         with (folder / 'receipt.json').open('x') as stream:
             json.dump(receipt, stream, indent=2)
             stream.write('\n')
+        if checkpoints:
+            audit_checkpoints(folder, info, plan, receipt)
         if code != 0:
             raise RuntimeError(f'Simulator exit {code}')
-        if audit(folder)['status'] != 'PASS_PUBLIC_SCHEMATIC':
-            raise RuntimeError('Public schematic audit failed')
+        if not audit(folder)['status'].startswith('PASS_PUBLIC_'):
+            raise RuntimeError('Public fixture audit failed')
 
 
 if __name__ == '__main__':
