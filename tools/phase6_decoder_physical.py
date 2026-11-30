@@ -87,7 +87,7 @@ def layout(top, ports, upper):
     return '\n'.join(lines)+'\n', {net:locations[net] for net in ports}
 
 
-def generate(depth,output):
+def generate(depth,output,compact=False,power_stripes=False):
     output.mkdir(parents=True,exist_ok=False)
     top=f'decoder_{depth}'
     build=Path(tempfile.mkdtemp(prefix=top+'-',dir=ROOT/'build/direct_abutment'))
@@ -107,7 +107,15 @@ def generate(depth,output):
             shutil.copyfile(mag,build/mag.name)
             inputs[str(mag)]=sha(mag)
         ref,ports,upper,count=reference(depth,top)
-        script,points=layout(top,ports,upper)
+        if compact or power_stripes:
+            from phase6_decoder_rows import compact_layout
+            source = Path(__file__).with_name('phase6_decoder_rows.py')
+            inputs[str(source)] = sha(source)
+            result['placement'] = 'row_slices'
+            result['power_stripes'] = power_stripes
+            script,points = compact_layout(top,ports,upper,power_stripes)
+        else:
+            script,points=layout(top,ports,upper)
         result.update(inputs=inputs,port_locations_internal=points)
         (output/'reference.spice').write_text(ref)
         (build/'generate.tcl').write_text(script)
@@ -124,10 +132,12 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('depth',type=int,choices=(8,16,32))
     parser.add_argument('output',type=Path)
+    parser.add_argument('--compact',action='store_true',help='Align decoded outputs to the WL driver pitch')
+    parser.add_argument('--power-stripes',action='store_true',help='Use compact rows with 2.2 um M4 supply trunks')
     args=parser.parse_args()
     output=(ROOT/args.output).resolve()
     if not output.is_relative_to(ROOT/'build'):
         parser.error('New output under build required')
     with (ROOT/'build/phase3/.eco_simulator.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
-        raise SystemExit(0 if generate(args.depth,output) else 1)
+        raise SystemExit(0 if generate(args.depth,output,args.compact,args.power_stripes) else 1)

@@ -41,7 +41,22 @@ def check(source, output):
             fields=line.split()
             kind='p' if '__pfet_' in fields[5] else 'n'
             width=int(float(re.search(r'\bW=([\d.]+)',line,re.I)[1]))
-            points.append((f'decoder_mos_{kind}{width}',24000+index*2400,0))
+            x, y = 24000 + index*2400, 0
+            if native.get('placement') == 'row_slices':
+                bits = rows.bit_length() - 3
+                function, number, polarity, ordinal = re.fullmatch(
+                    r'X([HGR])(\d+)([PN])(\d*)', fields[0]).groups()
+                number = int(number)
+                if function == 'H':
+                    band, fanin = number - 2, 0
+                elif function == 'G':
+                    band, fanin = bits + number, bits + 1
+                else:
+                    band, fanin = bits + rows//4 + number, 2
+                column = (int(ordinal) + (fanin if polarity == 'N' else 0)
+                          if ordinal else 2*fanin + (polarity == 'N'))
+                x, y = 1400*column, 12000 + 5000*band
+            points.append((f'decoder_mos_{kind}{width}',x,y))
         expected = Counter((name,round(x*.005,6),round(y*.005,6)) for name,x,y in points)
         actual = Counter()
         for ref in cell.references:
