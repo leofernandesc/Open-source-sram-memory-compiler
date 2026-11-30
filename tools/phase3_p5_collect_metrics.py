@@ -10,6 +10,7 @@ from pathlib import Path
 
 from phase3_p5_power_quiet import ROOT, PEX, BINDING, sha
 from phase3_p5_control_pilot import require
+import phase3_p5_read_arcs as read_arcs
 
 BUILD = ROOT / 'build/phase3'
 CORNERS = ('TT', 'SS', 'FF')
@@ -17,7 +18,7 @@ CONTROLS = ('CSb', 'OEb', 'WEb')
 FIELDS = ('metric','corner','scope','cycle','bit','polarity','value','unit','status','source','source_sha256')
 
 
-def collect(output):
+def collect(output, *, public_clk50=False):
     sources, rows, control_coverage, control_conditions = {}, [], {}, {}
 
     def register(relative):
@@ -38,21 +39,38 @@ def collect(output):
                          status=status or ('PROVISIONAL' if value is not None else 'NOT_CHARACTERIZED'),
                          source=path, source_sha256=sources[path]))
 
-    access = 'timing_v6_247p5_access.json'
-    report = load(access)
-    require(PEX in report['geometry'], 'Wrong access PEX')
-    for corner in CORNERS:
-        for read in report['corners'][corner]['read_cycles']:
-            add('tACCESS',corner,'integrated_full_word',read['taccess_ns'],'ns',access,read['cycle'])
+    if public_clk50:
+        source = str(read_arcs.OUTPUT.relative_to(BUILD))
+        report = load(source)
+        require(report == read_arcs.measure(), 'Public CLK50 report differs from sealed waveform replay')
+        for corner in CORNERS:
+            for event in report['corners'][corner]['events']:
+                cycle = event['cycle']
+                add('tACCESS', corner, 'public_CLK50_rise_to_full_word_valid',
+                    event['taccess_ns'], 'ns', source, cycle)
+                for lane in event['lanes']:
+                    delay_ps = lane['tclk_to_data_ps']
+                    add('tCLK_TO_DATA', corner, 'public_CLK50_fall_to_DATA50',
+                        None if delay_ps is None else delay_ps / 1000,
+                        'ns', source, cycle, lane['bit'], lane['expected'])
+                    add('DATA_slew', corner, 'public_read_20_80_pct',
+                        lane['data_slew_ps'], 'ps', source, cycle, lane['bit'], lane['expected'])
+    else:
+        access = 'timing_v6_247p5_access.json'
+        report = load(access)
+        require(PEX in report['geometry'], 'Wrong access PEX')
+        for corner in CORNERS:
+            for read in report['corners'][corner]['read_cycles']:
+                add('tACCESS',corner,'integrated_full_word_fixture_rise_start',read['taccess_ns'],'ns',access,read['cycle'])
 
-    transition = 'timing_v6_tclk_to_data.json'
-    report = load(transition)
-    require(report['conditions']['pex_sha256']==PEX, 'Wrong transition PEX')
-    for corner in CORNERS:
-        for event in report['corners'][corner]['events']:
-            for lane in event['lanes']:
-                add('tCLK_TO_DATA',corner,'integrated_public_falling_clock',lane.get('tclk_to_data_ns'),'ns',transition,
-                    event['cycle'],lane['bit'],lane['expected'])
+        transition = 'timing_v6_tclk_to_data.json'
+        report = load(transition)
+        require(report['conditions']['pex_sha256']==PEX, 'Wrong transition PEX')
+        for corner in CORNERS:
+            for event in report['corners'][corner]['events']:
+                for lane in event['lanes']:
+                    add('tCLK_TO_DATA',corner,'integrated_fixture_fall_start',lane.get('tclk_to_data_ns'),'ns',transition,
+                        event['cycle'],lane['bit'],lane['expected'])
 
     release = 'timing_v6_idle_release.json'
     report = load(release)
@@ -193,4 +211,7 @@ def collect(output):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path)
-    collect(parser.parse_args().output)
+    parser.add_argument('--public-clk50', action='store_true',
+                        help='Use the audited public CLK50 timing and DATA slew pilot')
+    args = parser.parse_args()
+    collect(args.output, public_clk50=args.public_clk50)

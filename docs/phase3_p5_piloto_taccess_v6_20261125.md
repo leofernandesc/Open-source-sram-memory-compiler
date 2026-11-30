@@ -1,5 +1,7 @@
 # P5 — piloto de tACCESS na v6 física
 
+**Referência de tempo desta tabela.** O instante da fixture marca o início da rampa de CLK. A reanálise de 30/11 mede o cruzamento de 50% no pino público, cerca de 25 ps depois. [Resultados com referência CLK50](phase3_p5_leitura_clk50_v6_20261130.md)
+
 Data: 25/11/2026. O relatório reprodutível é [`build/phase3/timing_v6_247p5_access.json`](../build/phase3/timing_v6_247p5_access.json), SHA-256 `4534be238aaf2c9cf53eefb04b6cfa23e8587ca129c682ea73b716af919f36cf`.
 
 Para cada uma das nove leituras integradas por corner, o valor foi calculado como o instante mais tardio em que `DATA[7:0]` satisfaz os limites de validade do observador menos a subida pública de CLK registrada na fixture. Todas as 72 lanes/corner usadas no cálculo têm veredito funcional `PASS`. A medição corresponde à PEX física v6, a 1,8 V e 27 °C, com carga integrada de 10 fF por lane e período de 20 ns.
