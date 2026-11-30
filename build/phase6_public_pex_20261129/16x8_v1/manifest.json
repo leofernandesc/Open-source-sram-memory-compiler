@@ -1,0 +1,106 @@
+{
+  "status": "ERROR",
+  "scope": "complete public SRAM distributed RC",
+  "rows": 16,
+  "electrical_qualification": "NOT_CHARACTERIZED",
+  "source_receipt_sha256": "bc06fc265a1ef7654812e2490f048cfbc3bddae1008f0ad9a28a01c625175c14",
+  "gds_sha256": "7c69c1d4a8618fa5012801d9489c4c03529a57ab52ec40f9aeddfa98275dbdad",
+  "magic_rc_sha256": "7bc1d5d14d910bd1407287ec1ab1305b17e1d7ac384f918c5dad34e97494b94d",
+  "magic_version": "8.3.703",
+  "magic_executable": "/work/build/phase3/magic-8.3.703-opt/bin/magic",
+  "magic_executable_sha256": "0eecc12f6a4e7260ea5de81bb1651baf2e6ec8ec649f9f2175a06672c57e26d2",
+  "magic_library_sha256": "7e510d8592fb9dcfcf808aa4d0ef8ca226e4c9e90ec2e44c0d0b61fc85150f9b",
+  "command": [
+    "/work/build/phase3/magic-8.3.703-opt/bin/magic",
+    "-dnull",
+    "-noconsole",
+    "-rcfile",
+    "/opt/pdks/sky130A/libs.tech/magic/sky130A.magicrc",
+    "extract.tcl"
+  ],
+  "raw_extraction": {
+    "mos": 2661,
+    "resistors": 25076,
+    "capacitors": 18763,
+    "zero_capacitors": 3258,
+    "positive_capacitors": 15505,
+    "ports": [
+      "ADDR[0]",
+      "ADDR[1]",
+      "ADDR[2]",
+      "ADDR[3]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "VDD",
+      "VSS",
+      "WEb"
+    ],
+    "netlist_sha256": "20e32d0b567fe2064265dbc56d33c818c5c1aa2301b02f92f16955fc871e91d5",
+    "netlist_bytes": 2381808
+  },
+  "power_connectivity": {
+    "VDD": {
+      "mos_terminals_reachable": 2220
+    },
+    "VSS": {
+      "mos_terminals_reachable": 2337
+    },
+    "rails_short_through_resistors": false
+  },
+  "raw_cap_mismatches": 9,
+  "restored_extraction": {
+    "mos": 2661,
+    "resistors": 25076,
+    "capacitors": 18763,
+    "zero_capacitors": 3168,
+    "positive_capacitors": 15595,
+    "ports": [
+      "ADDR[0]",
+      "ADDR[1]",
+      "ADDR[2]",
+      "ADDR[3]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "VDD",
+      "VSS",
+      "WEb"
+    ],
+    "netlist_sha256": "b6ec6f97ad05f31b0dce4a26e1214e0215f043c88d965a46e26a730fdea291db",
+    "netlist_bytes": 2382681
+  },
+  "capacitance_pairs": 8599,
+  "capacitance_mismatches": 1,
+  "error": "ValueError: RC and C-only capacitance pair totals differ",
+  "artifacts": {
+    "c_only.spice": "9b83e3f9bf3ae02de7724c8fd9b279d2264a8531cec95aab1eb572af6917526a",
+    "c_only_precision_repairs.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "c_only_restored.spice": "9b83e3f9bf3ae02de7724c8fd9b279d2264a8531cec95aab1eb572af6917526a",
+    "capacitance_audit.csv": "c83f059fde4734e23990d87313ca0cec569aae29e5e6c365bc37b8b4957cc812",
+    "extract.tcl": "98981307a49b220d8a3077315a87a7ca98e9b916a7dbd06ad9883e80cfaf757b",
+    "extracted_rc.spice": "20e32d0b567fe2064265dbc56d33c818c5c1aa2301b02f92f16955fc871e91d5",
+    "magic.log": "9df766797c28d471ff604da9d3f79cf4d3731e263eb06b50ba8d1535d6951318",
+    "phase3_rc_flat.ext": "dc6ad0f79c4d7eebbac1fbf42b30f20b0f017df9cc791523bdbd83d298c1315f",
+    "phase3_rc_flat.mag": "c201c151df9cb29054b2fe23480ced4d8f74c4afeed576fcdf733339f580f177",
+    "phase3_rc_flat.res.ext": "a8df1cc00950d136f70c777990d13a0bca3a5d9e2bfe79b86934d2362b26b2f1",
+    "rc_restored.spice": "b6ec6f97ad05f31b0dce4a26e1214e0215f043c88d965a46e26a730fdea291db",
+    "subatto_repairs.json": "03540e28a9b818e9225e66cca73fda8b53fa8f41f5488c8ed3e29b3cada073a6"
+  }
+}
