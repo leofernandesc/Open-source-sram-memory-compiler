@@ -104,6 +104,12 @@ def extract(source, out, timeout, magic):
                   electrical_qualification='NOT_CHARACTERIZED', rows=rows, cols=cols,
                   source_receipt_sha256=sha256(source/'results.json'),
                   gds_sha256=sha256(gds), magic_rc_sha256=sha256(MAGIC_RC))
+    return extract_block(gds, out, timeout, magic, top, pins, mos, result,
+                         (rows*cols*4, rows*cols*6), 'PASS_ARRAY_RC_STRUCTURE', (rows, cols))
+
+
+def extract_block(gds, out, timeout, magic, top, pins, mos, result, rail_counts, pass_status,
+                  array_shape=None):
     try:
         executable = shutil.which(magic)
         if not executable:
@@ -132,13 +138,14 @@ def extract(source, out, timeout, magic):
             raise ValueError('C-only port mismatch')
         if any(card[0].upper() not in 'XC' for card in cap_cards[1:-1]):
             raise ValueError('Unexpected C-only device')
-        result['storage_nodes'] = len(inspect_array('\n'.join(cap_cards), rows, cols))
+        if array_shape is not None:
+            result['storage_nodes'] = len(inspect_array('\n'.join(cap_cards), *array_shape))
         rails = inspect_dc_supply_paths(rc)
         result['power_connectivity'] = rails
         if (rails['rails_short_through_resistors'] or
-                rails['VDD']['mos_terminals_reachable'] != rows*cols*4 or
-                rails['VSS']['mos_terminals_reachable'] != rows*cols*6):
-            raise ValueError('RC supply terminal connectivity differs from 6T topology')
+                rails['VDD']['mos_terminals_reachable'] != rail_counts[0] or
+                rails['VSS']['mos_terminals_reachable'] != rail_counts[1]):
+            raise ValueError('RC supply terminal connectivity differs from schematic')
         pairs = audit(rc, cap, pins, mos)
         result['raw_cap_mismatches'] = sum(not pair['match'] for pair in pairs)
         if result['raw_cap_mismatches']:
@@ -171,7 +178,7 @@ def extract(source, out, timeout, magic):
         result['capacitance_mismatches'] = sum(not pair['match'] for pair in pairs)
         if result['capacitance_mismatches']:
             raise ValueError('RC and C-only capacitance pair totals differ')
-        result['status'] = 'PASS_ARRAY_RC_STRUCTURE'
+        result['status'] = pass_status
     except Exception as exc:
         result['error'] = f'{type(exc).__name__}: {exc}'
     finally:
@@ -180,7 +187,7 @@ def extract(source, out, timeout, magic):
         (out/'manifest.json').write_text(json.dumps(result, indent=2)+'\n')
         print(json.dumps({k:v for k,v in result.items() if k != 'artifacts'}, indent=2),
               flush=True)
-    return int(result['status'] != 'PASS_ARRAY_RC_STRUCTURE')
+    return int(result['status'] != pass_status)
 
 
 def main():

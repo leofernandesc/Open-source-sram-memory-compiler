@@ -125,7 +125,7 @@ def audit(folder: Path) -> dict:
             'pclk_to_row_fall_ns': [min(fall_delays), max(fall_delays)],
             'waveform_sha256': sha(folder / 'waveform.dat'),
             'log_sha256': sha(folder / 'ngspice.log'), 'input_manifest_sha256': sha(folder / 'manifest.json'),
-            'qualification': 'NOT_CHARACTERIZED', 'physical_layout': False}
+            'qualification': 'NOT_CHARACTERIZED', 'physical_layout': manifest.get('physical_layout', False)}
 
 
 def main() -> None:
