@@ -6,27 +6,29 @@ A referência de entrega é a proposta adaptada de 09/09, §§4–8. O Marco 3 v
 
 ## O que a equipe já tem
 
+**Estado consolidado em 29/11, 19h55 (Manaus).** Quatro candidatos físicos com GDS/LEF/Verilog e DRC/LVS aprovados. A qualificação elétrica das dimensões maiores e as quatro Liberty são o caminho crítico. Os checkpoints históricos abaixo preservam a evolução das evidências.
+
 | Atividades da proposta | Evidência disponível em 29/11 | Trabalho para encerrar |
 |---|---|---|
 | 1–4 · Ambiente e especificação | Toolchain documentado, especificação e Git em uso. A auditoria fornecida não encontrou registro dos tutoriais coletivos. | Localizar registro com a equipe ou declarar a lacuna histórica. Ratificar temperatura nominal, estratégia dos decoders e prioridade entre robustez, velocidade, potência e área. |
 | 5–9 · Células | Seis famílias com esquemático, layout e DRC/LVS. O sense original apresentou quatro falhas extraídas a 5 mV. M1 atingido tecnicamente. | Preservar as seleções e registrar onde se aplica a margem observada. Revisar a utilização do sense nas novas dimensões. [Fechamento isolado](phase1_final_isolated_20261111.md) |
 | 10–13 · Gerador inicial | M2 atingido tecnicamente em 11/11. Macro 4×8 de abutment direto, 32 bitcells, 540 × 380 µm, DRC zero, LVS aprovado e 1.740 verificações elétricas nominais. Uso inicial de placeholders sem comprovação na auditoria. | Preservar a referência da Fase 2 e a ressalva histórica. Reutilizar posicionamento e conectividade ao parametrizar as profundidades. [Fechamento da Fase 2](phase2_closure_20261111.md) |
 | 14–17 · Caracterização e Liberty | Na geometria v6 4×8, três StrongARM nos bits 3, 6 e 7 e cinco senses originais. DRC/LVS/PEX e 18/18 operações com 72/72 bits lidos em cada corner. P0 concluído, P1 verificado localmente, P2/P4 fechados tecnicamente e P3 aguarda aceite coletivo. P5 tem pilotos marcados como provisórios. | Aprovar o domínio, executar arcos e constraints, consolidar potência e SNM, gerar e validar Liberty. P1 ainda depende de distribuição e reprodução por outra pessoa. [Fechamento físico](phase3_p4_validacao_pex_v6_20261125.md) · [Checkpoint P5](phase3_plano_fechamento_20261124.md) |
-| 18–20 · Views e quatro configurações | Modelo digital parametrizado com regressões nas quatro profundidades. GDSII e LEF disponíveis para 4×8. | Gerar Verilog por configuração, verificar o modelo exportado, completar o físico e produzir quatro pacotes coerentes. [Regressões digitais](../reports/digital/phase2_final_review/logs/) |
+| 18–20 · Views e quatro configurações | Quatro pacotes GDS/LEF/Verilog com interface aprovada, DRC zero e LVS único; 138.588 verificações digitais. | Concluir PEX pública e equivalência funcional, caracterização e Liberty por dimensão. |
 | 21–22 · Entrega acadêmica | Especificações, guias, relatórios, apresentações intermediárias e evidências. | Unificar manual e resultados da versão entregue, ensaiar a geração ao vivo e disponibilizar release reproduzível. [Guia de reprodução anterior](phase2_reproduction_guide.md) |
 
-| Macro | Verificação do modelo digital | Circuito e evidência elétrica | Entrega física e Liberty pendentes |
+| Macro | Verificação do modelo digital | Circuito e evidência elétrica | Pacote candidato e pendências |
 |---|---:|---|---|
-| 4×8 | 15.619 verificações | Macro pública v6 aprovada funcionalmente em PEX TT/SS/FF. | GDS/LEF existentes. Fechar P5, exportar modelo e validar interface nos quatro formatos. |
-| 8×8 | 19.187 | Decoder isolado TT/SS/FF, estrutura de 64 bitcells, fixture de fases ideais TT com 128/128 bits corretos. | Integrar controle público e periferia, gerar layout, DRC/LVS/PEX, qualificar e exportar. |
-| 16×8 | 30.931 | Modelo comportamental. Falta implementar e verificar decoder de quatro bits de endereço e estrutura de 128 bitcells. | Exercitar o mesmo caminho de geração, verificação física, caracterização e exportação. |
-| 32×8 | 72.851 | Decoder isolado TT/SS/FF e estrutura de 256 bitcells. Ensaio TT parou em 214 de 1.970 ns. Ensaios limitados às linhas 0/31 com sparse e KLU também expiraram sem onda. | Diagnosticar custo/convergência, validar função e integrar fisicamente. Produzir PEX, dados elétricos e views próprias. |
+| 4×8 | 15.619 | v6 híbrida: PEX funcional TT/SS/FF, 18/18 ciclos e 72/72 bits por corner. | GDS/LEF/Verilog PASS, DRC0/LVS único (1.785 MOS). P5 e Liberty pendentes. |
+| 8×8 | 19.187 | PEX pública PASS estrutural (2.103 MOS, 21.365 R, 14.993 C); TT linha 7 expirou em 33,5111/90 ns, idle 1/1 PASS. Decoder PDN SS falhou timing. | GDS/LEF/Verilog PASS, DRC0/LVS único. Diagnóstico de nó flutuante preparado; escrita/leitura, corners e Liberty pendentes. |
+| 16×8 | 30.931 | PEX pública em extração desde 19h22, sem manifesto final às 19h55; decoder PDN SS falhou timing. | GDS/LEF/Verilog PASS, DRC0/LVS único (2.661 MOS). Função e Liberty pendentes. |
+| 32×8 | 72.851 | Decoder PDN TT/SS falhou timing; PEX pública pendente. | GDS/LEF/Verilog PASS, DRC0/LVS único (3.759 MOS). PEX, função e Liberty pendentes. |
 
-O harness 8/32 usa fontes de fase ideais e a folha de sense anterior. É preciso incorporar captura de endereço, controle de ciclo e ownership de DATA antes de ensaiar a interface pública. A equipe deve decidir a implementação de sense por dimensão com base em carga e margens. [Circuito e fixtures dimensionais](phase6_decoder_checkpoint_20261127.md)
+Os harnesses ideais são evidência histórica. Os candidatos públicos já integram captura de endereço, controle de ciclo, DATA tri-state e sense híbrido. Os quatro manifestos em `build/phase6_candidate_package_20261129/` registram PASS_CANDIDATE_VIEW_INTERFACE, electrical_equivalence PENDING_QUALIFICATION, Liberty PENDING_CHARACTERIZATION e signoff_achieved=false. A equipe ainda precisa validar carga e margens dos senses por dimensão. [Circuito e fixtures dimensionais](phase6_decoder_checkpoint_20261127.md)
 
 ## Como integrar o trabalho existente
 
-Base de planejamento conferida com GitHub em 29/11, com **21 heads publicados**. O checkout estava limpo em `5484854fc33ccf823f3619f5ace74a5dad0871df`, sincronizado com `origin/integration/phase3-danilo-ss`. São 76 commits exclusivos dessa integração frente a `develop` (`eb9217ee`) e zero do lado de `develop`. `main` está em `edeeb0b6`. O alcance dos commits foi verificado por ancestralidade. Aprovação e testes de cada PR precisam ser conferidos na revisão. [Fluxo Git do projeto](../GITFLOW.md)
+Base histórica de planejamento conferida com GitHub em 29/11, com **21 heads publicados**. O checkout estava limpo em `5484854fc33ccf823f3619f5ace74a5dad0871df`, sincronizado com `origin/integration/phase3-danilo-ss`. São 76 commits exclusivos dessa integração frente a `develop` (`eb9217ee`) e zero do lado de `develop`. `main` está em `edeeb0b6`. O alcance dos commits foi verificado por ancestralidade. Aprovação e testes de cada PR precisam ser conferidos na revisão. [Fluxo Git do projeto](../GITFLOW.md)
 
 | Trabalho publicado | Relação com o candidato e encaminhamento |
 |---|---|
@@ -39,30 +41,32 @@ Base de planejamento conferida com GitHub em 29/11, com **21 heads publicados**.
 
 **Trabalho novo.** Combinar com cada autor o SHA-base e o que ainda está apenas no checkout pessoal. Usar branches curtas por entrega para P5, gerador físico e exportação, a partir da base comum que contém a v6. Revisar os deltas em uma integração temporária enquanto #7/#8 avançam. Na passagem para `develop`, comparar o diff acumulado desde o último marco aceito, preservar a história compartilhada e rodar a regressão na árvore resultante. Após reprodução, propor PR de `develop` para `main` e tag no SHA aceito. Cada PR deve apontar configuração, SHA do código, identidade física, comando, resultado e localização recuperável dos artefatos grandes.
 
+**Checkout local às 19h55:** branch `integration/phase3-danilo-ss`, HEAD `6179fee1dcfe5f71f1d81122a1ec333dae66fc0c`, alterações locais presentes (37 entradas antes desta atualização). A publicação das alterações atuais não foi verificada.
+
 ## Frentes, responsáveis propostos e critérios de conclusão
 
 A distribuição aproveita a divisão registrada em novembro. Os nomes são encaminhamentos para a equipe confirmar. As datas abaixo são alvos de planejamento condicionados ao tempo medido das campanhas. [Divisão de trabalho registrada](phase3_plan_to_20261123.md)
 
 | Frente | Quem conduz e quem revisa | Próxima ação e critério de conclusão |
 |---|---|---|
-| Decisões de projeto e preservação | Equipe e orientador. Danilo reúne a evidência física. | Registrar v6, estratégia dos decoders maiores, VDD/temperatura, slew, carga, período, pinos, bordas, polaridades, janelas, critérios de passe e tolerância SPICE × Liberty. Corrigir em nova cópia a colisão de nomes em P6 e atualizar o README da v6. Aceite com decisão datada, matriz de medições e 11/11 hashes da cópia. |
+| Decisões de projeto e preservação | Equipe e orientador. Danilo reúne a evidência física. | Registrar v6, estratégia dos decoders maiores, VDD/temperatura, slew, carga, período, pinos, bordas, polaridades, janelas, critérios de passe e tolerância SPICE × Liberty. Preservação P6 concluída localmente com 11/11 hashes e README atualizado; manter a cópia auditada. Aceite com decisão datada, matriz de medições e 11/11 hashes da cópia. |
 | P5 · Timing e potência | Danilo conduz. André revisa leitura e controle do barramento. | Rodar diagnóstico OEb/SS com janela estendida, depois WEb isolado TT/SS/FF e CSb TT/SS. Registrar tDIS e tEN por sentido, bit e condição, incluindo ausências de transição. Voltar ao período aprovado para obter limites publicáveis. Executar extremos dos 42 decks ADDR0, localizar pares PASS/FAIL, refinar a fronteira e expandir a endereços, DATA de escrita e controles aplicáveis. Varrer slew/carga acordados. Revisar energia de leitura/escrita e as janelas de idle e estática. Concluir com matriz do domínio coberta, unidades e traço até PEX/onda. |
-| P5 · SNM | Ícaro conduz. Danilo revisa geometria e André revisa condições de leitura. | Validar com o orientador o método Hold/Read com MOS extraídos e terminais ideais. O piloto 4×8 já tem 240 amostras válidas por modo em TT com mismatch e nominal TT/SS/FF. Documentar representatividade e selecionar a célula e as condições a partir da PEX de cada macro exigida. Entregar, para 8×8 e 32×8, curvas, distribuição, seeds, corner, tentativas e falhas, com N≥200 e método aprovado. |
-| P6/D1 · Circuito e layout | Leonardo conduz a parametrização. André conduz a revisão elétrica da periferia. Danilo apoia PEX e validação física. | Usar 8×8 para completar um percurso inteiro. Em paralelo, instrumentar elaboração, ponto inicial, avanço de tempo, RSS e gravação de onda da 32×8. Comparar com 8×8 no mesmo fixture, isolar decoder/matriz/periferia, testar troca de grupo e linhas extremas e voltar ao ensaio completo de 512 bits. Implementar 16×8 pelo mesmo código. Em cada dimensão verificar seleção exclusiva, leitura/escrita com readback, idle e turnaround sob controle público. Aceite físico por GDS/LEF, DRC zero, LVS único e PEX ligada ao GDS e à referência. |
+| P5 · SNM | Ícaro conduz. Danilo revisa geometria e André revisa condições de leitura. | Validar com o orientador o método Hold/Read com MOS extraídos e terminais ideais. O piloto 4×8 já tem 240 amostras válidas por modo em TT com mismatch e nominal TT/SS/FF. Para 8×8/32×8 a célula central extraída clamped tem 12/12 pontos nominais e 960/960 resultados TT mismatch (240 seeds por modo/dimensão). Aceite metodológico ainda pendente. Documentar representatividade e selecionar a célula e as condições a partir da PEX de cada macro exigida. Entregar, para 8×8 e 32×8, curvas, distribuição, seeds, corner, tentativas e falhas, com N≥200 e método aprovado. |
+| P6/D1 · Circuito e layout | Leonardo conduz a parametrização. André conduz a revisão elétrica da periferia. Danilo apoia PEX e validação física. | Quatro candidatos DRC/LVS e interfaces concluídos. Verificar PEX16, executar probes internos 32 SS e demais casos, decidir ECO do decoder com base nas ondas. Repetir DRC/LVS/PEX/LEF e integração para cada identidade alterada. Executar diagnóstico RC reduzido 8×8, PEX32 e regressões públicas TT/SS/FF com escrita, leitura, seleção e Hi-Z. |
 | Exportação e Liberty | Leonardo conduz. Ícaro confere as tabelas e Danilo compara com SPICE. | Preparar já a interface Python de geração por profundidade. Gerar GDSII, LEF, módulo Verilog e Liberty por corner com nomes, buses, direções e alimentação coerentes. Aceitar apenas medições qualificadas da identidade física correspondente. Conferir unidades, bordas, polaridades, condições de tri-state e tabelas de constraints/potência. Carregar a biblioteca em STA e comparar os arcos com pontos SPICE de referência dentro da tolerância acordada. Validar com Icarus o Verilog efetivamente exportado. |
 | Reprodução e entrega acadêmica | Um integrante diferente do autor reproduz cada frente. Equipe apresenta. | Em checkout limpo, restaurar arquivos grandes por manifesto, executar o gerador e reproduzir as verificações selecionadas com PDK e ferramentas identificados. Registrar SHA, comandos, duração, resultados, divergências e sua resolução. Entregar relatório por dimensão/corner, manual desde instalação até as quatro views e demonstração ao vivo. |
 
 O CSV local v3 tem **907 observações, 675 com valor e 232 sem valor**, e os hashes das **35 fontes** e do CSV conferem. Os 232 incluem 72 observações sem transição de DATA, 144 tEN de CSb TT/SS e 16 tEN de OEb SS. WEb e constraints ainda por executar ficam fora desse denominador. As medidas nominais existentes servem de referência para regressão. Por exemplo, tACCESS máximo é 10,651/10,951/10,490 ns em TT/SS/FF a 1,8 V, 27 °C, slew de 50 ps e carga de 10 fF/bit. O manifesto continua em `PROVISIONAL`, `NOT_CHARACTERIZED`, `signoff_achieved=false`. [Checkpoint elétrico e condições](phase3_plano_fechamento_20261124.md)
 
-Na cópia local de P6, o campo `pex_manifest.copied_to` do arquivo `build/phase6_area_p6_20261125/baseline/manifest.json` aponta para o próprio inventário. As onze fontes originais e dez dos onze destinos conferem. Preservar o original, copiar o manifesto PEX com caminho distinto e verificar todos os destinos antes do próximo pacote de reprodução. O [README](../README.md) ainda informa que a regressão integrada da v6 está pendente. A atualização deve citar o fechamento P4 e manter os limites de P5.
+A colisão histórica do inventário P6 foi corrigida na cópia `build/phase6_area_p6_20261129/baseline/`; 11/11 hashes conferem e o README registra P4. Preservar a cópia e os limites de P5.
 
 ## Calendário e decisões de contingência
 
 | Data-alvo | Entrega observável | Decisão com base na evidência |
 |---|---|---|
 | 29–30/11 | Confirmar responsáveis, branches e trabalho local. Revisar v6, domínio, SNM e estratégia dimensional. Corrigir inventário e abrir as revisões em sequência. | Medir tempo por deck, RAM, espaço para ondas, máquinas e horas disponíveis. Estimar cada lote como nº de pontos × tempo medido ÷ executores independentes, com reserva para falhas. Começar com um PEX por vez no host do checkpoint. Distribuir lotes em outras máquinas após conferir hashes. |
-| 01–04/12 | P5 com controles exercitados e primeiras fronteiras ADDR0. P6 com circuito público 8×8 e primeiro layout para DRC/LVS. Diagnóstico discriminante 32×8. Exportador com contrato de entradas e saídas. | **04/12:** se 8×8 ainda não chega a DRC/LVS ou a projeção de horas excede 14/12, apresentar ao orientador custo e impacto do primeiro corte previsto, concentrando entrega em 8×8 e 32×8. Registrar a decisão e seu efeito sobre 4×8/16×8. |
-| 05–09/12 | 8×8 com PEX funcional e caracterização iniciada. 32×8 com função verificada e layout em DRC/LVS. 16×8 em regressão física se mantido o escopo completo. Primeira Liberty 4×8 comparada com SPICE. | **09/12:** verificar horas restantes por dimensão/corner. Se o corte dimensional aprovado ainda for insuficiente, submeter o segundo corte do PDF, caracterização apenas em TT, registrando SS/FF como limitação. Se a 32×8 seguir inconclusiva, registrar risco de entrega parcial mesmo sob contingência. |
+| 01–04/12 | P5 com controles exercitados e primeiras fronteiras ADDR0. PEX16 verificada, diagnóstico interno do decoder e RC reduzido 8×8 executados, PEX32 encaminhada. | **04/12:** reestimar horas de ECO, extração, função e caracterização até 14/12. Se o prazo for insuficiente, apresentar ao orientador a contingência dimensional prevista e seu impacto. Qualquer corte exige aceite registrado. |
+| 05–09/12 | ECO do decoder quando sustentado por evidência, com regressão física; PEX e função das macros maiores avançadas, caracterização iniciada e primeira Liberty 4×8 comparada com SPICE. | **09/12:** reavaliar horas por dimensão/corner. Submeter eventual contingência TT à equipe se necessária; registrar risco de entrega parcial se a função continuar inconclusiva. |
 | 10–14/12 | Fechar DRC/LVS, PEX, função, dados e exportação para todas as dimensões aprovadas. Revisão cruzada da caracterização 8×8/32×8. Executar a matriz final de views. | **14/12, M4:** comparar cada pacote com os critérios do PDF. Declarar escopo integral, contingência aprovada ou entrega parcial, identificando cada lacuna. Gerador funcional e DRC/LVS limpos permanecem obrigatórios nos dois cortes. |
 | 15–19/12 | 15–16 reprodução em segundo ambiente e correções. 17 relatório/manual e ensaio ao vivo. 18 revisão do candidato e preparação da release. 19 demonstração com geração por parâmetro e consulta aos resultados elétricos. | Encerrar com SHA da versão apresentada, pacotes e hashes acessíveis à equipe, tabela do escopo cumprido e aceite registrado. Reservar cópia dos resultados demorados para consulta durante a demonstração. |
 
@@ -156,3 +160,161 @@ O piloto `tools/phase6_decoder_physical.py` integra o predecoder inferior de 33 
 | 32×8 | 311 | 0 / 0 | Único / único | 3470,2 × 644,74 | `6697641883def90026ca4c36690f9da72a6aba3b17e33552f5ec6182825fe8aa` |
 
 Recibos em `build/phase6_decoder_physical_20261129/{8x8_v3,16x8,32x8,8x8_stream,16x8_stream,32x8_stream}/`; todos os 51 hashes de artefatos conferidos. A geometria é um piloto de conectividade com barramentos M5 horizontais e escapes M4 verticais. A área e o comprimento dos barramentos exigem otimização e extração RC antes da qualificação elétrica. Integração ao fabric, controle público, PEX, timing e Liberty ainda pendentes.
+
+### Decoder compacto, PEX e integração do controle público em 29/11
+
+O layout agrupa inversores de endereço, seleção de grupos e estágios finais por linha. As saídas DEC ficam espaçadas de 25 µm, o mesmo passo dos drivers de WL. A referência elétrica dos transistores é a mesma do piloto em fila. Magic e Netgen confirmaram DRC integral zero e LVS único com W/L e terminais nas três dimensões, antes e depois da reimportação do GDS. O teste de stream conferiu os tipos, as quantidades e a posição de cada instância.
+
+| Decoder | MOS | Bbox compacto (µm) | Redução de área da bbox frente ao piloto | Pares de C auditados | Soma de C entre redes distintas (fF) |
+|---|---:|---|---:|---:|---:|
+| 8 linhas | 95 | 152,30 × 332,08 | 71,87% | 309 | 1.047,82 |
+| 16 linhas | 165 | 158,70 × 607,08 | 83,92% | 510 | 2.018,25 |
+| 32 linhas | 311 | 168,30 × 1.132,08 | 91,48% | 970 | 4.277,51 |
+
+A área é a do decoder isolado. Na extração distribuída dos compactos com Magic 8.3.703, os 1.789 pares de capacitância conferiram com a exportação C-only e as duas alimentações alcançaram a quantidade de terminais prevista no esquema. No original de 8 linhas a soma foi 2.359,91 fF com 403 pares aprovados. A reextração dos originais de 16 e 32 linhas deixou respectivamente 3 e 25 divergências após as recuperações de precisão admitidas pelo projeto. Os recibos dessas duas referências continuam em ERROR.
+
+O ensaio de PCLK usou RC do GDS, alimentação de 1,8 V, 27 °C, endereço sequencial, ciclo de 8 ns e 10 fF por DEC. A tabela registra o maior atraso de subida/descida medido a 50% nas ondas aprovadas. O verificador exige pré-carga, seleção exclusiva, níveis de platô e cruzamentos dentro das janelas da bancada.
+
+| Decoder compacto | TT (ns) | SS | FF (ns) |
+|---|---|---|---|
+| 8 linhas | 0,686 / 0,611 | FAIL na descida de DEC7 | 0,543 / 0,476 |
+| 16 linhas | 0,897 / 0,737 | FAIL na janela de descida | 0,709 / 0,580 |
+| 32 linhas | FAIL na janela de descida | FAIL no platô de avaliação do endereço 0 | 0,999 / 0,752 |
+
+Em 8 linhas/SS, DEC7 cruza 0,9 V cerca de 0,839 ns após a descida de PCLK e ultrapassa o fim da janela em 0,014 ns. Em 32 linhas/SS a violação de nível já ocorre na avaliação. As nove ondas e logs foram produzidos e devem ser preservados para investigar a carga dos sinais de grupo e do predecoder. O piloto original de 8 linhas também falhou em TT no platô do endereço 2. Na primeira tentativa de compacta 8×8 TT, o ngspice carregou o arquivo de inicialização pessoal de outro PDK e o auditor recusou o log. A campanha v2 usou `ngspice -n -b` e o modelo SKY130A do deck. O atraso medido é interno ao decoder. O tACCESS público depende do top completo.
+
+Os seis LEFs de roteamento de bloco foram obtidos do metal Li1–M5 e cortes dos GDS verificados. As portas M4/M5 derivam da conectividade extraída por Magic e foram verificadas contra o metal físico antes de subtrair suas formas das obstruções. O OpenROAD leu cada LEF. O gerador usa o esquema público v6 expandido para posicionar os dois blocos, os flip-flops de endereço, as portas `DEC & PCLK → ROW`, a cadeia de fase e a interface de DATA. A colocação detalhada passou em 8/16/32 linhas, com die experimental de 711 × 490, 717 × 765 e 727 × 1.290 µm. Os arquivos Liberty de interface usados na colocação têm somente os pinos dos blocos. A entrega da Liberty caracterizada continua aberta.
+
+Evidências locais em `build/phase6_decoder_compact_20261129/`, `build/phase6_decoder_rc_20261129/`, `build/phase6_decoder_timing_20261129_v2/`, `build/phase6_decoder_abstract_20261129_v3/` e `build/phase6_decoder_place_20261129/`. Os recibos identificam entradas, GDS e saídas por SHA256. Para repetir um caso em diretórios novos, a partir da raiz do projeto:
+
+```bash
+d=build/phase6_decoder_repro_compacto
+tools/sram-eda python3 tools/phase6_decoder_physical.py 8 "$d/native" --compact
+tools/sram-eda python3 tools/phase6_decoder_physical_stream.py "$d/native" "$d/stream"
+tools/sram-eda python3 tools/phase6_decoder_pex.py "$d/native" "$d/stream" "$d/rc"
+tools/sram-eda python3 tools/phase6_decoder_rc_timing.py "$d/rc" TT "$d/TT"
+```
+
+### Integração pública 8×8 e correção da alimentação — 29/11
+
+O primeiro roteamento 8×8 (`build/phase6_decoder_route_20261129/8x8_v1`) terminou sem violações do roteador, mas a auditoria PG identificou desconexões de VDD/VSS do decoder. O layout com `--power-stripes` desloca os trunks contínuos M4 de 2,2 µm para a esquerda e expõe esses trunks no LEF. Os três decoders corrigidos passaram DRC/LVS nativo e reimportado. O placement com os novos abstracts passou em 8×8, 16×8 e 32×8, com die de 719 × 490, 725 × 765 e 735 × 1.290 µm, respectivamente. A verificação de conectividade PG tornou-se requisito do roteamento.
+
+A macro pública 8×8 corrigida terminou o roteamento com VDD e VSS conectados e zero violações do roteador. A integração com 17.240 fillers gerou GDS de 719 × 490 µm. A reimportação independente em Magic, flatten, DRC integral e LVS Netgen contra o esquema público expandido confirmaram **DRC 0, LVS único, 2.103/2.103 MOS e 17 portas públicas**. SHA256 GDS: `7c34e6df0786d222c5545690b3d03e2e4533fe0e5705b1b61019b2ae54e4ac7f`. Recibo `build/phase6_public_stream_20261129/8x8_v1/results.json`, status `PASS_PUBLIC_STREAM_DRC_LVS`; 16 hashes conferidos, além de 51 dos decoders corrigidos, 30 dos abstracts, 24 dos placements e 8 do roteamento. Qualificação elétrica, PEX completo, LEF pública e Liberty seguem abertas. O timing isolado anterior precisa ser repetido na identidade com os novos trunks.
+
+### Roteamento dimensional e LEF pública 8×8 — 29/11
+
+Os roteamentos corrigidos de 16×8 e 32×8 terminaram com `PUBLIC_PG_DONE`, `PUBLIC_ROUTE_DONE`, todas as formas VDD/VSS conectadas e relatórios `route_drc.rpt` vazios. Recibos `build/phase6_decoder_route_20261129/{16x8_pdn,32x8_pdn}/results.json`, ambos `ROUTED_GDS_VERIFICATION_PENDING`; os 16 hashes conferem. A validação integral do GDS reimportado é a etapa seguinte.
+
+O LEF público de 8×8 passou `PASS_PUBLIC_GEOMETRY_ABSTRACT`: 719 × 490 µm, 17 pinos lógicos, 60 retângulos físicos, obstruções derivadas do metal e cortes do GDS e leitura pelo OpenROAD. Recibo `build/phase6_public_lef_20261129/8x8_v1/results.json`, três hashes conferidos. LEF SHA256 `fffe651b6ee6fc1d4c586669d20aad3a2b26a7862be0a6c6157769e8e43d2d3a`, ligado ao GDS SHA256 `7c34e6df0786d222c5545690b3d03e2e4533fe0e5705b1b61019b2ae54e4ac7f`. O auditor RC mantém 67/67 testes passando no ambiente `tools/sram-eda`.
+
+A macro 16×8 passou na reimportação integral, com DRC 0, LVS único, 2.661/2.661 MOS e 18 portas públicas. GDS SHA256 `7c69c1d4a8618fa5012801d9489c4c03529a57ab52ec40f9aeddfa98275dbdad`, recibo `build/phase6_public_stream_20261129/16x8_v1/results.json` (16 hashes conferidos). LEF dimensional e PEX ainda pendentes.
+
+A bancada `tools/phase6_public_rc_fixture.py` usa a assinatura física da PEX, renomeia nós bijetivamente sem alterar parâmetros e resolve as equivalências da extração para todos os terminais de gate de ownership (10 MOS por sinal) e de WL (16 MOS de acesso por linha). O auditor verifica os grupos distribuídos de terminais. O diagnóstico curto tem quatro ciclos (idle/write/read/idle, 90 ns), com a temporização da bancada original. A resolução e o binding foram verificados nos netlists LVS físicos de 8×8 e 16×8; a preparação e execução sobre RC auditado continuam pendentes.
+
+### Pacotes preliminares e diagnóstico de simulação — 29/11
+
+O gerador `tools/phase6_candidate_package.py` reúne GDS, LEF e Verilog por profundidade, confere os hashes dos recibos e arquivos, nome do master, labels físicos, dimensões, pinos, direções e usos do LEF e o modelo comportamental especializado. Os pacotes 4×8 e 8×8 passaram `PASS_CANDIDATE_VIEW_INTERFACE` em `build/phase6_candidate_package_20261129/{4x8,8x8}/manifest.json` (16/17 pinos, 1.785/2.103 MOS, 540×380/719×490 µm). Três ensaios negativos por dimensão rejeitaram direção LEF, modelo e hash alterados. A Liberty está pendente e a equivalência elétrica permanece em qualificação.
+
+Para a extração RC, a instalação otimizada Magic 8.3.703 foi recuperada da evidência externa `../phase3_evidence_20261124/manifest.json`, com 375 arquivos e 6.223.767 bytes conferidos antes e depois da cópia. Binário `build/phase3/magic-8.3.703-opt/bin/magic`, SHA256 `0eecc12f6a4e7260ea5de81bb1651baf2e6ec8ec649f9f2175a06672c57e26d2`; `--version` confirmou 8.3.703. Pode ser selecionado com `--magic /work/build/phase3/magic-8.3.703-opt/bin/magic` em novas extrações, mantendo a auditoria RC integral. A extração 8×8 já em execução usa a compilação anterior; em 29/11 às 16h55, ainda estava na extração de resistências, com `.res.ext` de 472 KiB e sem recibo final. LEF 16×8 e stream/LEF 32×8 continuam na sequência em execução, aguardando o lock.
+
+O diagnóstico público RC agora aceita `--diagnostic --checkpoints` para gravar ondas cumulativas após 26, 46, 66 e 86 ns e retomar o transiente até 90 ns. O recibo registra os hashes das capturas existentes, inclusive em timeout. A auditoria final continua exigindo a onda completa. Sete testes unitários passaram, incluindo auditoria de captura completa e rejeição de captura truncada. O arquivo `checkpoint_audit.json` preserva resultados de prefixos válidos como `DIAGNOSTIC_ONLY`, mesmo quando o simulador expira. Um circuito RC sintético no ngspice 44.2 com KLU/Gear confirmou que todas as quatro capturas são prefixos exatos da onda final, com 3.673 amostras sem pausas e 3.676 com pausas. O desvio máximo interpolado foi 0,774 µV e o desvio final foi zero. Evidência `build/phase6_checkpoint_validation_20261129/manifest.json`. As pausas alteram os pontos adaptativos e ficam restritas ao diagnóstico; a qualificação requer a execução sem checkpoints.
+
+Após o recibo `PASS_PUBLIC_RC_STRUCTURE` da 8×8, executar em diretório novo:
+
+```bash
+tools/sram-eda python3 tools/phase6_public_rc_fixture.py prepare build/phase6_public_pex_20261129/8x8_v1 build/phase6_public_rc_fixture_20261129/8x8/TT_diag_r7 TT --rows 7 --diagnostic --checkpoints
+tools/sram-eda python3 tools/phase6_public_rc_fixture.py run build/phase6_public_rc_fixture_20261129/8x8/TT_diag_r7 --timeout 3600
+```
+
+Concluir pacotes 16×8 e 32×8 após os respectivos recibos de stream/LEF. Reextrair os decoders com trunks corrigidos e repetir timing TT/SS/FF, preservando as janelas de teste. PEX pública, função elétrica, caracterização e Liberty permanecem abertas.
+
+
+### PEX pública 8×8 e pacote 16×8 — 29/11, 17h06
+
+A extração pública 8×8 terminou com `PASS_PUBLIC_RC_STRUCTURE`, ligada ao GDS `7c34e6df0786d222c5545690b3d03e2e4533fe0e5705b1b61019b2ae54e4ac7f`. Magic 8.3.703, 2.103 MOS, 21.365 resistores, 14.993 capacitores, 17 portas. Os trilhos VDD/VSS alcançam 1.794/1.805 terminais MOS, conforme o esquema, sem curto resistivo. Oito divergências brutas de capacitância foram resolvidas pela restauração de 102 valores subatto a partir de `.res.ext`; nenhuma correção de precisão C-only foi necessária. Auditoria final: 6.381 pares, zero divergências, tolerâncias preservadas. Os 12 hashes do recibo foram conferidos. `build/phase6_public_pex_20261129/8x8_v1/manifest.json`, SHA256 `eb3cdafe3ad1b7161933ad519d181a23a84804318d7171d04594ac5b64c14cae`; netlist RC restaurada SHA256 `55396aa258d5b5ba987756cf82f9fa20fe2108cbdd976833724e28bd10be1d88`.
+
+A bancada TT de diagnóstico da linha 7 foi preparada com a PEX auditada, 4 ciclos, 90 ns, 218 vetores e checkpoints. `build/phase6_public_rc_fixture_20261129/8x8/TT_diag_r7/manifest.json` SHA256 `e23bd3f661a8768f2aac12dd3165799d2ad18ecf0a01d5367e9043cd9db3c595`. Os hashes dos cinco arquivos de entrada conferem. A execução aguarda a conclusão do stream/LEF 32×8 para respeitar o lock.
+
+LEF 16×8 `PASS_PUBLIC_GEOMETRY_ABSTRACT`, 18 pinos, 88 retângulos, 725×765 µm; SHA256 `5fc023a5d93f1d89a70f802b49b88de5789067c6ee131d296977b5a801e4cc60`. Pacote GDS/LEF/Verilog 16×8 `PASS_CANDIDATE_VIEW_INTERFACE`, 2.661 MOS, 30.931 verificações comportamentais; recibo `build/phase6_candidate_package_20261129/16x8/manifest.json` SHA256 `3aa0242f9fd9420e783e3722c49bcf9be3aa0f3b2fa4092e80c7af042b48a569`. Todos os hashes de arquivos do pacote e LEF conferidos. A PEX 8×8 está estruturalmente auditada; a função elétrica dimensional, caracterização e Liberty continuam pendentes.
+
+
+### Quatro pacotes de views e execução RC pública — 29/11, 17h15
+
+O stream 32×8 passou `PASS_PUBLIC_STREAM_DRC_LVS`, DRC integral zero e LVS único, 3.759/3.759 MOS, 19 portas, GDS SHA256 `a88fc27585e9ae074a16d00922e8de14893c742b7eced2187d01a4a3cf6588b8`. Os 16 hashes do recibo em `build/phase6_public_stream_20261129/32x8_v1/results.json` conferem. LEF 32×8 `PASS_PUBLIC_GEOMETRY_ABSTRACT`, 19 pinos e 139 retângulos, 735×1.290 µm, SHA256 `24b3b00a0f1ef5398aeecd102b5b65bbcfba7d8bbe2aaa2713ada07e041bdab4`; os três hashes do recibo `build/phase6_public_lef_20261129/32x8_v1/results.json` conferem.
+
+| Dimensão | MOS | Portas | Dimensão física (µm) | Verificações do modelo | Pacote de três views |
+|---|---:|---:|---|---:|---|
+| 4×8 | 1.785 | 16 | 540×380 | 15.619 | PASS |
+| 8×8 | 2.103 | 17 | 719×490 | 19.187 | PASS |
+| 16×8 | 2.661 | 18 | 725×765 | 30.931 | PASS |
+| 32×8 | 3.759 | 19 | 735×1.290 | 72.851 | PASS |
+
+Os quatro diretórios `build/phase6_candidate_package_20261129/{4x8,8x8,16x8,32x8}` passaram `PASS_CANDIDATE_VIEW_INTERFACE`; todos os hashes das 12 views e dos recibos referenciados foram reconferidos. Os ensaios negativos de direção LEF, modelo Verilog e SHA alterados foram repetidos em 16/32×8, três rejeições por dimensão. As 138.588 verificações do modelo são comportamentais. Liberty permanece `PENDING_CHARACTERIZATION`, equivalência elétrica `PENDING_QUALIFICATION` e `signoff_achieved=false` nos quatro manifestos.
+
+A sequência de stream/LEF terminou com código 0. Iniciado o diagnóstico RC distribuído TT 8×8 linha 7, sessão 78782 (PID ngspice 137721), timeout 3.600 s. Às 17h15 o processo estava ativo sem waveform/recibo. A execução usa o lock exclusivo; acompanhar os checkpoints e o consumo de RAM antes de iniciar outras cargas EDA.
+
+
+### Diagnóstico elétrico público 8×8 TT — 29/11, 19h08
+
+A tentativa `build/phase6_public_rc_fixture_20261129/8x8/TT_diag_r7` terminou com código 124 (timeout configurado de 3.600 s; elapsed registrado 3.409,88 s). O último progresso do ngspice foi 33,5111 ns de 90 ns. O primeiro checkpoint contém o ciclo idle completo, aprovado em todos os oito bits, ownership e exclusividade das wordlines. Não há segundo checkpoint nem waveform final; escrita e leitura não foram qualificadas. Recibo SHA256 `2b2f38b23e92246ffa0426eed313742288ee3f37c4aa4fb4915fef75e2c09388`, auditoria SHA256 `7d37618b2878395fe94309fac27fefcc24f50a566a4a137c4d2699160a5ceb6a`; hashes do manifesto, log, checkpoint e vínculo da auditoria conferidos.
+
+O auditor `tools/phase6_rc_passive_components.py` identificou 877 componentes resistivos, 876 com MOS ou porta e um condutor exclusivamente capacitivo, `m1_23120_13008#` (alias `rc11036` na bancada), com 21 capacitores incidentes (6 literais zero). Corresponde ao nó indicado pelo aviso de matriz singular na inicialização. A topologia e os valores extraídos foram preservados. Recibo `build/phase6_passive_components_20261129/8x8_v1.json`, SHA256 `c67ecee23a58ab1c6701d3fe2dd4e1a8f30517c6f0cee03d934595a99c63de48`.
+
+Iniciada a reextração RC dos decoders com trunks corrigidos, seguida das nove tentativas isoladas de timing TT/SS/FF em `build/phase6_decoder_timing_20261129_pdn/`. Sessão 77069, sem resultado concluído no início. Manter a janela original e o lock exclusivo. A qualificação pública e a Liberty continuam pendentes.
+
+
+### Decoders PDN e extração pública 16×8 — 29/11, 19h34
+
+A sequência 77069 concluiu as nove simulações isoladas, com carga de 10 fF por saída, ciclo de 8 ns, 1,8 V e 27 °C. Os decoders com trunks M4 de 2,2 µm passaram `PASS_DECODER_RC_STRUCTURE` nas três profundidades, com zero divergências nos 1.789 pares capacitivos e 28 hashes verificados. Recibos em `build/phase6_decoder_rc_20261129/pdn_{8,16,32}/manifest.json`.
+
+| Profundidade | MOS / R / C | Pares C | TT | SS | FF |
+|---|---|---:|---|---|---|
+| 8 | 95 / 558 / 599 | 309 | PASS | FAIL | PASS |
+| 16 | 165 / 1.050 / 1.029 | 510 | PASS | FAIL | PASS |
+| 32 | 311 / 2.157 / 1.964 | 970 | FAIL | FAIL | PASS |
+
+O diagnóstico `build/phase6_decoder_timing_diagnostics_20261129/pdn_v2.json` (SHA256 `e56759db46c63b3d4c04f2b7857a5c689e472953288f298d689b708115116546`) preserva os nove vereditos originais, cinco `PASS_EXPLORATORY` e quatro `FAIL`. Não houve subidas ausentes ou platôs de precharge inválidos. Descidas fora da janela: 8 SS 1/8 (0,0635 ps de atraso), 16 SS 16/16 (até 170,1 ps), 32 TT 30/32 (até 110,8 ps), 32 SS 32/32 (até 405,9 ps, também 32 platôs de avaliação inválidos). Em 32 SS a tensão mínima selecionada foi −0,00732 V. Cargas incidentes extraídas L0/L1/L2/L3/PCLK chegam a 248/264/272/253/224 fF na profundidade 32. Investigar distribuição e dimensionamento dos buffers, com identidade física nova, repetindo as janelas originais. Esses valores são somas de capacitâncias incidentes, sem equivalência direta com carga efetiva.
+
+Os 13 testes `test_phase6*.py` passaram no contêiner EDA, incluindo seis novos testes de diagnóstico; compilação Python e `git diff --check` passaram. PEX pública 16×8 em execução na sessão 86375, PID 151342, Magic 8.3.703, timeout 7.200 s. Última observação: extração resistiva, sem recibo, 11 min 50 s de processo. Não duplicar; 32×8 segue após liberar o lock. Qualificação elétrica e Liberty pendentes.
+
+
+### Diagnósticos de nó flutuante e distribuição do decoder — 29/11, 19h47
+
+A bancada pública TT de 8×8 linha 7 reduzida foi preparada em `build/phase6_public_rc_fixture_20261129/8x8/TT_diag_r7_floating_reduced`. O gerador `tools/phase6_public_floating_diagnostic.py` elimina somente o nó exclusivamente capacitivo com hipótese de carga livre inicial zero, pela transformação Cij=Ci*Cj/soma(C). Foram retirados 21 capacitores (seis zero), acrescentados 105 entre 15 vizinhos positivos; soma incidente 44,50759 fF. Permanecem os 2.103 MOS e 21.365 resistores, com 14.993→15.077 capacitores. O netlist original permanece preservado. Manifesto PREPARED, seis hashes conferidos, SHA256 `91a7f145a4f52104c4e78d56c80e07191266f9e5639d659007da20caa4d86f84`; redução SHA256 `e38c7cd4e71d0d2c19659bca546fba946bb71d82be18b223da7a4eb66c82d088`. Validação sintética ngspice 44.2 com 5.023 amostras por caso, erro interpolado máximo 1e-10 V e 1e-15 A, `PASS_SYNTHETIC_ZERO_CHARGE_DIAGNOSTIC`, seis hashes verificados, manifesto `build/phase6_floating_validation_20261129/manifest.json` SHA256 `bc699b26745fbd591e9f6ce27e10d68527ab61753cdbfa8656bcb861ef6f677c`. A hipótese e os resultados são diagnósticos; a macro pública reduzida ainda não foi simulada.
+
+As quatro bancadas `build/phase6_decoder_internal_probe_20261129/{8x8/SS,16x8/SS,32x8/TT,32x8/SS}` têm 37/76/152/152 endpoints internos e preservam o RC, estímulo, carga, duração e critérios originais. O runner `tools/phase6_decoder_internal_probe.py` agora confere os hashes do manifesto, auditoria e ondas originais, e compara a bancada, permitindo apenas as sondas adicionais. Valida forma/finitude/ordem temporal/horizonte das duas ondas, igualdade dos tempos e contagem de amostras do log, registra extremos nos platôs e cruzamentos de 50% nas janelas fixas e preserva o veredito original. O hash do runner executado é registrado separadamente do gerador. As quatro proveniências foram verificadas; transientes internos ainda pendentes. As sondas de PCLK, grupo e lane observam terminais PFET específicos, enquanto os inversores incluem os dois gates.
+
+A análise passiva `tools/phase6_decoder_wire_diagnostic.py` usa os pares MOS RC/C-only e a matriz de condutâncias para medir resistência equivalente entre cada terminal de saída do transistor driver e todos os gates de carga, mantendo caminhos paralelos. Para PCLK a fonte é a porta. Os 28 hashes de entrada PEX foram reconferidos. Recibo `build/phase6_decoder_wire_diagnostics_20261129/pdn.json`, SHA256 `29db4c4d8d48404fe993684e51ef0ca665c7878a0b8033f3ad4136a6eff5564a`.
+
+| Linhas | PCLK R máxima (Ω) | Lane R máxima (Ω), NFET/PFET | Grupo R máxima (Ω), NFET/PFET | C lane máxima (fF) |
+|---|---:|---:|---:|---:|
+| 8 | 0 | 742,33 / 842,79 | 712,33 / 830,06 | 82,32 |
+| 16 | 745,58 | 770,49 / 870,95 | 734,54 / 852,27 | 144,45 |
+| 32 | 921,15 | 823,74 / 924,20 | 776,95 / 894,68 | 271,68 |
+
+O zero de PCLK em 8 indica coincidência dos gates e porta no nó do modelo RC extraído. As resistências excluem a resistência dinâmica do MOS e as capacitâncias incidentes não representam diretamente carga efetiva. A amplitude de crescimento das capacitâncias dos lanes sugere investigar fanout e comprimento de roteamento em conjunto com os transientes internos, antes de escolher ECO físico. Não há mudança de critérios nem de macro.
+
+Regressão no ambiente EDA: 21/21 testes `test_phase6*.py`, incluindo integridade das ondas, cruzamentos equivalentes ao scan completo, circuitos resistivos série/paralelo e rejeição de topologias inválidas. Compilação Python e `git diff --check` OK. PEX pública 16×8 continua sessão 86375, PID 151342, 23 min 29 s na última checagem, arquivo resistivo 416 KiB e log de extração de resistência sem recibo. Lock ocupado, 1,0 GiB RAM disponível e 24 KiB swap livre. Não iniciar extrações/transientes pesados concorrentes.
+
+Comandos de retomada após liberação do lock e conferência de RAM, em diretórios novos para tentativas posteriores:
+
+```bash
+tools/sram-eda python3 tools/phase6_decoder_internal_probe.py run build/phase6_decoder_internal_probe_20261129/32x8/SS --parent build/phase6_decoder_timing_20261129_pdn/32x8/SS --timeout 1800
+tools/sram-eda python3 tools/phase6_public_rc_fixture.py run build/phase6_public_rc_fixture_20261129/8x8/TT_diag_r7_floating_reduced --timeout 3600
+```
+
+Conferir o recibo da PEX16, repetir os outros três probes com o `--parent` correspondente e prosseguir para PEX32. A qualificação elétrica e a Liberty seguem pendentes.
+
+
+### Consolidação de continuidade — 29/11, 19h55 (Manaus)
+
+PEX16 segue ativa (sessão 86375, PID 151342, 33 min, 94% CPU, RSS 259.388 KiB); `phase3_rc_flat.res.ext` 416 KiB, última escrita 19h41, log na extração de resistência e manifesto ausente. RAM disponível 2,4 GiB e swap livre 78 MiB. Não há evidência de conclusão ou falha. PEX32, probes internos e bancada reduzida seguem pendentes. Nenhuma nova EDA iniciada nesta atualização.
+
+Ordem operacional após liberar o lock: validar PEX16, probes internos 32 SS → 32 TT → 16 SS → 8 SS, decidir ECO com evidência, diagnóstico RC reduzido 8 TT, PEX32 e função pública, P5 e caracterização/Liberty. Comandos preparados (diretório raiz do projeto):
+
+```bash
+tools/sram-eda python3 tools/phase6_decoder_internal_probe.py run build/phase6_decoder_internal_probe_20261129/32x8/SS --parent build/phase6_decoder_timing_20261129_pdn/32x8/SS --timeout 1800
+tools/sram-eda python3 tools/phase6_public_rc_fixture.py run build/phase6_public_rc_fixture_20261129/8x8/TT_diag_r7_floating_reduced --timeout 3600
+```
+
+Os demais probes usam os diretórios correspondentes de dimensão/corner. O plano preserva os marcos de 14/12 e 19/12 e o escopo integral; contingências dependem de aceite coletivo. Os resultados continuam NOT_CHARACTERIZED, signoff_achieved=false.
