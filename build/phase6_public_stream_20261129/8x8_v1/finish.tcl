@@ -1,0 +1,7 @@
+set_thread_count 2
+read_db /work/build/phase6_decoder_route_20261129/8x8_pdn/routed.odb
+filler_placement {sky130_fd_sc_hd__fill_8 sky130_fd_sc_hd__fill_4 sky130_fd_sc_hd__fill_2 sky130_fd_sc_hd__fill_1}
+global_connect
+check_placement -verbose
+write_def /work/build/phase6_public_stream_20261129/8x8_v1/final.def
+exit
