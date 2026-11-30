@@ -1,0 +1,28 @@
+diff --git a/resis/ResPrint.c b/resis/ResPrint.c
+index 5aaad51..d1e2d5c 100644
+--- a/resis/ResPrint.c
++++ b/resis/ResPrint.c
+@@ -223,7 +223,7 @@ ResPrintExtNode(outextfile, nodelist, node)
+     bool	DoKillNode = TRUE;
+     bool	NeedFix = FALSE;
+     resNode	*snode, *keepsnode, *capsnode;
+-    float	totalcap, subfrac;
++    double	totalcap, subfrac;
+ 
+     /* If any of the subnode names match the original node name, then	*/
+     /* we don't want to rip out that node with a "killnode" statement.	*/
+@@ -309,12 +309,12 @@ ResPrintExtNode(outextfile, nodelist, node)
+ 
+ 	if (ResOptionsFlags & ResOpt_DoExtFile)
+ 	{
+-	    float snodecap = snode->rn_float.rn_area * subfrac;
++	    double snodecap = snode->rn_float.rn_area * subfrac;
+ 
+ 	    if (snode == keepsnode) snodecap -= node->nodecap;
+ 
+ 	    /* rnode name R C x y  type (R is always 0) */
+-     	    fprintf(outextfile, "rnode \"%s\" 0 %g %d %d %d\n",
++     	    fprintf(outextfile, "rnode \"%s\" 0 %.17g %d %d %d\n",
+ 		    snode->rn_name,
+ 		    (snodecap / ExtCurStyle->exts_capScale),
+ 		    snode->rn_loc.p_x,
