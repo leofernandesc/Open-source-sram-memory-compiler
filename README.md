@@ -7,10 +7,30 @@ explicit VDD/VSS. The first macro target is 4×8; supported compiler depths
 are 4, 8, 16 and 32 words.
 
 The [technical specification](specs/technical_specification.md) defines the
-architecture and open advisor decisions. A local experimental physical 4×8
-prototype now has an integrated GDSII/LEF, mapped digital control, GLS and
-transistor-level checks. Physical generation at depths 8/16/32 and characterized
-Liberty remain future work. This is not full PVT, RC timing or fabrication qualification.
+architecture and open advisor decisions. The 4×8, 8×8, 16×8 and 32×8
+candidates now have GDSII, LEF and Verilog views. Their public layouts passed
+DRC and LVS. Electrical qualification and characterized Liberty are pending.
+
+## Export a physical candidate
+
+Run this example from the repository root with a new output directory.
+
+```sh
+tools/sram-eda python3 tools/phase6_candidate_package.py 16 build/demo/16x8
+```
+
+The packager checks the selected physical and behavioral receipts, verifies the
+GDS/LEF pin interface and footprint, and writes the three views and
+`manifest.json`. The output status is `PASS_CANDIDATE_VIEW_INTERFACE`.
+The following command regenerates the specialized Verilog and runs its digital regression.
+
+```sh
+tools/sram-eda python3 tools/export_sram_verilog.py 16 build/demo/16x8-verilog
+```
+
+Both commands accept depths 4, 8, 16 and 32. The first reuses the verified
+layout for the requested depth. The [project completion plan](docs/plano_finalizacao_proposta_20261129.md)
+records the source-to-layout flow and electrical results by geometry.
 
 ## Phase 3 experimental checkpoint and team handoff
 
@@ -35,8 +55,7 @@ are held in separately hashed ZIP archives, not embedded in this Git branch.
 
 Implementation and technical audit are complete within the declared nominal
 scope; **formal team/advisor acceptance is pending**. The physical prototype
-is 4×8. The compiler is still under development: physical 8×8/16×8/32×8
-and a characterized Liberty library are not delivered.
+at this checkpoint was 4×8. The table below records the Phase 2 measurements.
 
 | Evidence | Verified scope/result |
 |---|---|
@@ -153,7 +172,7 @@ wrapper-only LVS claim for the masks actually checked.
 - `physical/phase2/`, `tools/`: phase binding, 4×8 generation and verification.
 - `reports/phase2/`, `reports/digital/`: selected evidence and dated histories.
 - `presentations/phase2/`: editable deck, PDF, notes and technical Q&A.
-- `build/`: ignored regenerable databases, local raw data and rendering scratch.
+- `build/` contains selected versioned candidates and receipts alongside local EDA databases and waveforms.
 
 The digital reference `3b0675b` was already published on `feature/phase2-digital`.
 The Phase 2 integration branch preserves it by ancestry. PR #7 still proposes

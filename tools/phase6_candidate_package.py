@@ -128,7 +128,20 @@ def package(depth, stream, abstract, behavioral, output):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('depth', type=int, choices=DEPTHS)
-    for name in ('stream', 'abstract', 'behavioral', 'output'):
-        parser.add_argument(name, type=Path)
+    parser.add_argument('sources', nargs='*', type=Path, metavar='SOURCE',
+                        help='Optional explicit stream, abstract and behavioral folders, in order')
+    parser.add_argument('output', type=Path, help='New package directory')
     args = parser.parse_args()
-    package(args.depth, *(getattr(args, n).resolve() for n in ('stream', 'abstract', 'behavioral', 'output')))
+    sources = args.sources
+    if not sources:
+        build = ROOT/'build'
+        size = f'{args.depth}x8'
+        if args.depth == 4:
+            stream = abstract = build/'phase6_area_p6_20261129/baseline'
+        else:
+            stream = build/'phase6_public_stream_20261129'/(size+'_v1')
+            abstract = build/'phase6_public_lef_20261129'/(size+'_v1')
+        sources = [stream, abstract, build/'phase6_verilog_20261129'/size]
+    elif len(sources) != 3:
+        parser.error('Provide either just the output or all three sources and the output')
+    package(args.depth, *(path.resolve() for path in sources), args.output.resolve())
