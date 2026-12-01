@@ -11,7 +11,7 @@ from phase3_rc_extraction import ROOT, logical_cards, sha256
 from phase3_rc_probe import reference_node_map
 from phase6_array_pex import verify
 from phase6_public_candidate import ports
-from phase6_public_fixture import MODEL_HASHES, make_deck, run
+from phase6_public_fixture import MODEL_HASHES, PUBLIC_MEASURE_VECTORS, make_deck, run
 
 
 def physical_probe_groups(rc, cap, ext, depth, mos):
@@ -101,7 +101,7 @@ def checkpoint_deck(deck, plan):
     return deck.replace(transient, '\n'.join(commands), 1)
 
 
-def prepare(source, output, corner, rows, solver, diagnostic, checkpoints=False):
+def prepare(source, output, corner, rows, solver, diagnostic, checkpoints=False, measure_public=False):
     proof = json.loads((source/'manifest.json').read_text())
     if proof['status'] != 'PASS_PUBLIC_RC_STRUCTURE' or proof['capacitance_mismatches'] != 0:
         raise ValueError('Audited public distributed RC required')
@@ -125,6 +125,9 @@ def prepare(source, output, corner, rows, solver, diagnostic, checkpoints=False)
             indices = list(range(len(vectors)+1, len(vectors)+1+len(group['rc_nodes'])))
             vectors.extend(f'v(xdut.{node_map[n]})' for n in group['rc_nodes'])
             plan[kind].append(indices)
+    if measure_public:
+        plan['public_measure_vectors'] = PUBLIC_MEASURE_VECTORS
+        vectors.extend(PUBLIC_MEASURE_VECTORS)
     plan['vectors'] = vectors
     deck = re.sub(r'(?m)^XDUT .*$', 'XDUT ' + ' '.join(pin_order) + ' phase3_rc_flat', deck)
     deck = re.sub(r'(?m)^\.save .*$', '.save ' + ' '.join(vectors), deck)
@@ -161,14 +164,18 @@ if __name__ == '__main__':
     p.add_argument('--solver', choices=('sparse','klu'), default='klu')
     p.add_argument('--diagnostic', action='store_true')
     p.add_argument('--checkpoints', action='store_true')
+    p.add_argument('--measure-public', action='store_true',
+                   help='Record public clock, controls, supply voltage and supply current')
     p = actions.add_parser('run')
     p.add_argument('folder', type=Path)
     p.add_argument('--timeout', type=int, default=3600)
+    p.add_argument('--wait-for-lock', action='store_true',
+                   help='Queue this fixture behind other EDA jobs before validating and running it')
     args = parser.parse_args()
     if args.action == 'prepare':
         if not args.output.resolve().is_relative_to(ROOT/'build'):
             parser.error('Fresh output under build required')
         prepare(args.source.resolve(), args.output.resolve(), args.corner, args.rows, args.solver,
-                args.diagnostic, args.checkpoints)
+                args.diagnostic, args.checkpoints, args.measure_public)
     else:
-        run(args.folder.resolve(), args.timeout)
+        run(args.folder.resolve(), args.timeout, wait_for_lock=args.wait_for_lock)

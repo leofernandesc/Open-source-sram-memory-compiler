@@ -17,6 +17,7 @@ from phase6_public_candidate import ROOT, audit_core, ports, sha
 from phase6_harness_functional import selected_rows
 
 MODEL_HASHES = ROOT / 'build/phase3/p5_control_long_probe_20261129/OEb/SS/model_hashes.json'
+PUBLIC_MEASURE_VECTORS = ['v(CLK)', 'v(CSb)', 'v(OEb)', 'v(WEb)', 'v(VDD)', 'i(VDD_SRC)']
 GATE_NETS = ['n67', 'n66', 'n65', 'n64', 'n63', 'n62', 'n61', 'n19']
 
 
@@ -147,10 +148,13 @@ def audit_samples(stream, info, plan):
         raise ValueError('Unexpected waveform header')
     gate_groups = plan.get('gate_groups', [[i] for i in range(11, 19)])
     row_groups = plan.get('row_groups', [[i] for i in range(19, 19 + info['depth'])])
+    measured = plan.get('public_measure_vectors', [])
+    if measured and (measured != PUBLIC_MEASURE_VECTORS or plan['vectors'][-len(measured):] != measured):
+        raise ValueError('Unexpected public measurement vectors')
     if (len(gate_groups) != 8 or len(row_groups) != info['depth'] or
             any(not group for group in gate_groups + row_groups) or
             sorted(i for group in gate_groups + row_groups for i in group) !=
-            list(range(11, len(plan['vectors']) + 1))):
+            list(range(11, len(plan['vectors']) - len(measured) + 1))):
         raise ValueError('Invalid ownership or wordline probe groups')
     results = [dict(**cycle, native_samples=0, bits_ok=[True]*8, gate_ok=True,
                     ownership_ok=True, evaluation_samples=0, selected_exclusive=True,
@@ -262,7 +266,14 @@ def audit_checkpoints(folder: Path, info: dict, plan: dict, receipt: dict) -> No
             stream.write('\n')
 
 
-def run(folder: Path, timeout: int) -> None:
+def run(folder: Path, timeout: int, *, wait_for_lock: bool = False) -> None:
+    with (ROOT / 'build/phase3/.eco_simulator.lock').open('a') as lock:
+        mode = fcntl.LOCK_EX if wait_for_lock else fcntl.LOCK_EX | fcntl.LOCK_NB
+        fcntl.flock(lock, mode)
+        run_locked(folder, timeout)
+
+
+def run_locked(folder: Path, timeout: int) -> None:
     info, plan = validate(folder)
     checkpoints = [entry['file'] for entry in plan.get('checkpoints', [])]
     expected_checkpoints = [dict(file=f'checkpoint_{i:02d}.dat', after_ns=c['sample_end_ns'] + 1)
@@ -272,37 +283,35 @@ def run(folder: Path, timeout: int) -> None:
     for name, expected in json.loads((folder / 'model_hashes.json').read_text()).items():
         if sha(Path(name)) != expected:
             raise ValueError(f'PDK model hash mismatch: {name}')
-    with (ROOT / 'build/phase3/.eco_simulator.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        if any((folder / name).exists() for name in ('receipt.json', 'ngspice.log', 'waveform.dat', 'audit.json',
-                                                    'checkpoint_audit.json', *checkpoints)):
-            raise FileExistsError('Attempt already exists')
-        simulator = Path(shutil.which('ngspice'))
-        started = time.time()
-        with (folder / 'ngspice.log').open('xb') as log:
-            try:
-                result = subprocess.run([str(simulator), '-n', '-b', 'bench.spice'], cwd=folder,
-                                        stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
-                                        timeout=timeout, env={**os.environ, 'OMP_NUM_THREADS': '1'})
-                code = result.returncode
-            except subprocess.TimeoutExpired:
-                code = 124
-        receipt = {'returncode': code, 'elapsed_s': time.time() - started,
-                   'timeout_s': timeout, 'manifest_sha256': sha(folder / 'manifest.json'),
-                   'simulator_sha256': sha(simulator), 'runner_sha256': sha(Path(__file__)),
-                   'log_sha256': sha(folder / 'ngspice.log'), 'waveform_sha256':
-                   sha(folder / 'waveform.dat') if (folder / 'waveform.dat').exists() else None,
-                   'checkpoint_sha256': {name: sha(folder / name) for name in checkpoints
-                                         if (folder / name).is_file()}}
-        with (folder / 'receipt.json').open('x') as stream:
-            json.dump(receipt, stream, indent=2)
-            stream.write('\n')
-        if checkpoints:
-            audit_checkpoints(folder, info, plan, receipt)
-        if code != 0:
-            raise RuntimeError(f'Simulator exit {code}')
-        if not audit(folder)['status'].startswith('PASS_PUBLIC_'):
-            raise RuntimeError('Public fixture audit failed')
+    if any((folder / name).exists() for name in ('receipt.json', 'ngspice.log', 'waveform.dat', 'audit.json',
+                                                'checkpoint_audit.json', *checkpoints)):
+        raise FileExistsError('Attempt already exists')
+    simulator = Path(shutil.which('ngspice'))
+    started = time.time()
+    with (folder / 'ngspice.log').open('xb') as log:
+        try:
+            result = subprocess.run([str(simulator), '-n', '-b', 'bench.spice'], cwd=folder,
+                                    stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                    timeout=timeout, env={**os.environ, 'OMP_NUM_THREADS': '1'})
+            code = result.returncode
+        except subprocess.TimeoutExpired:
+            code = 124
+    receipt = {'returncode': code, 'elapsed_s': time.time() - started,
+               'timeout_s': timeout, 'manifest_sha256': sha(folder / 'manifest.json'),
+               'simulator_sha256': sha(simulator), 'runner_sha256': sha(Path(__file__)),
+               'log_sha256': sha(folder / 'ngspice.log'), 'waveform_sha256':
+               sha(folder / 'waveform.dat') if (folder / 'waveform.dat').exists() else None,
+               'checkpoint_sha256': {name: sha(folder / name) for name in checkpoints
+                                     if (folder / name).is_file()}}
+    with (folder / 'receipt.json').open('x') as stream:
+        json.dump(receipt, stream, indent=2)
+        stream.write('\n')
+    if checkpoints:
+        audit_checkpoints(folder, info, plan, receipt)
+    if code != 0:
+        raise RuntimeError(f'Simulator exit {code}')
+    if not audit(folder)['status'].startswith('PASS_PUBLIC_'):
+        raise RuntimeError('Public fixture audit failed')
 
 
 if __name__ == '__main__':
