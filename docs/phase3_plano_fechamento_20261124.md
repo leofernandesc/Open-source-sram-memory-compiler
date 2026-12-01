@@ -1,6 +1,49 @@
 # Fase 3 da SRAM 4×8 — plano de fechamento e expansão P6/D1
 
-## Checkpoint vigente — 29/11/2026, 09:36 (Manaus)
+## Plano vigente em 01/12/2026 · Marco 3 em aberto
+
+Base conferida em `integration/phase3-danilo-ss`, HEAD `ebf51d94ad3a`, com alterações locais. O prazo original de 23/11 passou. As atividades 14–17 pedem extração, varreduras SPICE de acesso, setup/hold e potência dinâmica/estática em TT/SS/FF, Monte Carlo de SNM, relatório e Liberty simplificada gerada por Python. A especificação pede acesso, potência e SNM para pelo menos 8×8 e 32×8, com N≥200 para SNM. O Marco 4 acrescenta as quatro profundidades com todas as views e DRC/LVS até 14/12. Este plano mantém os três corners e as quatro configurações do projeto. [Proposta, pp. 4–6](../../Proposta_Adaptada_Memory_Compiler_OpenSource_09092026.pdf)
+
+| Atividade | Evidência conferida | Trabalho restante e critério de saída |
+|---|---|---|
+| 14 · PEX do bloco | 4×8 v6 com DRC zero, LVS único e PEX funcional em TT/SS/FF. Em cada corner passaram 18/18 operações e 72/72 bits de leitura. Na 8×8 a PEX pública passou na auditoria estrutural de 6.381 pares RC. O teste público TT da linha 7 expirou em 33,51 de 90 ns. Na 32×8 há extração resistiva intermediária, SPICE RC vazio e nenhum manifesto final. | Danilo/Leonardo: recuperar ou repetir a extração 32×8 em pasta nova vinculada ao GDS. Exigir netlists RC e C-only auditados. Na 8×8, diagnosticar o timeout, então demonstrar escrita, leitura, seleção, idle e Hi-Z na PEX pública original. Repetir nos corners e na 32×8. Registrar nova identidade e repetir verificações físicas caso um ECO seja necessário. |
+| 15 · Acesso e constraints | Replay das ondas da 4×8 reproduziu byte a byte o relatório de leitura e o CSV CLK50. Acesso máximo TT/SS/FF de 10,627/10,926/10,465 ns em 1,8 V, 27 °C, período 20 ns e 10 fF/bit. Há 42 decks ADDR0 preparados. O baseline funcional passou nos três corners. | Danilo/André: completar tEN/tDIS dos controles, rodar primeiro os extremos de setup e hold ADDR0 em TT e procurar um par PASS/FAIL para cada limite. Refinar a fronteira, expandir a outros pinos, corners e pontos de slew/carga acordados. Registrar separadamente a ausência de transição e a ausência de evidência de drive. Medir acesso e constraints por identidade física. |
+| 15 · Potência | O CSV 4×8 contém 27 energias de leitura, 18 de escrita e seis medições de potência quieta (idle com clock e estática com clock parado em TT/SS/FF). | Danilo/André: revisar janelas, estado retido, contribuição do clock e unidade de energia por operação. Medir nas macros públicas 8×8 e 32×8 e definir a conversão para o modelo Liberty, evitando dupla contagem de leakage. |
+| 16 · SNM | Nos arrays 8×8 e 32×8 foram conferidos os recibos de 12 casos nominais e 960 casos TT com mismatch, com 240 seeds válidas por modo e dimensão. Conferência de 2.920 hashes de artefatos. As médias hold/read foram 682,29/403,26 mV na 8×8 e 682,06/402,49 mV na 32×8. | Ícaro/equipe: registrar se a célula central extraída com terminais ideais representa o escopo do relatório e publicar curvas, dispersão, seeds e limitações. Se o orientador exigir condições de bitline/wordline da macro, derivar essas condições da PEX pública antes da campanha complementar. |
+| 17 · Relatório e Liberty | O coletor 4×8 emite CSV provisório. Os manifestos dos quatro candidatos declaram Liberty pendente. | Leonardo/Ícaro: implementar a emissão Python das tabelas e condições a partir das medições revisadas por configuração/corner. Conferir pinos, unidades e polaridades, carregar em STA, comparar com SPICE dentro da tolerância registrada. Anexar relatório com identidade GDS/PEX, condições, cobertura, limites e comando de regeneração. |
+
+### Ordem das execuções
+
+1. **Controles da 4×8.** Diagnóstico OEb/SS de janela estendida primeiro, seguido dos pilotos isolados WEb TT/SS/FF e CSb TT/SS. O ensaio OEb/SS estende a fase baixa do CLK em 5 ns. Um tEN observado nessa condição explica a janela curta e exige confirmação no período nominal para publicação. No CSV de referência há 819 valores em 1.123 observações. Dos 304 campos vazios, 144 correspondem a atraso/slew sem transição e 160 a tEN sem evidência suficiente (144 CSb TT/SS e 16 OEb SS). WEb e os 42 decks de constraints ficam fora dessa contagem.
+2. **Em paralelo à revisão dos dados**, fechar com a equipe arquitetura v6, domínio de caracterização, método SNM e tolerância de comparação. O pacote P1 passou na restauração local (295 arquivos). Distribuição e reprodução por outro integrante continuam pendentes. P2 e P4 têm fechamento técnico local. P3 aguarda aceite coletivo. Os vereditos brutos de ownership TT c2 e FF c2/c10 permanecem inconclusivos, com suplementos por evento na decisão de P4.
+3. **Próxima janela de EDA pesada.** Priorizar as dependências dimensionais 8×8 e 32×8 da tabela. Comparar os probes de decoder nas janelas originais antes de decidir ECO. A divergência de conservação VDD/VSS na 16×8 continua no plano de M4. O seu retry e os PIDs registrados em 30/11 não constituem recibos de execução. Intercalar os extremos de ADDR0 conforme disponibilidade do lock.
+4. **Fechamento.** Consolidar os pontos aceitos, gerar a Liberty e reproduzir o relatório do Marco 3. Manter M3 aberto enquanto faltar medição requerida ou o par relatório + biblioteca regenerável. Escopo e prazos de eventual contingência dependem de decisão registrada da equipe.
+
+### Execuções de 01/12 e retomada
+
+Três agentes `gpt-6-luna` dividiram a revisão da PEX e da proposta, a verificação de pacotes e testes e a execução dos controles. O replay local reproduziu os arquivos CLK50 e os 14 testes unitários P5 passaram. O snapshot P0 conferiu em 2.717 arquivos. A reprodução local dos quatro pacotes confirma os hashes das views e os recibos de 138.588 verificações comportamentais.
+
+Às 15h28 de Manaus, o ngspice 44.2 executava OEb/SS até o alvo de 174,95 ns, com a tentativa registrada e o lock do simulador adquirido. A fila serial aguardava essa auditoria para executar os outros cinco controles. Ela roda no host e chama o contêiner EDA. O JSON registra o caso atual e o log registra cada encerramento. A fila para em erro de infraestrutura. A conclusão de um processo habilita a leitura dos resultados por bit e polaridade. Na raiz de `projeto-sram`, consulte:
+
+```bash
+cat build/phase3/p5_remaining_controls_queue_20261201.json
+tail -n 8 build/phase3/p5_remaining_controls_queue_20261201.log
+```
+
+Após as auditorias, reexportar com `python3 tools/phase3_p5_collect_metrics.py --public-clk50 build/phase3/p5_metrics_pos_controles_20261201` em destino novo. O coletor preserva o escopo e as condições de cada fixture. Confrontar a execução estendida com a nominal e registrar os limites observados por controle/corner.
+
+A tentativa 32×8 de 30/11 registrou `PHASE3_EXTRESIST_COMPLETE=1` e terminou sem marcador final nem recibo. A causa permanece indeterminada. O runner verifica o GDS e exige saída nova. Na próxima janela de EDA destinada à 32×8, o comando abaixo repete a extração com o build de precisão ampliada; a versão 8.3.703 foi conferida no contêiner. A auditoria de conservação e as tolerâncias do runner continuam aplicáveis. Execução planejada, fora da fila de controles.
+
+```bash
+tools/sram-eda python3 tools/phase6_public_pex.py \
+  build/phase6_public_stream_20261129/32x8_v1 \
+  build/phase6_public_pex_20261201/32x8_v2 \
+  --magic /work/build/phase3/precision_703/install/bin/magic --timeout 14400
+```
+
+[Evidência funcional 4×8](../build/phase3/phase3_p4_v6_status_20261125.json) · [Replay CLK50 de 01/12](../build/phase3/m3_replay_20261201/export/manifest.json) · [SNM 8×8](../build/phase6_array_snm_20261129/8x8/mismatch/summary.json) · [SNM 32×8](../build/phase6_array_snm_20261129/32x8/mismatch/summary.json) · [Reprodução local dos quatro candidatos](../build/phase6_candidate_reproduction_20261130/manifest.json)
+
+## Checkpoint histórico de 29/11/2026, 09:36 (Manaus)
 
 A execução OEb/FF v2 foi concluída com retorno 0, 10.299 amostras nativas até 166,95 ns, hashes de entradas, preflight, onda e log conferidos e 319 hashes de modelos revalidados no contêiner. A [auditoria OEb/FF](../build/phase3/p5_control_isolated_20261128_v2/OEb/FF/audit.json) tem SHA-256 `36ae6928183ad0259193924eda02f48cab684e7422ba49884c7feae770087ff6`. O coletor consolidado [metrics.csv](../build/phase3/p5_metrics_export_20261129_v3/metrics.csv) e [manifesto](../build/phase3/p5_metrics_export_20261129_v3/manifest.json) contém 907 observações, 675 com valor e 232 sem valor, vinculadas a 35 arquivos de evidência. A versão anterior de 875 observações foi preservada. Os 47 testes Phase 3 passaram no host. Todos os resultados P5 permanecem `PROVISIONAL`.
 
@@ -450,3 +493,15 @@ Antes de reservar cada campanha, estimar quantidade de pontos, custo medido por 
 Estado registrado em 26/11 (histórico): P2 fechado tecnicamente para a candidata virtual; P3 selecionado tecnicamente para a geometria v6, com aceite da equipe pendente; P4 fechado tecnicamente para a PEX v6; P5 parcial e provisório. P_IDLE TT/SS e P_STATIC TT têm pilotos concluídos; P_STATIC SS conserva recibo `RUNNING` sem processo ativo, e FF idle/static não foram executados. Sweeps de timing, tDIS isolado, setup/hold, SNM pós-layout, Liberty qualificada e domínio aprovado continuam pendentes. P6/D1 está em prontidão, com baseline v6 preservada, mas sem circuitos físicos 8×8/32×8, sem vistas próprias e sem caracterização. A decisão sobre a entrega dimensional nesta fase ou na Fase 4 também está pendente. Nenhum desses marcos promove `electrical_qualification` além de `NOT_CHARACTERIZED`. Consulte o [checkpoint P6/D1](phase6_p6_readiness_20261125.md).
 
 </details>
+
+## Retomada operacional — 01/12/2026, 16h18 (Manaus)
+
+Checkout `integration/phase3-danilo-ss`, HEAD `ebf51d94ad3a565c082b4e1fdc0461f138784fea`, alinhado ao upstream local. A fila P5 serial concluiu OEb/SS e executa WEb/TT (ngspice PID 17599, horizonte 166,95 ns; sem recibo/auditoria final na última checagem). Restam WEb/SS, WEb/FF e CSb/TT/SS depois do caso atual. Não executar EDA concorrente nem duplicar destinos enquanto o lock `build/phase3/.eco_simulator.lock` estiver ocupado.
+
+O worker sucessor existente aguarda a fila terminar e agenda, nessa ordem: reexportação das métricas P5; PEX 32×8 com precisão Magic 8.3.703; diagnóstico 8×8 TT reduzido; quatro decks ADDR0 TT; diagnóstico público 8×8 TT original e métricas de ciclo. Ao retomar, validar estado terminal, códigos de saída, recibos, hashes e auditorias caso a caso. A extração 8×8 criada nesta data é somente `DIAGNOSTIC_ONLY`; fixtures 8×8 TT/SS/FF seguem `PREPARED`. Replay M3 continua `PROVISIONAL` (1.123 observações, 304 ausentes); piloto Liberty segue `EXPERIMENTAL_PILOT_NOT_QUALIFIED`. P5/P6 abertos, `NOT_CHARACTERIZED`, `signoff_achieved=false`.
+
+**Atualização 16h27:** WEb/TT terminou com returncode 0 e 10.192 amostras. A auditoria confirma 319 hashes de modelos e correspondência de SHA-256 do preflight, waveform e log. tDIS e tEN cobrem 16/16 bit-polaridades; máximos de 769,985 ps e 1.868,697 ps. Resultado `PROVISIONAL`, sem mudança de `NOT_CHARACTERIZED`. A fila prosseguiu para WEb/SS; preservar a execução serial existente.
+
+**Atualização 16h52:** WEb/SS terminou com returncode 0; hashes de preflight, waveform e log conferem. tDIS cobre 16/16 (máximo 1.074,202 ps); tEN cobre 0/16, portanto permanece sem medição. Resultado `PROVISIONAL`. A fila avançou para WEb/FF; ngspice está ativo, com ~70 ns registrados no log. P5 segue aberto.
+
+**Atualização 17h24:** a fila de controles terminou (`COMPLETE`): WEb TT/SS/FF e CSb TT/SS. Cada caso tem tDIS em 16/16; tEN também em 16/16, exceto WEb/SS e CSb/SS, que têm 0/16. Todos permanecem `PROVISIONAL`. O reexport das métricas saiu com código 0 e status `PROVISIONAL`. O worker sucessor executa agora a PEX pública 32×8 com precisão Magic 8.3.703; Magic está ativo no lock serial. A auditoria de conservação e o manifesto final ainda estão pendentes.

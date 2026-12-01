@@ -4,7 +4,13 @@
 
 A referência de entrega é a proposta adaptada de 09/09, §§4–8. O Marco 3 venceu em 23/11. O Marco 4 pede, até **14/12**, quatro profundidades de largura 8, cada uma com GDSII, LEF, Verilog e Liberty simplificada, com DRC/LVS limpos. O relatório deve demonstrar acesso, potência dinâmica e estática e SNM com Monte Carlo de pelo menos 200 amostras para **8×8 e 32×8**, além dos três corners TT/SS/FF no escopo previsto. A proposta dispensa a varredura completa de tensão e temperatura. Manual, relatório e demonstração ao vivo vencem em **19/12**. [Especificação do projeto](../specs/technical_specification.md)
 
-## O que a equipe já tem
+## Prioridade de 01/12/2026 · caracterização da Fase 3
+
+O [plano da Fase 3](phase3_plano_fechamento_20261124.md) reúne o estado vigente das atividades 14–17, os responsáveis propostos e os critérios de saída. A 4×8 v6 fornece a referência funcional e o piloto de medição. A 8×8 precisa de regressão funcional na PEX pública e a 32×8 precisa concluir a extração antes da caracterização. O netlist RC 32×8 da tentativa de 30/11 está vazio. A 16×8 conserva uma divergência RC na primeira tentativa e o diretório de repetição esperado ainda está ausente. Os registros de fila e PIDs de novembro abaixo são históricos.
+
+A campanha estatística existente já cobre 240 seeds de mismatch por modo e dimensão na célula central de 8×8 e 32×8. A próxima decisão é sobre a representatividade dos terminais ideais. As prioridades de cálculo são os controles e limites de setup/hold, a qualificação das macros públicas e suas medições de timing e potência. A entrega do Marco 3 segue pendente de relatório e Liberty gerada das medições. Os quatro pacotes do Marco 4 têm Liberty pendente.
+
+## Posição histórica em 30/11
 
 **Estado consolidado em 30/11, 02h19 (Manaus) — IN_PROGRESS.** Quatro candidatos físicos com GDS/LEF/Verilog e DRC/LVS aprovados. PEX pública 8×8 aprovada estruturalmente; primeira PEX 16×8 com erro de auditoria RC, repetição de precisão ampliada enfileirada; PEX 32×8 em execução. O caminho crítico passa pela auditoria PEX, diagnóstico e eventual ECO dos decoders, regressão funcional, caracterização, Liberty e reprodução independente. Os checkpoints históricos abaixo preservam a evolução das evidências.
 

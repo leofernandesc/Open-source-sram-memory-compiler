@@ -249,3 +249,57 @@ O atraso e a recuperação incompleta no estágio final justificam comparar os o
 PEX pública 32×8 em andamento (PID 207026, filho Magic 208052, 1h33min de processo pai), extração resistiva sem manifesto final. Probe 32×8 TT (PID 208126) e PEX 16×8 de precisão (PID 214038) aguardam o mesmo lock. Enfileirados probes 16×8 SS e 8×8 SS em sequência, sessão 14772 (launcher 229815, primeiro runner 229825). Com aproximadamente 1,6 GiB RAM disponível e 681 MiB de swap livre na última leitura, manter uma única carga EDA pesada. A ordem de aquisição do lock entre os processos já enfileirados depende do sistema operacional. Após os recibos, conferir conservação, proveniência e diagnóstico; executar bancada pública reduzida 8×8 TT e pilotos P5 pendentes quando o lock estiver livre. Liberty, qualificação elétrica dimensional, aceite coletivo e reprodução externa permanecem abertos. `signoff_achieved=false`.
 
 Revalidação complementar: 14/14 testes P5 passaram. Os 12 hashes das views GDS/LEF/Verilog e os 12 vínculos aos recibos dos quatro pacotes conferem, totalizando 138.588 verificações comportamentais já registradas. Os seis preflights de controle foram validados também no ambiente EDA, com fechamento dos modelos PDK conferido. A bancada pública reduzida 8×8 TT passou a validação de manifesto, fixture diagnóstica e 319 hashes dos modelos PDK; permanece PREPARED.
+
+
+### Handoff para nova sessão — 2026-11-30 02h25 (Manaus)
+
+**Base Git conferida:** `integration/phase3-danilo-ss`, HEAD `ebf51d94ad3a565c082b4e1fdc0461f138784fea`, igual à referência upstream local. Os quatro commits abaixo foram efetivamente criados e constam do histórico. O status antes deste handoff apresentava apenas `build/phase6_public_pex_20261130/` como não rastreado. A consulta ao remoto não foi repetida.
+
+| SHA | Entrega |
+|---|---|
+| 38fd10fd | Arcos de leitura CLK50, slew de DATA, testes e exportador P5 |
+| 40632f0c | Patch Magic 8.3.703 de precisão da capacitância resistiva |
+| 6ad5f83e | Exportação parametrizada dos candidatos e recibos de validação |
+| ebf51d94 | Plano atualizado, prioridades e checkpoints de continuidade |
+
+**Estado técnico:** quatro candidatos 4/8/16/32×8 GDS/LEF/Verilog PASS_CANDIDATE_VIEW_INTERFACE, DRC0/LVS único, 138.588 verificações comportamentais. Liberty 0/4; equivalência elétrica pendente nos manifestos. A 4×8 v6 passou PEX funcional TT/SS/FF (18/18 ciclos e 72/72 bits por corner). PEX pública 8×8 PASS estrutural; TT linha 7 expirou a 33,5111/90 ns, apenas idle 1/1. PEX16 inicial ERROR por uma divergência RC VDD/VSS, repetição com precisão ampliada aguardando. P5 permanece provisório: CLK50 1.123 observações, 819 com valor, 304 vazias, 14/14 testes; seis preflights de controle e 42 decks ADDR0 preparados. SNM clamped 8/32×8: 12/12 nominal, 960/960 TT mismatch, método pendente de aceite. P1 reprodução externa, P3 aceite coletivo, P5 e P6 abertos. `NOT_CHARACTERIZED`, `signoff_achieved=false`.
+
+**Processos observados às 02h24:** PEX32 PID 207026/Magic 208052 (cerca de 1h44 de Magic, 74,9% CPU), em `build/phase6_public_pex_20261130/32x8_v1`, sem manifesto final; arquivo resistivo de 944 KiB. PEX16 precisão PID 214038 em `build/phase6_public_pex_20261130/16x8_precision`; probe 32 TT PID 208126; launcher 229815, runner 229825 para 16 SS seguido de 8 SS (sessão anterior 14772). Estes aguardavam o lock. RAM disponível 1,3 GiB, swap livre 556 MiB. Revalidar PIDs, logs, recibos, lock e recursos ao retomar: PIDs e disponibilidade podem mudar. Manter uma carga EDA pesada por vez; não remover lock nem duplicar tentativas. A ordem efetiva de aquisição do lock depende do sistema.
+
+**Retomada:**
+1. Ler este handoff e o topo de `docs/plano_finalizacao_proposta_20261129.md`, seguido dos checkpoints recentes em `memory/memory-ip/run_state.md` e `memory/pd/run_state.md`. Conferir checkout, processos e recibos atuais antes de executar.
+2. Auditar PEX32 e PEX16 precisão, exigindo zero divergências RC nas tolerâncias existentes. Preservar artefatos intermediários e resultados concluídos; não versionar a PEX em execução.
+3. Comparar 32 SS (DIAGNOSTIC_ONLY, auditor FAIL, Row N 24/64 liberações) com 32 TT, 16 SS e 8 SS. Decidir ECO com evidência, mantendo critérios originais. Repetir DRC/LVS/PEX e timing para identidades modificadas.
+4. Executar bancada 8×8 TT reduzida de diagnóstico após lock livre; qualificar função pública original TT/SS/FF em cada dimensão. Usar os seis pilotos de controles e 42 decks ADDR0 para completar P5.
+5. Fechar caracterização timing/potência/SNM 8×8 e 32×8, gerar quatro Liberty qualificadas e verificar parser/STA × SPICE, Icarus e coerência de views. Completar reprodução externa, aceite coletivo, manual, relatório e demonstração.
+6. Atualizar plano após cada evidência. Marco M4 14/12/2026, entrega final 19/12/2026; escopo integral mantido, contingências dependem de aceite. Não repetir experimentos concluídos, preservar Fases 1/2 e alterações independentes. Usar paralelismo conforme recursos, inclusive máquinas independentes após validar PDK e hashes.
+
+Os dados volumosos locais podem estar ignorados pelo Git; em outro host, restaurar artefatos conforme os manifestos e verificar SHA antes de simular. Os processos acima pertencem ao host atual. Nenhuma campanha nova foi iniciada neste handoff.
+
+## Retomada da Fase 3 em 01/12/2026
+
+Às 15h28 de Manaus o ngspice executava OEb/SS da 4×8 v6. Cinco controles aguardavam em fila serial. Consultar `build/phase3/p5_remaining_controls_queue_20261201.json` e os recibos de cada caso. PEX32 de novembro interrompida com SPICE RC vazio e sem manifesto. PEX8 estrutural, função pública de leitura/escrita em aberto. PEX16 de precisão sem novo recibo. O replay CLK50 reproduziu 1.123 observações, 819 com valor. SNM 8×8 e 32×8 conferida em célula extraída com terminais ideais. M3 em aberto, `NOT_CHARACTERIZED`. [Plano vigente e comandos](phase3_plano_fechamento_20261124.md)
+
+### Revalidação de execução — 01/12/2026, 16h18 (Manaus)
+
+Checkout confirmado em `integration/phase3-danilo-ss`, HEAD `ebf51d94ad3a565c082b4e1fdc0461f138784fea`, igual a `origin/integration/phase3-danilo-ss`. Alterações locais já existentes foram preservadas.
+
+A fila real está em `WEb/TT` (`build/phase3/p5_control_isolated_20261128_v2/WEb/TT`): processo ngspice 17599 ativo, horizonte 166,95 ns, log avançou de 103,3 ns às 16h15 para 115,3 ns às 16h17. O controlador `p5_remaining_controls_queue_20261201.py` tem cinco casos: WEb TT/SS/FF e CSb TT/SS. O worker `p5_successor_jobs_20261201.py` aguarda o estado terminal da fila e o lock EDA; depois agenda reexportação de métricas, PEX 32×8 com Magic 8.3.703, diagnóstico 8×8 TT reduzido, quatro decks ADDR0 TT e diagnóstico 8×8 TT original/métricas. Não iniciar EDA concorrente nem duplicar esses destinos.
+
+Recibos consultados nesta retomada: replay CLK50 M3 continua `PROVISIONAL`, 1.123 observações e 304 ausentes; piloto de leitura Liberty `EXPERIMENTAL_PILOT_NOT_QUALIFIED`; fixtures públicas 8×8 TT/TT linha 7/SS/FF seguem `PREPARED`. A extração de recuperação 8×8 tem `DIAGNOSTIC_ONLY`, não qualifica a função. Recursos observados: 5,0 GiB disponíveis e 2,1 GiB de swap em uso. P5 e P6 permanecem abertos; `NOT_CHARACTERIZED`, `signoff_achieved=false`.
+
+Próximo passo ao retomar: conferir primeiro o status/recibo WEb TT e o estado da fila; deixar a sequência serial existente prosseguir. Só depois de a fila e o lock liberarem, auditar cada resultado sucessor, atualizar as métricas e selecionar o próximo gate ainda não tentado. Preservar os resultados e o plano corrente; não promover piloto a Liberty ou signoff.
+
+### Resultado P5 — WEb/TT — 01/12/2026, 16h27 (Manaus)
+
+`build/phase3/p5_control_isolated_20261128_v2/WEb/TT` concluiu com ngspice 44.2, returncode 0 e 10.192 amostras. Auditoria `PROVISIONAL`: tDIS 16/16 (máximo 769,985 ps), tEN 16/16 (máximo 1.868,697 ps), 319 hashes de modelos. SHA-256 conferidos diretamente: preflight `f64d602a…e89e`, waveform `289e9b09…03871` e log `ff828dca…fe60b`, todos iguais aos valores da auditoria. A fila serial avançou para WEb/SS (índice 2/5); o worker sucessor continua aguardando a fila e o lock. Nada disso altera `NOT_CHARACTERIZED` ou fecha P5.
+
+### Resultado P5 — WEb/SS e execução WEb/FF — 01/12/2026, 16h52 (Manaus)
+
+`build/phase3/p5_control_isolated_20261128_v2/WEb/SS` concluiu com returncode 0. SHA-256 do preflight, waveform e log conferem com a auditoria. tDIS: 16/16 bit-polaridades, máximo 1.074,202 ps. tEN: 0/16, sem valor medido; não classificar como aprovação nem falha elétrica. Auditoria `PROVISIONAL`, elétrica `NOT_CHARACTERIZED`. A fila está em WEb/FF, índice 3/5, com ngspice ativo e log chegando a aproximadamente 70 ns; próximo continuam CSb/TT e CSb/SS. O worker sucessor ainda aguarda a fila e o lock.
+
+### Fila P5 concluída e PEX 32×8 em execução — 01/12/2026, 17h24 (Manaus)
+
+A fila serial `p5_remaining_controls_queue_20261201.json` terminou `COMPLETE`. Cobertura resumida por caso: WEb/TT tDIS/tEN 16/16; WEb/SS 16/16 e 0/16; WEb/FF 16/16; CSb/TT 16/16; CSb/SS 16/16 e 0/16. Os pares indicam cobertura de tDIS/tEN nessa ordem; todas as auditorias são `PROVISIONAL`. O reexport `build/phase3/p5_metrics_pos_controles_20261201/` terminou com returncode 0, status `PROVISIONAL`.
+
+O worker `p5_successor_jobs_20261201.py` está na etapa `pex32_precision`: `tools/phase6_public_pex.py` executa a PEX 32×8 em `build/phase6_public_pex_20261201/32x8_v2`, com Magic 8.3.703. Magic estava ativo no lock; ainda sem manifesto/recibo final da PEX. Próximo após essa etapa: diagnóstico 8×8 TT reduzido, quatro decks ADDR0 TT e bancada pública 8×8 TT original/métricas. Continuar sem executar carga EDA paralela ou duplicar destinos. P5/P6 permanecem abertos e `NOT_CHARACTERIZED`.
