@@ -1,0 +1,112 @@
+{
+  "status": "ERROR",
+  "scope": "complete public SRAM distributed RC",
+  "rows": 32,
+  "electrical_qualification": "NOT_CHARACTERIZED",
+  "source_receipt_sha256": "fc0453f8ee6c59570f75e297e2c961134c940b2492a0f01baba47b29e3fe365d",
+  "gds_sha256": "a88fc27585e9ae074a16d00922e8de14893c742b7eced2187d01a4a3cf6588b8",
+  "magic_rc_sha256": "7bc1d5d14d910bd1407287ec1ab1305b17e1d7ac384f918c5dad34e97494b94d",
+  "magic_version": "8.3.703",
+  "magic_executable": "/work/build/phase3/precision_703_portcache_20261201/install/bin/magic",
+  "magic_executable_sha256": "86d1ccd89dd771191c181c7dee9be6be042b8a08d8ca32ce0c72b79d496f72b1",
+  "magic_library_sha256": "368377392e64db62287858043b3fd1076052fd3f2c5e2675df43440ac9009044",
+  "command": [
+    "/work/build/phase3/precision_703_portcache_20261201/install/bin/magic",
+    "-dnull",
+    "-noconsole",
+    "-rcfile",
+    "/opt/pdks/sky130A/libs.tech/magic/sky130A.magicrc",
+    "extract.tcl"
+  ],
+  "raw_extraction": {
+    "mos": 3759,
+    "resistors": 45430,
+    "capacitors": 27981,
+    "zero_capacitors": 3773,
+    "positive_capacitors": 24208,
+    "ports": [
+      "ADDR[0]",
+      "ADDR[1]",
+      "ADDR[2]",
+      "ADDR[3]",
+      "ADDR[4]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "VDD",
+      "VSS",
+      "WEb"
+    ],
+    "netlist_sha256": "98d7c1c5218a3f59142aca7b4fe806c47545b41be14a2c983edaf444f655e2b2",
+    "netlist_bytes": 3916404
+  },
+  "power_connectivity": {
+    "VDD": {
+      "mos_terminals_reachable": 3058
+    },
+    "VSS": {
+      "mos_terminals_reachable": 3383
+    },
+    "rails_short_through_resistors": false
+  },
+  "raw_cap_mismatches": 9,
+  "restored_extraction": {
+    "mos": 3759,
+    "resistors": 45430,
+    "capacitors": 27981,
+    "zero_capacitors": 3663,
+    "positive_capacitors": 24318,
+    "ports": [
+      "ADDR[0]",
+      "ADDR[1]",
+      "ADDR[2]",
+      "ADDR[3]",
+      "ADDR[4]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "VDD",
+      "VSS",
+      "WEb"
+    ],
+    "netlist_sha256": "fa81afc4460f92000002c80f6c9f6d10aa62263ca06672fecb8f00d37d3b32e2",
+    "netlist_bytes": 3918154
+  },
+  "capacitance_pairs": 12016,
+  "capacitance_mismatches": 1,
+  "error": "ValueError: RC and C-only capacitance pair totals differ",
+  "artifacts": {
+    "c_only.spice": "b776ca2706fd83fc5da5de48099270096cbb4814791f25eb4a82ea8437e96959",
+    "c_only_precision_repairs.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    "c_only_restored.spice": "b776ca2706fd83fc5da5de48099270096cbb4814791f25eb4a82ea8437e96959",
+    "capacitance_audit.csv": "032f71a45fd1f73f042e6b0ff6bf30d78768735993f964edb3407f88bb368119",
+    "conversion_receipt.json": "c70808e35c6ec89ed1b7075df432a0e459434180c2cd908c76d9ce8aeecbcacd",
+    "extract.tcl": "7362c5e5b0d4ed488549e6d724533ecae32ef8b204401f8ad89a83b3a216bf03",
+    "extracted_rc.spice": "98d7c1c5218a3f59142aca7b4fe806c47545b41be14a2c983edaf444f655e2b2",
+    "full_extract_template.tcl": "c71e2d166a6306f6f7f16f014e1ce41219b612f2914240850631766d53b0598d",
+    "magic.log": "8396719ff83d28fb37f41c7b67fa416d3b2505589799e4c8e7c23c1a0e5087e6",
+    "phase3_rc_flat.ext": "a719253da7945e2e66f520a85551834d3aa17d18e11eb00b63cdd0a28fc2ac4e",
+    "phase3_rc_flat.mag": "b2310c91df6b1d6e1ef37ae6b49492db3178f65c190129a7cd99ba84cf91858f",
+    "phase3_rc_flat.res.ext": "0889b7b847f8427f78cae281fcebe9072a038a4e8ed4c396ffd500f42bbcc2e9",
+    "physical_extract.tcl": "8fc3933ef4c25ed7acf449e5b2e21d0e1f906a841482cdb54ca52ceef81be12e",
+    "physical_extraction.log": "989c9b3c5f596e96beedb684a3dbfaa5b61d87723f3e823e84d37393273a04de",
+    "rc_restored.spice": "fa81afc4460f92000002c80f6c9f6d10aa62263ca06672fecb8f00d37d3b32e2",
+    "subatto_repairs.json": "f7d359aa0c2832d842fc74570855bf0ebe1abb74423debb80758038a98fd9812"
+  }
+}
