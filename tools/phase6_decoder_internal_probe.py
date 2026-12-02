@@ -73,6 +73,24 @@ def gate_paths(rc, cap, depth, mos):
     return paths
 
 
+def probe_vectors(nodes, rc, deck):
+    signature, = [card.split()[2:] for card in logical_cards(rc)
+                  if card.lower().startswith('.subckt ')]
+    instance, = re.findall(r'(?mi)^XDUT\s+(.+)$', deck)
+    external = instance.split()[:-1]
+    if len(signature) != len(external):
+        raise ValueError('Decoder fixture pin binding differs')
+    binding = dict(zip(signature, external))
+    return {node: f'v({binding[node]})' if node in binding else f'v(xdut.{node})'
+            for node in nodes}
+
+
+def instrument_deck(deck, vectors):
+    deck = re.sub(r'(?m)^\.save .*$', lambda m: ' '.join(dict.fromkeys(
+        m[0].split() + vectors)), deck)
+    return deck.replace('\nquit\n', '\nwrdata internal.dat '+' '.join(vectors)+'\nquit\n')
+
+
 def prepare(pex, parent, output):
     original = inspect(parent)
     manifest = json.loads((parent/'manifest.json').read_text())
@@ -91,14 +109,15 @@ def prepare(pex, parent, output):
     cap_name = 'c_only_restored.spice' if 'c_only_restored.spice' in proof['artifacts'] else 'c_only.spice'
     paths = gate_paths(rc.read_text(), (pex/cap_name).read_text(), proof['rows'], proof['raw_extraction']['mos'])
     nodes = sorted({n for p in paths for nodes in p['signals'].values() for n in nodes})
-    vectors = [f'v(xdut.{n})' for n in nodes]
     deck = (parent/'bench.spice').read_text()
-    deck = re.sub(r'(?m)^\.save .*$', lambda m: m[0]+' '+' '.join(vectors), deck)
-    deck = deck.replace('\nquit\n', '\nwrdata internal.dat '+' '.join(vectors)+'\nquit\n')
+    node_vectors = probe_vectors(nodes, rc.read_text(), deck)
+    vectors = list(dict.fromkeys(node_vectors.values()))
+    deck = instrument_deck(deck, vectors)
     output.mkdir(parents=True, exist_ok=False)
     shutil.copyfile(rc, output/'extracted.spice')
     (output/'bench.spice').write_text(deck)
-    (output/'probes.json').write_text(json.dumps(dict(paths=paths,vectors=vectors),indent=2)+'\n')
+    (output/'probes.json').write_text(json.dumps(dict(paths=paths,vectors=vectors,
+                                                   node_vectors=node_vectors),indent=2)+'\n')
     manifest.update(inputs={n:sha256(output/n) for n in ('extracted.spice','bench.spice','probes.json')},
                     diagnostic_only=True, parent_manifest_sha256=sha256(parent/'manifest.json'),
                     parent_audit_sha256=original['audit_sha256'], original_status=original['original_status'],
@@ -145,10 +164,18 @@ def verify_parent(parent, info, folder):
             ('ngspice.log', 'log_sha256' if info['original_status'] == 'PASS_EXPLORATORY' else 'ngspice.log_sha256')):
         if sha256(parent/name) != original_audit[key]:
             raise ValueError(f'Parent output changed: {name}')
-    vectors = json.loads((folder/'probes.json').read_text())['vectors']
-    expected = re.sub(r'(?m)^\.save .*$', lambda m: m[0]+' '+' '.join(vectors),
-                      (parent/'bench.spice').read_text())
-    expected = expected.replace('\nquit\n', '\nwrdata internal.dat '+' '.join(vectors)+'\nquit\n')
+    probes = json.loads((folder/'probes.json').read_text())
+    vectors = probes['vectors']
+    original_deck = (parent/'bench.spice').read_text()
+    if 'node_vectors' in probes:
+        nodes = sorted({n for p in probes['paths'] for ns in p['signals'].values() for n in ns})
+        expected_vectors = probe_vectors(nodes, (folder/'extracted.spice').read_text(), original_deck)
+        if probes['node_vectors'] != expected_vectors or vectors != list(dict.fromkeys(expected_vectors.values())):
+            raise ValueError('Diagnostic vector binding differs')
+        expected = instrument_deck(original_deck, vectors)
+    else:
+        expected = re.sub(r'(?m)^\.save .*$', lambda m: m[0]+' '+' '.join(vectors), original_deck)
+        expected = expected.replace('\nquit\n', '\nwrdata internal.dat '+' '.join(vectors)+'\nquit\n')
     if (folder/'bench.spice').read_text() != expected:
         raise ValueError('Diagnostic deck differs beyond additional probes')
 
@@ -184,7 +211,7 @@ def analyze(folder, info):
             up = role in ('clock_at_group_pfet','group_at_final_pfet','lane_at_final_pfet')
             values = []
             for node in nodes:
-                column = cols[f'v(xdut.{node})']
+                column = cols[probes.get('node_vectors', {}).get(node, f'v(xdut.{node})')]
                 edges = {}
                 for edge,start,stop,direction in [
                     ('evaluation',8*row+4,8*row+7.8,up),

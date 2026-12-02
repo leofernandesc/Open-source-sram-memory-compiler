@@ -89,7 +89,8 @@ def measure(folder, parent, info, paths, gates):
             start = cycle + (4 if up else 7.95)
             stop = min(cycle + (7.8 if up else 10), external[-1, 0]*1e9)
             def crossing(node, rising):
-                return edge(internal, cols[f'v(xdut.{node})'], start, stop, rising)
+                vector = probes.get('node_vectors', {}).get(node, f'v(xdut.{node})')
+                return edge(internal, cols[vector], start, stop, rising)
 
             def taps(role, peers):
                 nodes = {node for p in peers for node in p['signals'][role]}
@@ -148,7 +149,8 @@ def analyze(build):
                                 failed_falls=case['missing_falls'], bad_evaluation_rows=case['bad_evaluation_rows'],
                                 observed_lateness_ns=stats(late), audit_sha256=case['audit_sha256'],
                                 pex_manifest_sha256=case['pex_manifest_sha256'], gds_sha256=case['gds_sha256']))
-            folder = build/'phase6_decoder_internal_probe_20261129'/case_id
+            retry = build/'phase6_decoder_internal_probe_20261202'/case_id
+            folder = retry if (retry/'diagnostic.json').is_file() else build/'phase6_decoder_internal_probe_20261129'/case_id
             if not folder.is_dir():
                 continue
             info = load(folder/'manifest.json')

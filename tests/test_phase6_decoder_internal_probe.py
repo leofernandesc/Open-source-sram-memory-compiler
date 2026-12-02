@@ -8,10 +8,22 @@ import numpy as np
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / 'tools'))
 from phase6_decoder_check import crossing
-from phase6_decoder_internal_probe import read_wave, window_crossing
+from phase6_decoder_internal_probe import instrument_deck, probe_vectors, read_wave, window_crossing
 
 
 class InternalProbeTests(unittest.TestCase):
+    def test_public_pin_and_internal_endpoint_binding(self):
+        rc = '.subckt phase3_rc_flat PCLK DEC0\n.ends\n'
+        deck = 'XDUT CLOCK DATA phase3_rc_flat\n.save v(CLOCK)\nquit\n'
+        vectors = probe_vectors(['PCLK', 'PCLK.t0', 'DEC0'], rc, deck)
+        self.assertEqual(vectors, {'PCLK': 'v(CLOCK)', 'PCLK.t0': 'v(xdut.PCLK.t0)',
+                                   'DEC0': 'v(DATA)'})
+        self.assertEqual(instrument_deck(deck, list(vectors.values())),
+                         'XDUT CLOCK DATA phase3_rc_flat\n.save v(CLOCK) v(xdut.PCLK.t0) v(DATA)\n'
+                         'wrdata internal.dat v(CLOCK) v(xdut.PCLK.t0) v(DATA)\nquit\n')
+        with self.assertRaises(ValueError):
+            probe_vectors(['PCLK'], rc, 'XDUT CLOCK phase3_rc_flat\n')
+
     def test_window_crossing_matches_full_scan(self):
         ns = np.arange(0, 10.01, .01)
         values = np.interp(ns, [0, 4, 4.05, 7.95, 8, 10], [0, 0, 1.8, 1.8, 0, 0])
