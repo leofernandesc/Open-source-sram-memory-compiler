@@ -19,6 +19,16 @@ class ArrayPrecisionTests(unittest.TestCase):
         self.assertEqual(fixed, 'C0 VDD VSS 2.97006E-13\nC1 other VSS 1f\n')
         self.assertEqual(repairs[0]['source_capacitance_af'], '297006')
 
+    def test_preserves_floating_annotation(self):
+        cap = self.cap.replace('297.01f', '297.01f ; **FLOATING')
+        fixed, repairs = restore_rounded_c_only(cap, self.ext, self.pairs)
+        self.assertEqual(fixed, 'C0 VDD VSS 2.97006E-13 ; **FLOATING\nC1 other VSS 1f\n')
+        self.assertEqual(len(repairs), 1)
+
+    def test_rejects_unrecognized_trailing_tokens(self):
+        cap = self.cap.replace('297.01f', '297.01f unexpected')
+        self.assertEqual(restore_rounded_c_only(cap, self.ext, self.pairs), (cap, []))
+
     def test_rejects_difference_larger_than_print_precision(self):
         self.assertEqual(restore_rounded_c_only(self.cap, self.ext.replace('297006', '297000'), self.pairs), (self.cap, []))
 

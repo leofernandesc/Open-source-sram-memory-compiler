@@ -60,7 +60,7 @@ def restore_rounded_c_only(cap, ext, pairs):
     for node in sorted(mismatched):
         if node not in nodes or frozenset((node, 'VSS')) in coupled:
             continue
-        pattern = rf'(?m)^(C\d+ {re.escape(node)} VSS )(\S+)$'
+        pattern = rf'(?m)^(C\d+ {re.escape(node)} VSS )(\S+)(?=[ \t]*(?:;[^\r\n]*)?$)'
         matches = list(re.finditer(pattern, cap))
         if len(matches) != 1:
             continue
@@ -108,6 +108,59 @@ def extract(source, out, timeout, magic):
                          (rows*cols*4, rows*cols*6), 'PASS_ARRAY_RC_STRUCTURE', (rows, cols))
 
 
+def audit_block(out, pins, mos, result, rail_counts, array_shape=None):
+    """Audit existing RC and C-only exports and recover source-supported rounding."""
+    rc_path, cap_path = out/'extracted_rc.spice', out/'c_only.spice'
+    result['raw_extraction'] = inspect_netlist(rc_path, expected_mos=mos,
+                                              expected_pins=pins)
+    rc, cap = rc_path.read_text(), cap_path.read_text()
+    cap_cards = logical_cards(cap)
+    if set(cap_cards[0].split()[2:]) != set(pins):
+        raise ValueError('C-only port mismatch')
+    if any(card[0].upper() not in 'XC' for card in cap_cards[1:-1]):
+        raise ValueError('Unexpected C-only device')
+    if array_shape is not None:
+        result['storage_nodes'] = len(inspect_array('\n'.join(cap_cards), *array_shape))
+    rails = inspect_dc_supply_paths(rc)
+    result['power_connectivity'] = rails
+    if (rails['rails_short_through_resistors'] or
+            rails['VDD']['mos_terminals_reachable'] != rail_counts[0] or
+            rails['VSS']['mos_terminals_reachable'] != rail_counts[1]):
+        raise ValueError('RC supply terminal connectivity differs from schematic')
+    pairs = audit(rc, cap, pins, mos)
+    result['raw_cap_mismatches'] = sum(not pair['match'] for pair in pairs)
+    if result['raw_cap_mismatches']:
+        rc, repairs = restore_subatto(rc, (out/'phase3_rc_flat.res.ext').read_text())
+        pairs = audit(rc, cap, pins, mos)
+        omitted = {next(n for n in (pair['net_a'], pair['net_b']) if n != 'VSS')
+                   for pair in pairs if not pair['match'] and pair['c_only_ff'] == 0
+                   and 0 < pair['rc_ff'] < .001
+                   and 'VSS' in (pair['net_a'], pair['net_b'])}
+        cap, cap_repairs = restore_subatto(
+            cap, (out/'phase3_rc_flat.ext').read_text(), flat_nodes=True,
+            selected_nodes=omitted)
+        pairs = audit(rc, cap, pins, mos)
+        cap, precision_repairs = restore_rounded_c_only(
+            cap, (out/'phase3_rc_flat.ext').read_text(), pairs)
+        pairs = audit(rc, cap, pins, mos)
+        (out/'subatto_repairs.json').write_text(json.dumps(
+            dict(rc=repairs, c_only=cap_repairs), indent=2)+'\n')
+        (out/'c_only_precision_repairs.json').write_text(json.dumps(
+            precision_repairs, indent=2)+'\n')
+        (out/'rc_restored.spice').write_text(rc)
+        (out/'c_only_restored.spice').write_text(cap)
+        result['restored_extraction'] = inspect_netlist(
+            out/'rc_restored.spice', expected_mos=mos, expected_pins=pins)
+    with (out/'capacitance_audit.csv').open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=list(pairs[0]))
+        writer.writeheader()
+        writer.writerows(pairs)
+    result['capacitance_pairs'] = len(pairs)
+    result['capacitance_mismatches'] = sum(not pair['match'] for pair in pairs)
+    if result['capacitance_mismatches']:
+        raise ValueError('RC and C-only capacitance pair totals differ')
+
+
 def extract_block(gds, out, timeout, magic, top, pins, mos, result, rail_counts, pass_status,
                   array_shape=None):
     try:
@@ -130,54 +183,7 @@ def extract_block(gds, out, timeout, magic, top, pins, mos, result, rail_counts,
             'puts "PHASE3_EXTRACTION_COMPLETE=1"')
         (out/'extract.tcl').write_text(script)
         result['command'] = run_magic(out, executable, MAGIC_RC, timeout, 'all')
-        result['raw_extraction'] = inspect_netlist(rc_path, expected_mos=mos,
-                                                  expected_pins=pins)
-        rc, cap = rc_path.read_text(), cap_path.read_text()
-        cap_cards = logical_cards(cap)
-        if set(cap_cards[0].split()[2:]) != set(pins):
-            raise ValueError('C-only port mismatch')
-        if any(card[0].upper() not in 'XC' for card in cap_cards[1:-1]):
-            raise ValueError('Unexpected C-only device')
-        if array_shape is not None:
-            result['storage_nodes'] = len(inspect_array('\n'.join(cap_cards), *array_shape))
-        rails = inspect_dc_supply_paths(rc)
-        result['power_connectivity'] = rails
-        if (rails['rails_short_through_resistors'] or
-                rails['VDD']['mos_terminals_reachable'] != rail_counts[0] or
-                rails['VSS']['mos_terminals_reachable'] != rail_counts[1]):
-            raise ValueError('RC supply terminal connectivity differs from schematic')
-        pairs = audit(rc, cap, pins, mos)
-        result['raw_cap_mismatches'] = sum(not pair['match'] for pair in pairs)
-        if result['raw_cap_mismatches']:
-            rc, repairs = restore_subatto(rc, (out/'phase3_rc_flat.res.ext').read_text())
-            pairs = audit(rc, cap, pins, mos)
-            omitted = {next(n for n in (pair['net_a'], pair['net_b']) if n != 'VSS')
-                       for pair in pairs if not pair['match'] and pair['c_only_ff'] == 0
-                       and 0 < pair['rc_ff'] < .001
-                       and 'VSS' in (pair['net_a'], pair['net_b'])}
-            cap, cap_repairs = restore_subatto(
-                cap, (out/'phase3_rc_flat.ext').read_text(), flat_nodes=True,
-                selected_nodes=omitted)
-            pairs = audit(rc, cap, pins, mos)
-            cap, precision_repairs = restore_rounded_c_only(
-                cap, (out/'phase3_rc_flat.ext').read_text(), pairs)
-            pairs = audit(rc, cap, pins, mos)
-            (out/'subatto_repairs.json').write_text(json.dumps(
-                dict(rc=repairs, c_only=cap_repairs), indent=2)+'\n')
-            (out/'c_only_precision_repairs.json').write_text(json.dumps(
-                precision_repairs, indent=2)+'\n')
-            (out/'rc_restored.spice').write_text(rc)
-            (out/'c_only_restored.spice').write_text(cap)
-            result['restored_extraction'] = inspect_netlist(
-                out/'rc_restored.spice', expected_mos=mos, expected_pins=pins)
-        with (out/'capacitance_audit.csv').open('w', newline='') as f:
-            writer = csv.DictWriter(f, fieldnames=list(pairs[0]))
-            writer.writeheader()
-            writer.writerows(pairs)
-        result['capacitance_pairs'] = len(pairs)
-        result['capacitance_mismatches'] = sum(not pair['match'] for pair in pairs)
-        if result['capacitance_mismatches']:
-            raise ValueError('RC and C-only capacitance pair totals differ')
+        audit_block(out, pins, mos, result, rail_counts, array_shape)
         result['status'] = pass_status
     except Exception as exc:
         result['error'] = f'{type(exc).__name__}: {exc}'
