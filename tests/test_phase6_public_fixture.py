@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
-from phase6_public_fixture import audit_checkpoints, audit_samples, make_deck, sha
+from phase6_public_fixture import audit_checkpoints, audit_samples, make_deck, sha, validate
 from phase6_public_rc_fixture import checkpoint_deck
 
 
@@ -83,6 +83,35 @@ class PublicFixtureTests(unittest.TestCase):
         deck, plan = make_deck(8, 'TT', list(range(8)), 'klu')
         with self.assertRaisesRegex(ValueError, 'diagnostic coverage'):
             checkpoint_deck(deck, plan)
+
+    def test_sensitivity_requires_diagnostic_coverage_and_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder/'core.spice').write_text('modified')
+            (folder/'plan.json').write_text(json.dumps(dict(coverage='DIAGNOSTIC')))
+            (folder/'sensitivity.json').write_text(json.dumps(dict(status='DIAGNOSTIC_ONLY',
+                modified_core_sha256=sha(folder/'core.spice'), parent_manifest_sha256='a'*64)))
+            info = dict(coverage='DIAGNOSTIC', physical_identity={'gds_sha256':'b'*64},
+                inputs={n:sha(folder/n) for n in ('core.spice','plan.json','sensitivity.json')},
+                diagnostic_sensitivity=dict(report_sha256=sha(folder/'sensitivity.json'),
+                                            parent_manifest_sha256='a'*64))
+            def write():
+                (folder/'manifest.json').write_text(json.dumps(info))
+            write()
+            validate(folder)
+            info['coverage'] = 'FULL'
+            write()
+            with self.assertRaisesRegex(ValueError, 'diagnostic coverage'):
+                validate(folder)
+            info['coverage'] = 'DIAGNOSTIC'
+            info['diagnostic_sensitivity']['parent_manifest_sha256'] = 'c'*64
+            write()
+            with self.assertRaisesRegex(ValueError, 'provenance mismatch'):
+                validate(folder)
+            info.pop('diagnostic_sensitivity')
+            write()
+            with self.assertRaisesRegex(ValueError, 'diagnostic coverage'):
+                validate(folder)
 
     def test_partial_checkpoint_audit_preserves_diagnostic_scope(self):
         self.plan['checkpoints'] = [dict(file='checkpoint_01.dat', after_ns=26),

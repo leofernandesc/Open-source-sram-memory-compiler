@@ -128,6 +128,18 @@ def validate(folder: Path) -> tuple[dict, dict]:
     if any(sha(folder / name) != expected for name, expected in info['inputs'].items()):
         raise ValueError('Input hash mismatch')
     plan = json.loads((folder / 'plan.json').read_text())
+    sensitivity = info.get('diagnostic_sensitivity')
+    if sensitivity or 'sensitivity.json' in info['inputs'] or (folder / 'sensitivity.json').exists():
+        if (not sensitivity or info.get('coverage') != 'DIAGNOSTIC' or
+                plan['coverage'] != 'DIAGNOSTIC' or not info.get('physical_identity') or
+                info['inputs'].get('sensitivity.json') != sensitivity.get('report_sha256') or
+                info.get('diagnostic_reduction')):
+            raise ValueError('Sensitivity requires diagnostic coverage and report hash')
+        proof = json.loads((folder / 'sensitivity.json').read_text())
+        if (proof['status'] != 'DIAGNOSTIC_ONLY' or
+                proof['modified_core_sha256'] != info['inputs']['core.spice'] or
+                proof['parent_manifest_sha256'] != sensitivity['parent_manifest_sha256']):
+            raise ValueError('Sensitivity provenance mismatch')
     reduction = info.get('diagnostic_reduction')
     if reduction or 'reduction.json' in info['inputs'] or (folder / 'reduction.json').exists():
         if (not reduction or info.get('coverage') != 'DIAGNOSTIC' or
@@ -222,6 +234,8 @@ def audit(folder: Path) -> dict:
     kind = 'RC' if info.get('physical_identity') else 'SCHEMATIC'
     if info.get('diagnostic_reduction'):
         kind = 'RC_REDUCED_DIAGNOSTIC'
+    if info.get('diagnostic_sensitivity'):
+        kind = 'RC_SENSITIVITY_DIAGNOSTIC'
     report = {'status': ('PASS_PUBLIC_' if passed else 'FAIL_PUBLIC_') + kind,
               'depth': info['depth'], 'corner': info['corner'], 'coverage': plan['coverage'],
               'read_bits_passed': sum(sum(r['bits_ok']) for r in reads), 'read_bits_total': len(reads) * 8,
@@ -230,6 +244,8 @@ def audit(folder: Path) -> dict:
               'physical_identity': info.get('physical_identity'), 'receipt_sha256': sha(folder / 'receipt.json')}
     if info.get('diagnostic_reduction'):
         report['diagnostic_reduction'] = info['diagnostic_reduction']
+    if info.get('diagnostic_sensitivity'):
+        report['diagnostic_sensitivity'] = info['diagnostic_sensitivity']
     with (folder / 'audit.json').open('x') as stream:
         json.dump(report, stream, indent=2)
         stream.write('\n')
@@ -262,7 +278,9 @@ def audit_checkpoints(folder: Path, info: dict, plan: dict, receipt: dict) -> No
             json.dump(dict(status='DIAGNOSTIC_ONLY', qualification='NOT_CHARACTERIZED',
                            receipt_sha256=sha(folder / 'receipt.json'), prefixes=results,
                            **({'diagnostic_reduction': info['diagnostic_reduction']}
-                              if info.get('diagnostic_reduction') else {})), stream, indent=2)
+                              if info.get('diagnostic_reduction') else {}),
+                           **({'diagnostic_sensitivity': info['diagnostic_sensitivity']}
+                              if info.get('diagnostic_sensitivity') else {})), stream, indent=2)
             stream.write('\n')
 
 
