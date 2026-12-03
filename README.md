@@ -12,6 +12,25 @@ prototype now has an integrated GDSII/LEF, mapped digital control, GLS and
 transistor-level checks. Physical generation at depths 8/16/32 and characterized
 Liberty remain future work. This is not full PVT, RC timing or fabrication qualification.
 
+## Phase 3 handoff — 4×8 StrongARM SRAM
+
+The public synchronous single-port interface is unchanged. ADDR, control and
+write DATA are captured on CLK rising. Read DATA is registered on CLK falling
+and driven by eight tri-state outputs. The 32-cell 6T matrix now uses one
+physical StrongARM sense amplifier per bit. The 480 × 270 µm
+`candidate_480_v7` is frozen for characterization, a 36.84% area reduction
+from the 540 × 380 µm `macro_r05`. The 500 × 290 µm layout is the fallback.
+
+The compact layout has zero archived DRC errors, unique LVS, and audited
+distributed RC with 1,845 MOS devices. C250 passes TT, SS and FF. The 370 ns
+regression passes SS and TT. FF readback, retention and recovery pass, while
+the formal FF ownership result remains inconclusive. Timing, power and
+Liberty closure are still pending.
+
+- [Current checkpoint](HANDOFF.md)
+- [Transfer and Phase 3 closure checklist](docs/transferencia_sram_4x8/CONTINUIDADE.md)
+- [Release assets](https://github.com/leofernandesc/Open-source-sram-memory-compiler/releases/tag/sram4x8-phase3-transfer-20261203)
+
 ## Phase 2 experimental handoff
 
 Implementation and technical audit are complete within the declared nominal
