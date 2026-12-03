@@ -28,6 +28,11 @@ class ReadLibertyPilotTest(unittest.TestCase):
         self.assertIn('fall_transition (p5_nominal_1x1)', text)
         self.assertIn('cell (sram_4x8_wrapper)', text)
         self.assertIn('direction : inout;', text)
+        for edge in ('rise', 'fall'):
+            self.assertIn(f'input_threshold_pct_{edge} : 50;', text)
+            self.assertIn(f'output_threshold_pct_{edge} : 50;', text)
+            self.assertIn(f'slew_lower_threshold_pct_{edge} : 20;', text)
+            self.assertIn(f'slew_upper_threshold_pct_{edge} : 80;', text)
         self.assertNotIn('three_state', text)
         self.assertNotIn('DATA[2]', text)
         self.assertEqual({(a['bit'], a['polarity']) for a in arcs}, {(0, 1), (1, 0)})
