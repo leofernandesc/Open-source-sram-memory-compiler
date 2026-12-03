@@ -1,0 +1,103 @@
+{
+  "status": "PASS_PUBLIC_RC_STRUCTURE",
+  "scope": "complete public SRAM distributed RC",
+  "rows": 8,
+  "electrical_qualification": "NOT_CHARACTERIZED",
+  "source_receipt_sha256": "60dd8e47b9242ab75b66874a3a52dab2fe595aef1f0093da932dd24477241d02",
+  "gds_sha256": "99cc65564e5c0c9469daf1bd99e8a165f2554480f651d9b2b6854466273677cd",
+  "magic_rc_sha256": "7bc1d5d14d910bd1407287ec1ab1305b17e1d7ac384f918c5dad34e97494b94d",
+  "magic_version": "8.3.703",
+  "magic_executable": "/work/build/phase3/precision_703_portcache_20261201/install/bin/magic",
+  "magic_executable_sha256": "86d1ccd89dd771191c181c7dee9be6be042b8a08d8ca32ce0c72b79d496f72b1",
+  "magic_library_sha256": "368377392e64db62287858043b3fd1076052fd3f2c5e2675df43440ac9009044",
+  "command": [
+    "/work/build/phase3/precision_703_portcache_20261201/install/bin/magic",
+    "-dnull",
+    "-noconsole",
+    "-rcfile",
+    "/opt/pdks/sky130A/libs.tech/magic/sky130A.magicrc",
+    "extract.tcl"
+  ],
+  "raw_extraction": {
+    "mos": 2213,
+    "resistors": 23941,
+    "capacitors": 15180,
+    "zero_capacitors": 2319,
+    "positive_capacitors": 12861,
+    "ports": [
+      "ADDR[0]",
+      "ADDR[1]",
+      "ADDR[2]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "VDD",
+      "VSS",
+      "WEb"
+    ],
+    "netlist_sha256": "c22a1fe9001d55152f4e7181c01e73c6cc875dd2bf2994b4bec81c975d681d7d",
+    "netlist_bytes": 2002002
+  },
+  "power_connectivity": {
+    "VDD": {
+      "mos_terminals_reachable": 1906
+    },
+    "VSS": {
+      "mos_terminals_reachable": 1899
+    },
+    "rails_short_through_resistors": false
+  },
+  "raw_cap_mismatches": 9,
+  "restored_extraction": {
+    "mos": 2213,
+    "resistors": 23941,
+    "capacitors": 15180,
+    "zero_capacitors": 2235,
+    "positive_capacitors": 12945,
+    "ports": [
+      "ADDR[0]",
+      "ADDR[1]",
+      "ADDR[2]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "VDD",
+      "VSS",
+      "WEb"
+    ],
+    "netlist_sha256": "e2f46748ec51f6e1117de41650ae17bc558b598b06300f95c02491c0570f485f",
+    "netlist_bytes": 2003337
+  },
+  "capacitance_pairs": 6634,
+  "capacitance_mismatches": 0,
+  "artifacts": {
+    "c_only.spice": "42aa2d65f3a877753da40ea8413b5fcc81de6622b6e54147392d09fd6c0791cf",
+    "c_only_precision_repairs.json": "0f23f985a2caf6df4e2c9e01121dcfc1a3e7e3a4c98d3f2767c4521b9a7f4498",
+    "c_only_restored.spice": "9de3eecc109aedac26af5c0f564e5405dbcb693edb553207b951b804c249f6b6",
+    "capacitance_audit.csv": "dc7e90cc3714ccff212a35d6ee54bad4c1f367fec015d3e78f5d7adcf6299a6e",
+    "extract.tcl": "8865ac4e6a4ee02f57cdcea55e9547cb802e079b391fb5d8c89c39e76e519302",
+    "extracted_rc.spice": "c22a1fe9001d55152f4e7181c01e73c6cc875dd2bf2994b4bec81c975d681d7d",
+    "magic.log": "18d2bbabca1169aeb277af8a73830d846578d18669bd0ffde37d1c1389d2da28",
+    "phase3_rc_flat.ext": "81198ebbf05c8cba111ef6faf9d3c83524711ebe4fe82c214117509accc08454",
+    "phase3_rc_flat.mag": "d8800d2d46268736061ed91c9906a960012fee1599cf25fb9e00587de1280eeb",
+    "phase3_rc_flat.res.ext": "6fd320bae810eacb33c06c2d9ef7027210b4857e4660dda49c8e242c17188f97",
+    "rc_restored.spice": "e2f46748ec51f6e1117de41650ae17bc558b598b06300f95c02491c0570f485f",
+    "subatto_repairs.json": "73f22e66ea87ca22d077ef41877b206f091a77205ac2134badc22a761acc4c96"
+  }
+}
