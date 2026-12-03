@@ -1,0 +1,773 @@
+* Isolated HD capture cell pilot with eight-column gate fanout
+.lib "/opt/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.temp 27
+.options method=gear reltol=1e-4 vabstol=1e-8 iabstol=1e-12
+VVDD VDD 0 1.8
+VWE WEb 0 PULSE(1.8 0 2n 50p 50p 6n 20n)
+VCLK CLK 0 PULSE(0 1.8 4n 50p 50p 2n 20n)
+VIN n178 0 PULSE(1.8 0 2n 50p 50p 6n 20n)
+VBL BL 0 1.8
+VBLB BLB 0 1.65
+.subckt sky130_fd_sc_hd__inv_1 A VGND VNB VPB VPWR Y
+X0 VGND A Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X1 VPWR A Y VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__and2_4 A B VGND VNB VPB VPWR X
+X0 a_27_47# B VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X1 VPWR A a_27_47# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X2 a_110_47# B VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X3 VGND a_27_47# X VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X4 a_27_47# A a_110_47# VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X5 X a_27_47# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X6 VPWR a_27_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X7 VPWR a_27_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X8 VGND a_27_47# X VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X9 X a_27_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X10 X a_27_47# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X11 X a_27_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__or2_1 A B VGND VNB VPB VPWR X
+X0 a_150_297# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X1 VGND a_68_297# X VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X2 VGND B a_68_297# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X3 a_68_297# A VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X4 a_68_297# B a_150_297# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X5 VPWR a_68_297# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__mux2_1 A0 A1 S VGND VNB VPB VPWR X
+X0 VPWR S a_218_374# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X1 a_76_199# A0 a_439_47# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X2 a_535_374# a_505_21# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X3 VPWR S a_505_21# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X4 a_76_199# A1 a_535_374# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X5 a_218_47# A1 a_76_199# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X6 a_218_374# A0 a_76_199# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X7 X a_76_199# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X8 X a_76_199# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X9 VGND S a_218_47# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X10 VGND S a_505_21# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X11 a_439_47# a_505_21# VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__dfxtp_1 CLK D VGND VNB VPB VPWR Q
+X0 a_891_413# a_193_47# a_975_413# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X1 a_1059_315# a_891_413# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X2 a_466_413# a_27_47# a_561_413# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X3 a_634_159# a_27_47# a_891_413# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X4 a_381_47# a_193_47# a_466_413# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X5 VPWR D a_381_47# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X6 VPWR a_466_413# a_634_159# VPB sky130_fd_pr__pfet_01v8_hvt w=750000u l=150000u
+X7 VGND a_466_413# a_634_159# VNB sky130_fd_pr__nfet_01v8 w=640000u l=150000u
+X8 a_1017_47# a_1059_315# VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X9 a_1059_315# a_891_413# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X10 a_561_413# a_634_159# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X11 VPWR a_1059_315# Q VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X12 a_891_413# a_27_47# a_1017_47# VNB sky130_fd_pr__special_nfet_01v8 w=360000u l=150000u
+X13 a_634_159# a_193_47# a_891_413# VNB sky130_fd_pr__special_nfet_01v8 w=360000u l=150000u
+X14 a_592_47# a_634_159# VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X15 a_466_413# a_193_47# a_592_47# VNB sky130_fd_pr__special_nfet_01v8 w=360000u l=150000u
+X16 VGND a_27_47# a_193_47# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X17 a_381_47# a_27_47# a_466_413# VNB sky130_fd_pr__special_nfet_01v8 w=360000u l=150000u
+X18 a_27_47# CLK VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X19 a_27_47# CLK VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=640000u l=150000u
+X20 VPWR a_27_47# a_193_47# VPB sky130_fd_pr__pfet_01v8_hvt w=640000u l=150000u
+X21 VGND D a_381_47# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X22 a_975_413# a_1059_315# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X23 VGND a_1059_315# Q VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__buf_1 A VGND VNB VPB VPWR X
+X0 VGND a_27_47# X VNB sky130_fd_pr__nfet_01v8 w=520000u l=150000u
+X1 a_27_47# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=790000u l=150000u
+X2 a_27_47# A VGND VNB sky130_fd_pr__nfet_01v8 w=520000u l=150000u
+X3 VPWR a_27_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=790000u l=150000u
+.ends sky130_fd_sc_hd__buf_1
+.subckt sense_amp VDD VSS BL BLB SCLK SA_OUT SA_OUTB
+XMP1 SA_OUT SA_OUTB VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=1.89 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XMN1 SA_OUT SA_OUTB NTAIL VSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.975 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XMP2 SA_OUTB SA_OUT VDD VDD sky130_fd_pr__pfet_01v8 L=0.15 W=1.89 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XMN2 SA_OUTB SA_OUT NTAIL VSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.975 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XMSAMPBL BL SCLK SA_OUT VDD sky130_fd_pr__pfet_01v8 L=0.15 W=2.0 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XMSAMPBLB SA_OUTB SCLK BLB VDD sky130_fd_pr__pfet_01v8 L=0.15 W=2.0 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+XMTAIL NTAIL SCLK VSS VSS sky130_fd_pr__nfet_01v8 L=0.15 W=0.975 nf=1 ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29' pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)' nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+.ends sense_amp
+.subckt strongarm_tt_v0 BL BLB SCLK VDD VSS SA SAB
+* Input branches: BL discharges DI_BL and then SAB.
+XIN_BL   DI_BL   BL    NTAIL  VSS sky130_fd_pr__nfet_01v8 w=0.65 l=0.15
+XIN_BLB  DI_BLB  BLB   NTAIL  VSS sky130_fd_pr__nfet_01v8 w=0.65 l=0.15
+XTAIL    NTAIL   SCLK  VSS    VSS sky130_fd_pr__nfet_01v8 w=0.98 l=0.15
+* Stacked NMOS and cross-coupled PMOS regeneration.
+XLN_SAB  SAB     SA    DI_BL  VSS sky130_fd_pr__nfet_01v8 w=0.98 l=0.15
+XLN_SA   SA      SAB   DI_BLB VSS sky130_fd_pr__nfet_01v8 w=0.98 l=0.15
+XLP_SAB  SAB     SA    VDD    VDD sky130_fd_pr__pfet_01v8 w=1.89 l=0.15
+XLP_SA   SA      SAB   VDD    VDD sky130_fd_pr__pfet_01v8 w=1.89 l=0.15
+* Active-low internal reset of both differential stages.
+XR_DI_BL  DI_BL   SCLK  VDD  VDD sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+XR_DI_BLB DI_BLB  SCLK  VDD  VDD sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+XR_SAB    SAB     SCLK  VDD  VDD sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+XR_SA     SA      SCLK  VDD  VDD sky130_fd_pr__pfet_01v8 w=0.84 l=0.15
+.ends strongarm_tt_v0
+.subckt sky130_fd_sc_hd__nor3b_1 A B C_N VGND VNB VPB VPWR Y
+X0 Y A VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X1 VPWR C_N a_91_199# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X2 a_161_297# B a_245_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X3 VGND C_N a_91_199# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X4 Y a_91_199# a_161_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X5 a_245_297# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X6 VGND B Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X7 Y a_91_199# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__nor3b_2 A B C_N VGND VNB VPB VPWR Y
+X0 Y B VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X1 VPWR A a_27_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X2 a_281_297# B a_27_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X3 VGND B Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X4 a_27_297# B a_281_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X5 Y a_531_21# a_281_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X6 a_27_297# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X7 VGND A Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X8 a_281_297# a_531_21# Y VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X9 Y a_531_21# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X10 a_531_21# C_N VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X11 Y A VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X12 VGND a_531_21# Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X13 a_531_21# C_N VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__nor3b_4 A B C_N VGND VNB VPB VPWR Y
+X0 a_197_297# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X1 a_197_297# B a_555_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X2 VGND A Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X3 VGND B Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X4 VPWR A a_197_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X5 Y B VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X6 VPWR A a_197_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X7 a_555_297# B a_197_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X8 a_555_297# a_27_47# Y VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X9 Y A VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X10 a_197_297# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X11 a_197_297# B a_555_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X12 Y a_27_47# a_555_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X13 a_27_47# C_N VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X14 a_27_47# C_N VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X15 VGND a_27_47# Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X16 VGND A Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X17 VGND a_27_47# Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X18 a_555_297# B a_197_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X19 Y a_27_47# a_555_297# VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X20 Y B VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X21 Y a_27_47# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X22 a_555_297# a_27_47# Y VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X23 Y A VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X24 Y a_27_47# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X25 VGND B Y VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__dlygate4sd1_1 A VGND VNB VPB VPWR X
+X0 VPWR a_299_93# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X1 a_299_93# a_193_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X2 a_299_93# a_193_47# VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X3 a_27_47# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X4 VGND a_299_93# X VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X5 VPWR a_27_47# a_193_47# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X6 VGND a_27_47# a_193_47# VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X7 a_27_47# A VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__dlygate4sd2_1 A VGND VNB VPB VPWR X
+X0 a_327_47# a_221_47# VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=180000u
+X1 a_327_47# a_221_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=180000u
+X2 VGND a_327_47# X VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X3 VPWR a_49_47# a_221_47# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=180000u
+X4 a_49_47# A VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X5 VGND a_49_47# a_221_47# VNB sky130_fd_pr__nfet_01v8 w=420000u l=180000u
+X6 a_49_47# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+X7 VPWR a_327_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__dlygate4sd3_1 A VGND VNB VPB VPWR X
+X0 a_391_47# a_285_47# VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=500000u
+X1 VPWR a_49_47# a_285_47# VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=500000u
+X2 a_49_47# A VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X3 VPWR a_391_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X4 VGND a_391_47# X VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X5 VGND a_49_47# a_285_47# VNB sky130_fd_pr__nfet_01v8 w=420000u l=500000u
+X6 a_391_47# a_285_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=500000u
+X7 a_49_47# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=420000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__clkdlybuf4s15_1 A VGND VNB VPB VPWR X
+X0 a_394_47# a_282_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=820000u l=150000u
+X1 a_27_47# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X2 VPWR a_27_47# a_282_47# VPB sky130_fd_pr__pfet_01v8_hvt w=820000u l=150000u
+X3 a_27_47# A VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X4 VGND a_394_47# X VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X5 VPWR a_394_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X6 VGND a_27_47# a_282_47# VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+X7 a_394_47# a_282_47# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__clkdlybuf4s18_1 A VGND VNB VPB VPWR X
+X0 a_394_47# a_282_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=820000u l=180000u
+X1 a_27_47# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X2 a_27_47# A VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X3 VGND a_394_47# X VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X4 VPWR a_394_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X5 VPWR a_27_47# a_282_47# VPB sky130_fd_pr__pfet_01v8_hvt w=820000u l=180000u
+X6 VGND a_27_47# a_282_47# VNB sky130_fd_pr__nfet_01v8 w=650000u l=180000u
+X7 a_394_47# a_282_47# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=180000u
+.ends
+.subckt sky130_fd_sc_hd__clkdlybuf4s25_1 A VGND VNB VPB VPWR X
+X0 a_355_47# a_244_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=820000u l=250000u
+X1 VPWR a_27_47# a_244_47# VPB sky130_fd_pr__pfet_01v8_hvt w=820000u l=250000u
+X2 VPWR a_355_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X3 a_27_47# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X4 a_355_47# a_244_47# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=250000u
+X5 VGND a_27_47# a_244_47# VNB sky130_fd_pr__nfet_01v8 w=650000u l=250000u
+X6 VGND a_355_47# X VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X7 a_27_47# A VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+.ends
+.subckt sky130_fd_sc_hd__clkdlybuf4s50_1 A VGND VNB VPB VPWR X
+X0 a_390_47# a_283_47# VGND VNB sky130_fd_pr__nfet_01v8 w=650000u l=500000u
+X1 a_27_47# A VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X2 VPWR a_27_47# a_283_47# VPB sky130_fd_pr__pfet_01v8_hvt w=820000u l=500000u
+X3 VGND a_27_47# a_283_47# VNB sky130_fd_pr__nfet_01v8 w=650000u l=500000u
+X4 VPWR a_390_47# X VPB sky130_fd_pr__pfet_01v8_hvt w=1e+06u l=150000u
+X5 VGND a_390_47# X VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+X6 a_390_47# a_283_47# VPWR VPB sky130_fd_pr__pfet_01v8_hvt w=820000u l=500000u
+X7 a_27_47# A VGND VNB sky130_fd_pr__nfet_01v8 w=420000u l=150000u
+.ends
+Xw0 WEb 0 VDD 0 0 VDD VDD w0_out sky130_fd_sc_hd__nor3b_1
+Xw0_mux0 0 VDD w0_out 0 0 VDD VDD w0_m0 sky130_fd_sc_hd__mux2_1
+Xw0_mux1 0 VDD w0_out 0 0 VDD VDD w0_m1 sky130_fd_sc_hd__mux2_1
+Xw0_mux2 0 VDD w0_out 0 0 VDD VDD w0_m2 sky130_fd_sc_hd__mux2_1
+Xw0_mux3 0 VDD w0_out 0 0 VDD VDD w0_m3 sky130_fd_sc_hd__mux2_1
+Xw0_mux4 0 VDD w0_out 0 0 VDD VDD w0_m4 sky130_fd_sc_hd__mux2_1
+Xw0_mux5 0 VDD w0_out 0 0 VDD VDD w0_m5 sky130_fd_sc_hd__mux2_1
+Xw0_mux6 0 VDD w0_out 0 0 VDD VDD w0_m6 sky130_fd_sc_hd__mux2_1
+Xw0_mux7 0 VDD w0_out 0 0 VDD VDD w0_m7 sky130_fd_sc_hd__mux2_1
+Xw0_ff CLK w0_out 0 0 VDD VDD w0_q sky130_fd_sc_hd__dfxtp_1
+.meas tran w0_rise TRIG v(WEb) VAL=0.9 fall=1 TARG v(w0_out) VAL=0.9 rise=1
+.meas tran w0_fall TRIG v(WEb) VAL=0.9 rise=1 TARG v(w0_out) VAL=0.9 fall=1
+Xw1 WEb 0 VDD 0 0 VDD VDD w1_out sky130_fd_sc_hd__nor3b_2
+Xw1_mux0 0 VDD w1_out 0 0 VDD VDD w1_m0 sky130_fd_sc_hd__mux2_1
+Xw1_mux1 0 VDD w1_out 0 0 VDD VDD w1_m1 sky130_fd_sc_hd__mux2_1
+Xw1_mux2 0 VDD w1_out 0 0 VDD VDD w1_m2 sky130_fd_sc_hd__mux2_1
+Xw1_mux3 0 VDD w1_out 0 0 VDD VDD w1_m3 sky130_fd_sc_hd__mux2_1
+Xw1_mux4 0 VDD w1_out 0 0 VDD VDD w1_m4 sky130_fd_sc_hd__mux2_1
+Xw1_mux5 0 VDD w1_out 0 0 VDD VDD w1_m5 sky130_fd_sc_hd__mux2_1
+Xw1_mux6 0 VDD w1_out 0 0 VDD VDD w1_m6 sky130_fd_sc_hd__mux2_1
+Xw1_mux7 0 VDD w1_out 0 0 VDD VDD w1_m7 sky130_fd_sc_hd__mux2_1
+Xw1_ff CLK w1_out 0 0 VDD VDD w1_q sky130_fd_sc_hd__dfxtp_1
+.meas tran w1_rise TRIG v(WEb) VAL=0.9 fall=1 TARG v(w1_out) VAL=0.9 rise=1
+.meas tran w1_fall TRIG v(WEb) VAL=0.9 rise=1 TARG v(w1_out) VAL=0.9 fall=1
+Xw2 WEb 0 VDD 0 0 VDD VDD w2_out sky130_fd_sc_hd__nor3b_4
+Xw2_mux0 0 VDD w2_out 0 0 VDD VDD w2_m0 sky130_fd_sc_hd__mux2_1
+Xw2_mux1 0 VDD w2_out 0 0 VDD VDD w2_m1 sky130_fd_sc_hd__mux2_1
+Xw2_mux2 0 VDD w2_out 0 0 VDD VDD w2_m2 sky130_fd_sc_hd__mux2_1
+Xw2_mux3 0 VDD w2_out 0 0 VDD VDD w2_m3 sky130_fd_sc_hd__mux2_1
+Xw2_mux4 0 VDD w2_out 0 0 VDD VDD w2_m4 sky130_fd_sc_hd__mux2_1
+Xw2_mux5 0 VDD w2_out 0 0 VDD VDD w2_m5 sky130_fd_sc_hd__mux2_1
+Xw2_mux6 0 VDD w2_out 0 0 VDD VDD w2_m6 sky130_fd_sc_hd__mux2_1
+Xw2_mux7 0 VDD w2_out 0 0 VDD VDD w2_m7 sky130_fd_sc_hd__mux2_1
+Xw2_ff CLK w2_out 0 0 VDD VDD w2_q sky130_fd_sc_hd__dfxtp_1
+.meas tran w2_rise TRIG v(WEb) VAL=0.9 fall=1 TARG v(w2_out) VAL=0.9 rise=1
+.meas tran w2_fall TRIG v(WEb) VAL=0.9 rise=1 TARG v(w2_out) VAL=0.9 fall=1
+Xs0_inv n178 0 0 VDD VDD s0_inv sky130_fd_sc_hd__inv_1
+Xs0_pre 0 s0_inv 0 0 VDD VDD s0_pre sky130_fd_sc_hd__or2_1
+Xs0_and VDD s0_inv 0 0 VDD VDD s0_out sky130_fd_sc_hd__and2_4
+Xs0_sa0 VDD 0 BL BLB s0_out s0_sa0 s0_sb0 sense_amp
+Xs0_sa1 VDD 0 BL BLB s0_out s0_sa1 s0_sb1 sense_amp
+Xs0_sa2 VDD 0 BL BLB s0_out s0_sa2 s0_sb2 sense_amp
+Xs0_sa3 BL BLB s0_out VDD 0 s0_sa3 s0_sb3 strongarm_tt_v0
+Xs0_sa3_buf s0_sa3 0 0 VDD VDD s0_sa3_q sky130_fd_sc_hd__buf_1
+Xs0_sb3_buf s0_sb3 0 0 VDD VDD s0_sb3_q sky130_fd_sc_hd__buf_1
+Xs0_sa4 VDD 0 BL BLB s0_out s0_sa4 s0_sb4 sense_amp
+Xs0_sa5 VDD 0 BL BLB s0_out s0_sa5 s0_sb5 sense_amp
+Xs0_sa6 BL BLB s0_out VDD 0 s0_sa6 s0_sb6 strongarm_tt_v0
+Xs0_sa6_buf s0_sa6 0 0 VDD VDD s0_sa6_q sky130_fd_sc_hd__buf_1
+Xs0_sb6_buf s0_sb6 0 0 VDD VDD s0_sb6_q sky130_fd_sc_hd__buf_1
+Xs0_sa7 BL BLB s0_out VDD 0 s0_sa7 s0_sb7 strongarm_tt_v0
+Xs0_sa7_buf s0_sa7 0 0 VDD VDD s0_sa7_q sky130_fd_sc_hd__buf_1
+Xs0_sb7_buf s0_sb7 0 0 VDD VDD s0_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s0_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s0_out) VAL=0.9 rise=1
+.meas tran s0_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s0_out) VAL=0.9 fall=1
+.meas tran s0_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s0_pre) VAL=0.9 rise=1
+.meas tran s0_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s0_pre) VAL=0.9 fall=1
+Xs1_inv n178 0 0 VDD VDD s1_inv sky130_fd_sc_hd__inv_1
+Xs1_pre 0 s1_inv 0 0 VDD VDD s1_pre sky130_fd_sc_hd__or2_1
+Xs1_d0 s1_inv 0 0 VDD VDD s1_d0 sky130_fd_sc_hd__dlygate4sd1_1
+Xs1_and VDD s1_d0 0 0 VDD VDD s1_out sky130_fd_sc_hd__and2_4
+Xs1_sa0 VDD 0 BL BLB s1_out s1_sa0 s1_sb0 sense_amp
+Xs1_sa1 VDD 0 BL BLB s1_out s1_sa1 s1_sb1 sense_amp
+Xs1_sa2 VDD 0 BL BLB s1_out s1_sa2 s1_sb2 sense_amp
+Xs1_sa3 BL BLB s1_out VDD 0 s1_sa3 s1_sb3 strongarm_tt_v0
+Xs1_sa3_buf s1_sa3 0 0 VDD VDD s1_sa3_q sky130_fd_sc_hd__buf_1
+Xs1_sb3_buf s1_sb3 0 0 VDD VDD s1_sb3_q sky130_fd_sc_hd__buf_1
+Xs1_sa4 VDD 0 BL BLB s1_out s1_sa4 s1_sb4 sense_amp
+Xs1_sa5 VDD 0 BL BLB s1_out s1_sa5 s1_sb5 sense_amp
+Xs1_sa6 BL BLB s1_out VDD 0 s1_sa6 s1_sb6 strongarm_tt_v0
+Xs1_sa6_buf s1_sa6 0 0 VDD VDD s1_sa6_q sky130_fd_sc_hd__buf_1
+Xs1_sb6_buf s1_sb6 0 0 VDD VDD s1_sb6_q sky130_fd_sc_hd__buf_1
+Xs1_sa7 BL BLB s1_out VDD 0 s1_sa7 s1_sb7 strongarm_tt_v0
+Xs1_sa7_buf s1_sa7 0 0 VDD VDD s1_sa7_q sky130_fd_sc_hd__buf_1
+Xs1_sb7_buf s1_sb7 0 0 VDD VDD s1_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s1_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s1_out) VAL=0.9 rise=1
+.meas tran s1_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s1_out) VAL=0.9 fall=1
+.meas tran s1_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s1_pre) VAL=0.9 rise=1
+.meas tran s1_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s1_pre) VAL=0.9 fall=1
+Xs2_inv n178 0 0 VDD VDD s2_inv sky130_fd_sc_hd__inv_1
+Xs2_pre 0 s2_inv 0 0 VDD VDD s2_pre sky130_fd_sc_hd__or2_1
+Xs2_d0 s2_inv 0 0 VDD VDD s2_d0 sky130_fd_sc_hd__dlygate4sd1_1
+Xs2_d1 s2_d0 0 0 VDD VDD s2_d1 sky130_fd_sc_hd__dlygate4sd1_1
+Xs2_and VDD s2_d1 0 0 VDD VDD s2_out sky130_fd_sc_hd__and2_4
+Xs2_sa0 VDD 0 BL BLB s2_out s2_sa0 s2_sb0 sense_amp
+Xs2_sa1 VDD 0 BL BLB s2_out s2_sa1 s2_sb1 sense_amp
+Xs2_sa2 VDD 0 BL BLB s2_out s2_sa2 s2_sb2 sense_amp
+Xs2_sa3 BL BLB s2_out VDD 0 s2_sa3 s2_sb3 strongarm_tt_v0
+Xs2_sa3_buf s2_sa3 0 0 VDD VDD s2_sa3_q sky130_fd_sc_hd__buf_1
+Xs2_sb3_buf s2_sb3 0 0 VDD VDD s2_sb3_q sky130_fd_sc_hd__buf_1
+Xs2_sa4 VDD 0 BL BLB s2_out s2_sa4 s2_sb4 sense_amp
+Xs2_sa5 VDD 0 BL BLB s2_out s2_sa5 s2_sb5 sense_amp
+Xs2_sa6 BL BLB s2_out VDD 0 s2_sa6 s2_sb6 strongarm_tt_v0
+Xs2_sa6_buf s2_sa6 0 0 VDD VDD s2_sa6_q sky130_fd_sc_hd__buf_1
+Xs2_sb6_buf s2_sb6 0 0 VDD VDD s2_sb6_q sky130_fd_sc_hd__buf_1
+Xs2_sa7 BL BLB s2_out VDD 0 s2_sa7 s2_sb7 strongarm_tt_v0
+Xs2_sa7_buf s2_sa7 0 0 VDD VDD s2_sa7_q sky130_fd_sc_hd__buf_1
+Xs2_sb7_buf s2_sb7 0 0 VDD VDD s2_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s2_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s2_out) VAL=0.9 rise=1
+.meas tran s2_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s2_out) VAL=0.9 fall=1
+.meas tran s2_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s2_pre) VAL=0.9 rise=1
+.meas tran s2_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s2_pre) VAL=0.9 fall=1
+Xs3_inv n178 0 0 VDD VDD s3_inv sky130_fd_sc_hd__inv_1
+Xs3_pre 0 s3_inv 0 0 VDD VDD s3_pre sky130_fd_sc_hd__or2_1
+Xs3_d0 s3_inv 0 0 VDD VDD s3_d0 sky130_fd_sc_hd__dlygate4sd1_1
+Xs3_d1 s3_d0 0 0 VDD VDD s3_d1 sky130_fd_sc_hd__dlygate4sd1_1
+Xs3_d2 s3_d1 0 0 VDD VDD s3_d2 sky130_fd_sc_hd__dlygate4sd1_1
+Xs3_and VDD s3_d2 0 0 VDD VDD s3_out sky130_fd_sc_hd__and2_4
+Xs3_sa0 VDD 0 BL BLB s3_out s3_sa0 s3_sb0 sense_amp
+Xs3_sa1 VDD 0 BL BLB s3_out s3_sa1 s3_sb1 sense_amp
+Xs3_sa2 VDD 0 BL BLB s3_out s3_sa2 s3_sb2 sense_amp
+Xs3_sa3 BL BLB s3_out VDD 0 s3_sa3 s3_sb3 strongarm_tt_v0
+Xs3_sa3_buf s3_sa3 0 0 VDD VDD s3_sa3_q sky130_fd_sc_hd__buf_1
+Xs3_sb3_buf s3_sb3 0 0 VDD VDD s3_sb3_q sky130_fd_sc_hd__buf_1
+Xs3_sa4 VDD 0 BL BLB s3_out s3_sa4 s3_sb4 sense_amp
+Xs3_sa5 VDD 0 BL BLB s3_out s3_sa5 s3_sb5 sense_amp
+Xs3_sa6 BL BLB s3_out VDD 0 s3_sa6 s3_sb6 strongarm_tt_v0
+Xs3_sa6_buf s3_sa6 0 0 VDD VDD s3_sa6_q sky130_fd_sc_hd__buf_1
+Xs3_sb6_buf s3_sb6 0 0 VDD VDD s3_sb6_q sky130_fd_sc_hd__buf_1
+Xs3_sa7 BL BLB s3_out VDD 0 s3_sa7 s3_sb7 strongarm_tt_v0
+Xs3_sa7_buf s3_sa7 0 0 VDD VDD s3_sa7_q sky130_fd_sc_hd__buf_1
+Xs3_sb7_buf s3_sb7 0 0 VDD VDD s3_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s3_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s3_out) VAL=0.9 rise=1
+.meas tran s3_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s3_out) VAL=0.9 fall=1
+.meas tran s3_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s3_pre) VAL=0.9 rise=1
+.meas tran s3_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s3_pre) VAL=0.9 fall=1
+Xs4_inv n178 0 0 VDD VDD s4_inv sky130_fd_sc_hd__inv_1
+Xs4_pre 0 s4_inv 0 0 VDD VDD s4_pre sky130_fd_sc_hd__or2_1
+Xs4_d0 s4_inv 0 0 VDD VDD s4_d0 sky130_fd_sc_hd__dlygate4sd2_1
+Xs4_and VDD s4_d0 0 0 VDD VDD s4_out sky130_fd_sc_hd__and2_4
+Xs4_sa0 VDD 0 BL BLB s4_out s4_sa0 s4_sb0 sense_amp
+Xs4_sa1 VDD 0 BL BLB s4_out s4_sa1 s4_sb1 sense_amp
+Xs4_sa2 VDD 0 BL BLB s4_out s4_sa2 s4_sb2 sense_amp
+Xs4_sa3 BL BLB s4_out VDD 0 s4_sa3 s4_sb3 strongarm_tt_v0
+Xs4_sa3_buf s4_sa3 0 0 VDD VDD s4_sa3_q sky130_fd_sc_hd__buf_1
+Xs4_sb3_buf s4_sb3 0 0 VDD VDD s4_sb3_q sky130_fd_sc_hd__buf_1
+Xs4_sa4 VDD 0 BL BLB s4_out s4_sa4 s4_sb4 sense_amp
+Xs4_sa5 VDD 0 BL BLB s4_out s4_sa5 s4_sb5 sense_amp
+Xs4_sa6 BL BLB s4_out VDD 0 s4_sa6 s4_sb6 strongarm_tt_v0
+Xs4_sa6_buf s4_sa6 0 0 VDD VDD s4_sa6_q sky130_fd_sc_hd__buf_1
+Xs4_sb6_buf s4_sb6 0 0 VDD VDD s4_sb6_q sky130_fd_sc_hd__buf_1
+Xs4_sa7 BL BLB s4_out VDD 0 s4_sa7 s4_sb7 strongarm_tt_v0
+Xs4_sa7_buf s4_sa7 0 0 VDD VDD s4_sa7_q sky130_fd_sc_hd__buf_1
+Xs4_sb7_buf s4_sb7 0 0 VDD VDD s4_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s4_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s4_out) VAL=0.9 rise=1
+.meas tran s4_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s4_out) VAL=0.9 fall=1
+.meas tran s4_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s4_pre) VAL=0.9 rise=1
+.meas tran s4_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s4_pre) VAL=0.9 fall=1
+Xs5_inv n178 0 0 VDD VDD s5_inv sky130_fd_sc_hd__inv_1
+Xs5_pre 0 s5_inv 0 0 VDD VDD s5_pre sky130_fd_sc_hd__or2_1
+Xs5_d0 s5_inv 0 0 VDD VDD s5_d0 sky130_fd_sc_hd__dlygate4sd2_1
+Xs5_d1 s5_d0 0 0 VDD VDD s5_d1 sky130_fd_sc_hd__dlygate4sd2_1
+Xs5_and VDD s5_d1 0 0 VDD VDD s5_out sky130_fd_sc_hd__and2_4
+Xs5_sa0 VDD 0 BL BLB s5_out s5_sa0 s5_sb0 sense_amp
+Xs5_sa1 VDD 0 BL BLB s5_out s5_sa1 s5_sb1 sense_amp
+Xs5_sa2 VDD 0 BL BLB s5_out s5_sa2 s5_sb2 sense_amp
+Xs5_sa3 BL BLB s5_out VDD 0 s5_sa3 s5_sb3 strongarm_tt_v0
+Xs5_sa3_buf s5_sa3 0 0 VDD VDD s5_sa3_q sky130_fd_sc_hd__buf_1
+Xs5_sb3_buf s5_sb3 0 0 VDD VDD s5_sb3_q sky130_fd_sc_hd__buf_1
+Xs5_sa4 VDD 0 BL BLB s5_out s5_sa4 s5_sb4 sense_amp
+Xs5_sa5 VDD 0 BL BLB s5_out s5_sa5 s5_sb5 sense_amp
+Xs5_sa6 BL BLB s5_out VDD 0 s5_sa6 s5_sb6 strongarm_tt_v0
+Xs5_sa6_buf s5_sa6 0 0 VDD VDD s5_sa6_q sky130_fd_sc_hd__buf_1
+Xs5_sb6_buf s5_sb6 0 0 VDD VDD s5_sb6_q sky130_fd_sc_hd__buf_1
+Xs5_sa7 BL BLB s5_out VDD 0 s5_sa7 s5_sb7 strongarm_tt_v0
+Xs5_sa7_buf s5_sa7 0 0 VDD VDD s5_sa7_q sky130_fd_sc_hd__buf_1
+Xs5_sb7_buf s5_sb7 0 0 VDD VDD s5_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s5_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s5_out) VAL=0.9 rise=1
+.meas tran s5_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s5_out) VAL=0.9 fall=1
+.meas tran s5_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s5_pre) VAL=0.9 rise=1
+.meas tran s5_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s5_pre) VAL=0.9 fall=1
+Xs6_inv n178 0 0 VDD VDD s6_inv sky130_fd_sc_hd__inv_1
+Xs6_pre 0 s6_inv 0 0 VDD VDD s6_pre sky130_fd_sc_hd__or2_1
+Xs6_d0 s6_inv 0 0 VDD VDD s6_d0 sky130_fd_sc_hd__dlygate4sd2_1
+Xs6_d1 s6_d0 0 0 VDD VDD s6_d1 sky130_fd_sc_hd__dlygate4sd2_1
+Xs6_d2 s6_d1 0 0 VDD VDD s6_d2 sky130_fd_sc_hd__dlygate4sd2_1
+Xs6_and VDD s6_d2 0 0 VDD VDD s6_out sky130_fd_sc_hd__and2_4
+Xs6_sa0 VDD 0 BL BLB s6_out s6_sa0 s6_sb0 sense_amp
+Xs6_sa1 VDD 0 BL BLB s6_out s6_sa1 s6_sb1 sense_amp
+Xs6_sa2 VDD 0 BL BLB s6_out s6_sa2 s6_sb2 sense_amp
+Xs6_sa3 BL BLB s6_out VDD 0 s6_sa3 s6_sb3 strongarm_tt_v0
+Xs6_sa3_buf s6_sa3 0 0 VDD VDD s6_sa3_q sky130_fd_sc_hd__buf_1
+Xs6_sb3_buf s6_sb3 0 0 VDD VDD s6_sb3_q sky130_fd_sc_hd__buf_1
+Xs6_sa4 VDD 0 BL BLB s6_out s6_sa4 s6_sb4 sense_amp
+Xs6_sa5 VDD 0 BL BLB s6_out s6_sa5 s6_sb5 sense_amp
+Xs6_sa6 BL BLB s6_out VDD 0 s6_sa6 s6_sb6 strongarm_tt_v0
+Xs6_sa6_buf s6_sa6 0 0 VDD VDD s6_sa6_q sky130_fd_sc_hd__buf_1
+Xs6_sb6_buf s6_sb6 0 0 VDD VDD s6_sb6_q sky130_fd_sc_hd__buf_1
+Xs6_sa7 BL BLB s6_out VDD 0 s6_sa7 s6_sb7 strongarm_tt_v0
+Xs6_sa7_buf s6_sa7 0 0 VDD VDD s6_sa7_q sky130_fd_sc_hd__buf_1
+Xs6_sb7_buf s6_sb7 0 0 VDD VDD s6_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s6_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s6_out) VAL=0.9 rise=1
+.meas tran s6_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s6_out) VAL=0.9 fall=1
+.meas tran s6_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s6_pre) VAL=0.9 rise=1
+.meas tran s6_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s6_pre) VAL=0.9 fall=1
+Xs7_inv n178 0 0 VDD VDD s7_inv sky130_fd_sc_hd__inv_1
+Xs7_pre 0 s7_inv 0 0 VDD VDD s7_pre sky130_fd_sc_hd__or2_1
+Xs7_d0 s7_inv 0 0 VDD VDD s7_d0 sky130_fd_sc_hd__dlygate4sd3_1
+Xs7_and VDD s7_d0 0 0 VDD VDD s7_out sky130_fd_sc_hd__and2_4
+Xs7_sa0 VDD 0 BL BLB s7_out s7_sa0 s7_sb0 sense_amp
+Xs7_sa1 VDD 0 BL BLB s7_out s7_sa1 s7_sb1 sense_amp
+Xs7_sa2 VDD 0 BL BLB s7_out s7_sa2 s7_sb2 sense_amp
+Xs7_sa3 BL BLB s7_out VDD 0 s7_sa3 s7_sb3 strongarm_tt_v0
+Xs7_sa3_buf s7_sa3 0 0 VDD VDD s7_sa3_q sky130_fd_sc_hd__buf_1
+Xs7_sb3_buf s7_sb3 0 0 VDD VDD s7_sb3_q sky130_fd_sc_hd__buf_1
+Xs7_sa4 VDD 0 BL BLB s7_out s7_sa4 s7_sb4 sense_amp
+Xs7_sa5 VDD 0 BL BLB s7_out s7_sa5 s7_sb5 sense_amp
+Xs7_sa6 BL BLB s7_out VDD 0 s7_sa6 s7_sb6 strongarm_tt_v0
+Xs7_sa6_buf s7_sa6 0 0 VDD VDD s7_sa6_q sky130_fd_sc_hd__buf_1
+Xs7_sb6_buf s7_sb6 0 0 VDD VDD s7_sb6_q sky130_fd_sc_hd__buf_1
+Xs7_sa7 BL BLB s7_out VDD 0 s7_sa7 s7_sb7 strongarm_tt_v0
+Xs7_sa7_buf s7_sa7 0 0 VDD VDD s7_sa7_q sky130_fd_sc_hd__buf_1
+Xs7_sb7_buf s7_sb7 0 0 VDD VDD s7_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s7_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s7_out) VAL=0.9 rise=1
+.meas tran s7_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s7_out) VAL=0.9 fall=1
+.meas tran s7_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s7_pre) VAL=0.9 rise=1
+.meas tran s7_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s7_pre) VAL=0.9 fall=1
+Xs8_inv n178 0 0 VDD VDD s8_inv sky130_fd_sc_hd__inv_1
+Xs8_pre 0 s8_inv 0 0 VDD VDD s8_pre sky130_fd_sc_hd__or2_1
+Xs8_d0 s8_inv 0 0 VDD VDD s8_d0 sky130_fd_sc_hd__dlygate4sd3_1
+Xs8_d1 s8_d0 0 0 VDD VDD s8_d1 sky130_fd_sc_hd__dlygate4sd3_1
+Xs8_and VDD s8_d1 0 0 VDD VDD s8_out sky130_fd_sc_hd__and2_4
+Xs8_sa0 VDD 0 BL BLB s8_out s8_sa0 s8_sb0 sense_amp
+Xs8_sa1 VDD 0 BL BLB s8_out s8_sa1 s8_sb1 sense_amp
+Xs8_sa2 VDD 0 BL BLB s8_out s8_sa2 s8_sb2 sense_amp
+Xs8_sa3 BL BLB s8_out VDD 0 s8_sa3 s8_sb3 strongarm_tt_v0
+Xs8_sa3_buf s8_sa3 0 0 VDD VDD s8_sa3_q sky130_fd_sc_hd__buf_1
+Xs8_sb3_buf s8_sb3 0 0 VDD VDD s8_sb3_q sky130_fd_sc_hd__buf_1
+Xs8_sa4 VDD 0 BL BLB s8_out s8_sa4 s8_sb4 sense_amp
+Xs8_sa5 VDD 0 BL BLB s8_out s8_sa5 s8_sb5 sense_amp
+Xs8_sa6 BL BLB s8_out VDD 0 s8_sa6 s8_sb6 strongarm_tt_v0
+Xs8_sa6_buf s8_sa6 0 0 VDD VDD s8_sa6_q sky130_fd_sc_hd__buf_1
+Xs8_sb6_buf s8_sb6 0 0 VDD VDD s8_sb6_q sky130_fd_sc_hd__buf_1
+Xs8_sa7 BL BLB s8_out VDD 0 s8_sa7 s8_sb7 strongarm_tt_v0
+Xs8_sa7_buf s8_sa7 0 0 VDD VDD s8_sa7_q sky130_fd_sc_hd__buf_1
+Xs8_sb7_buf s8_sb7 0 0 VDD VDD s8_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s8_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s8_out) VAL=0.9 rise=1
+.meas tran s8_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s8_out) VAL=0.9 fall=1
+.meas tran s8_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s8_pre) VAL=0.9 rise=1
+.meas tran s8_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s8_pre) VAL=0.9 fall=1
+Xs9_inv n178 0 0 VDD VDD s9_inv sky130_fd_sc_hd__inv_1
+Xs9_pre 0 s9_inv 0 0 VDD VDD s9_pre sky130_fd_sc_hd__or2_1
+Xs9_d0 s9_inv 0 0 VDD VDD s9_d0 sky130_fd_sc_hd__dlygate4sd3_1
+Xs9_d1 s9_d0 0 0 VDD VDD s9_d1 sky130_fd_sc_hd__dlygate4sd3_1
+Xs9_d2 s9_d1 0 0 VDD VDD s9_d2 sky130_fd_sc_hd__dlygate4sd3_1
+Xs9_and VDD s9_d2 0 0 VDD VDD s9_out sky130_fd_sc_hd__and2_4
+Xs9_sa0 VDD 0 BL BLB s9_out s9_sa0 s9_sb0 sense_amp
+Xs9_sa1 VDD 0 BL BLB s9_out s9_sa1 s9_sb1 sense_amp
+Xs9_sa2 VDD 0 BL BLB s9_out s9_sa2 s9_sb2 sense_amp
+Xs9_sa3 BL BLB s9_out VDD 0 s9_sa3 s9_sb3 strongarm_tt_v0
+Xs9_sa3_buf s9_sa3 0 0 VDD VDD s9_sa3_q sky130_fd_sc_hd__buf_1
+Xs9_sb3_buf s9_sb3 0 0 VDD VDD s9_sb3_q sky130_fd_sc_hd__buf_1
+Xs9_sa4 VDD 0 BL BLB s9_out s9_sa4 s9_sb4 sense_amp
+Xs9_sa5 VDD 0 BL BLB s9_out s9_sa5 s9_sb5 sense_amp
+Xs9_sa6 BL BLB s9_out VDD 0 s9_sa6 s9_sb6 strongarm_tt_v0
+Xs9_sa6_buf s9_sa6 0 0 VDD VDD s9_sa6_q sky130_fd_sc_hd__buf_1
+Xs9_sb6_buf s9_sb6 0 0 VDD VDD s9_sb6_q sky130_fd_sc_hd__buf_1
+Xs9_sa7 BL BLB s9_out VDD 0 s9_sa7 s9_sb7 strongarm_tt_v0
+Xs9_sa7_buf s9_sa7 0 0 VDD VDD s9_sa7_q sky130_fd_sc_hd__buf_1
+Xs9_sb7_buf s9_sb7 0 0 VDD VDD s9_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s9_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s9_out) VAL=0.9 rise=1
+.meas tran s9_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s9_out) VAL=0.9 fall=1
+.meas tran s9_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s9_pre) VAL=0.9 rise=1
+.meas tran s9_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s9_pre) VAL=0.9 fall=1
+Xs10_inv n178 0 0 VDD VDD s10_inv sky130_fd_sc_hd__inv_1
+Xs10_pre 0 s10_inv 0 0 VDD VDD s10_pre sky130_fd_sc_hd__or2_1
+Xs10_d0 s10_inv 0 0 VDD VDD s10_d0 sky130_fd_sc_hd__clkdlybuf4s15_1
+Xs10_and VDD s10_d0 0 0 VDD VDD s10_out sky130_fd_sc_hd__and2_4
+Xs10_sa0 VDD 0 BL BLB s10_out s10_sa0 s10_sb0 sense_amp
+Xs10_sa1 VDD 0 BL BLB s10_out s10_sa1 s10_sb1 sense_amp
+Xs10_sa2 VDD 0 BL BLB s10_out s10_sa2 s10_sb2 sense_amp
+Xs10_sa3 BL BLB s10_out VDD 0 s10_sa3 s10_sb3 strongarm_tt_v0
+Xs10_sa3_buf s10_sa3 0 0 VDD VDD s10_sa3_q sky130_fd_sc_hd__buf_1
+Xs10_sb3_buf s10_sb3 0 0 VDD VDD s10_sb3_q sky130_fd_sc_hd__buf_1
+Xs10_sa4 VDD 0 BL BLB s10_out s10_sa4 s10_sb4 sense_amp
+Xs10_sa5 VDD 0 BL BLB s10_out s10_sa5 s10_sb5 sense_amp
+Xs10_sa6 BL BLB s10_out VDD 0 s10_sa6 s10_sb6 strongarm_tt_v0
+Xs10_sa6_buf s10_sa6 0 0 VDD VDD s10_sa6_q sky130_fd_sc_hd__buf_1
+Xs10_sb6_buf s10_sb6 0 0 VDD VDD s10_sb6_q sky130_fd_sc_hd__buf_1
+Xs10_sa7 BL BLB s10_out VDD 0 s10_sa7 s10_sb7 strongarm_tt_v0
+Xs10_sa7_buf s10_sa7 0 0 VDD VDD s10_sa7_q sky130_fd_sc_hd__buf_1
+Xs10_sb7_buf s10_sb7 0 0 VDD VDD s10_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s10_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s10_out) VAL=0.9 rise=1
+.meas tran s10_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s10_out) VAL=0.9 fall=1
+.meas tran s10_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s10_pre) VAL=0.9 rise=1
+.meas tran s10_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s10_pre) VAL=0.9 fall=1
+Xs11_inv n178 0 0 VDD VDD s11_inv sky130_fd_sc_hd__inv_1
+Xs11_pre 0 s11_inv 0 0 VDD VDD s11_pre sky130_fd_sc_hd__or2_1
+Xs11_d0 s11_inv 0 0 VDD VDD s11_d0 sky130_fd_sc_hd__clkdlybuf4s15_1
+Xs11_d1 s11_d0 0 0 VDD VDD s11_d1 sky130_fd_sc_hd__clkdlybuf4s15_1
+Xs11_and VDD s11_d1 0 0 VDD VDD s11_out sky130_fd_sc_hd__and2_4
+Xs11_sa0 VDD 0 BL BLB s11_out s11_sa0 s11_sb0 sense_amp
+Xs11_sa1 VDD 0 BL BLB s11_out s11_sa1 s11_sb1 sense_amp
+Xs11_sa2 VDD 0 BL BLB s11_out s11_sa2 s11_sb2 sense_amp
+Xs11_sa3 BL BLB s11_out VDD 0 s11_sa3 s11_sb3 strongarm_tt_v0
+Xs11_sa3_buf s11_sa3 0 0 VDD VDD s11_sa3_q sky130_fd_sc_hd__buf_1
+Xs11_sb3_buf s11_sb3 0 0 VDD VDD s11_sb3_q sky130_fd_sc_hd__buf_1
+Xs11_sa4 VDD 0 BL BLB s11_out s11_sa4 s11_sb4 sense_amp
+Xs11_sa5 VDD 0 BL BLB s11_out s11_sa5 s11_sb5 sense_amp
+Xs11_sa6 BL BLB s11_out VDD 0 s11_sa6 s11_sb6 strongarm_tt_v0
+Xs11_sa6_buf s11_sa6 0 0 VDD VDD s11_sa6_q sky130_fd_sc_hd__buf_1
+Xs11_sb6_buf s11_sb6 0 0 VDD VDD s11_sb6_q sky130_fd_sc_hd__buf_1
+Xs11_sa7 BL BLB s11_out VDD 0 s11_sa7 s11_sb7 strongarm_tt_v0
+Xs11_sa7_buf s11_sa7 0 0 VDD VDD s11_sa7_q sky130_fd_sc_hd__buf_1
+Xs11_sb7_buf s11_sb7 0 0 VDD VDD s11_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s11_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s11_out) VAL=0.9 rise=1
+.meas tran s11_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s11_out) VAL=0.9 fall=1
+.meas tran s11_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s11_pre) VAL=0.9 rise=1
+.meas tran s11_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s11_pre) VAL=0.9 fall=1
+Xs12_inv n178 0 0 VDD VDD s12_inv sky130_fd_sc_hd__inv_1
+Xs12_pre 0 s12_inv 0 0 VDD VDD s12_pre sky130_fd_sc_hd__or2_1
+Xs12_d0 s12_inv 0 0 VDD VDD s12_d0 sky130_fd_sc_hd__clkdlybuf4s15_1
+Xs12_d1 s12_d0 0 0 VDD VDD s12_d1 sky130_fd_sc_hd__clkdlybuf4s15_1
+Xs12_d2 s12_d1 0 0 VDD VDD s12_d2 sky130_fd_sc_hd__clkdlybuf4s15_1
+Xs12_and VDD s12_d2 0 0 VDD VDD s12_out sky130_fd_sc_hd__and2_4
+Xs12_sa0 VDD 0 BL BLB s12_out s12_sa0 s12_sb0 sense_amp
+Xs12_sa1 VDD 0 BL BLB s12_out s12_sa1 s12_sb1 sense_amp
+Xs12_sa2 VDD 0 BL BLB s12_out s12_sa2 s12_sb2 sense_amp
+Xs12_sa3 BL BLB s12_out VDD 0 s12_sa3 s12_sb3 strongarm_tt_v0
+Xs12_sa3_buf s12_sa3 0 0 VDD VDD s12_sa3_q sky130_fd_sc_hd__buf_1
+Xs12_sb3_buf s12_sb3 0 0 VDD VDD s12_sb3_q sky130_fd_sc_hd__buf_1
+Xs12_sa4 VDD 0 BL BLB s12_out s12_sa4 s12_sb4 sense_amp
+Xs12_sa5 VDD 0 BL BLB s12_out s12_sa5 s12_sb5 sense_amp
+Xs12_sa6 BL BLB s12_out VDD 0 s12_sa6 s12_sb6 strongarm_tt_v0
+Xs12_sa6_buf s12_sa6 0 0 VDD VDD s12_sa6_q sky130_fd_sc_hd__buf_1
+Xs12_sb6_buf s12_sb6 0 0 VDD VDD s12_sb6_q sky130_fd_sc_hd__buf_1
+Xs12_sa7 BL BLB s12_out VDD 0 s12_sa7 s12_sb7 strongarm_tt_v0
+Xs12_sa7_buf s12_sa7 0 0 VDD VDD s12_sa7_q sky130_fd_sc_hd__buf_1
+Xs12_sb7_buf s12_sb7 0 0 VDD VDD s12_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s12_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s12_out) VAL=0.9 rise=1
+.meas tran s12_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s12_out) VAL=0.9 fall=1
+.meas tran s12_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s12_pre) VAL=0.9 rise=1
+.meas tran s12_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s12_pre) VAL=0.9 fall=1
+Xs13_inv n178 0 0 VDD VDD s13_inv sky130_fd_sc_hd__inv_1
+Xs13_pre 0 s13_inv 0 0 VDD VDD s13_pre sky130_fd_sc_hd__or2_1
+Xs13_d0 s13_inv 0 0 VDD VDD s13_d0 sky130_fd_sc_hd__clkdlybuf4s18_1
+Xs13_and VDD s13_d0 0 0 VDD VDD s13_out sky130_fd_sc_hd__and2_4
+Xs13_sa0 VDD 0 BL BLB s13_out s13_sa0 s13_sb0 sense_amp
+Xs13_sa1 VDD 0 BL BLB s13_out s13_sa1 s13_sb1 sense_amp
+Xs13_sa2 VDD 0 BL BLB s13_out s13_sa2 s13_sb2 sense_amp
+Xs13_sa3 BL BLB s13_out VDD 0 s13_sa3 s13_sb3 strongarm_tt_v0
+Xs13_sa3_buf s13_sa3 0 0 VDD VDD s13_sa3_q sky130_fd_sc_hd__buf_1
+Xs13_sb3_buf s13_sb3 0 0 VDD VDD s13_sb3_q sky130_fd_sc_hd__buf_1
+Xs13_sa4 VDD 0 BL BLB s13_out s13_sa4 s13_sb4 sense_amp
+Xs13_sa5 VDD 0 BL BLB s13_out s13_sa5 s13_sb5 sense_amp
+Xs13_sa6 BL BLB s13_out VDD 0 s13_sa6 s13_sb6 strongarm_tt_v0
+Xs13_sa6_buf s13_sa6 0 0 VDD VDD s13_sa6_q sky130_fd_sc_hd__buf_1
+Xs13_sb6_buf s13_sb6 0 0 VDD VDD s13_sb6_q sky130_fd_sc_hd__buf_1
+Xs13_sa7 BL BLB s13_out VDD 0 s13_sa7 s13_sb7 strongarm_tt_v0
+Xs13_sa7_buf s13_sa7 0 0 VDD VDD s13_sa7_q sky130_fd_sc_hd__buf_1
+Xs13_sb7_buf s13_sb7 0 0 VDD VDD s13_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s13_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s13_out) VAL=0.9 rise=1
+.meas tran s13_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s13_out) VAL=0.9 fall=1
+.meas tran s13_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s13_pre) VAL=0.9 rise=1
+.meas tran s13_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s13_pre) VAL=0.9 fall=1
+Xs14_inv n178 0 0 VDD VDD s14_inv sky130_fd_sc_hd__inv_1
+Xs14_pre 0 s14_inv 0 0 VDD VDD s14_pre sky130_fd_sc_hd__or2_1
+Xs14_d0 s14_inv 0 0 VDD VDD s14_d0 sky130_fd_sc_hd__clkdlybuf4s18_1
+Xs14_d1 s14_d0 0 0 VDD VDD s14_d1 sky130_fd_sc_hd__clkdlybuf4s18_1
+Xs14_and VDD s14_d1 0 0 VDD VDD s14_out sky130_fd_sc_hd__and2_4
+Xs14_sa0 VDD 0 BL BLB s14_out s14_sa0 s14_sb0 sense_amp
+Xs14_sa1 VDD 0 BL BLB s14_out s14_sa1 s14_sb1 sense_amp
+Xs14_sa2 VDD 0 BL BLB s14_out s14_sa2 s14_sb2 sense_amp
+Xs14_sa3 BL BLB s14_out VDD 0 s14_sa3 s14_sb3 strongarm_tt_v0
+Xs14_sa3_buf s14_sa3 0 0 VDD VDD s14_sa3_q sky130_fd_sc_hd__buf_1
+Xs14_sb3_buf s14_sb3 0 0 VDD VDD s14_sb3_q sky130_fd_sc_hd__buf_1
+Xs14_sa4 VDD 0 BL BLB s14_out s14_sa4 s14_sb4 sense_amp
+Xs14_sa5 VDD 0 BL BLB s14_out s14_sa5 s14_sb5 sense_amp
+Xs14_sa6 BL BLB s14_out VDD 0 s14_sa6 s14_sb6 strongarm_tt_v0
+Xs14_sa6_buf s14_sa6 0 0 VDD VDD s14_sa6_q sky130_fd_sc_hd__buf_1
+Xs14_sb6_buf s14_sb6 0 0 VDD VDD s14_sb6_q sky130_fd_sc_hd__buf_1
+Xs14_sa7 BL BLB s14_out VDD 0 s14_sa7 s14_sb7 strongarm_tt_v0
+Xs14_sa7_buf s14_sa7 0 0 VDD VDD s14_sa7_q sky130_fd_sc_hd__buf_1
+Xs14_sb7_buf s14_sb7 0 0 VDD VDD s14_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s14_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s14_out) VAL=0.9 rise=1
+.meas tran s14_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s14_out) VAL=0.9 fall=1
+.meas tran s14_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s14_pre) VAL=0.9 rise=1
+.meas tran s14_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s14_pre) VAL=0.9 fall=1
+Xs15_inv n178 0 0 VDD VDD s15_inv sky130_fd_sc_hd__inv_1
+Xs15_pre 0 s15_inv 0 0 VDD VDD s15_pre sky130_fd_sc_hd__or2_1
+Xs15_d0 s15_inv 0 0 VDD VDD s15_d0 sky130_fd_sc_hd__clkdlybuf4s18_1
+Xs15_d1 s15_d0 0 0 VDD VDD s15_d1 sky130_fd_sc_hd__clkdlybuf4s18_1
+Xs15_d2 s15_d1 0 0 VDD VDD s15_d2 sky130_fd_sc_hd__clkdlybuf4s18_1
+Xs15_and VDD s15_d2 0 0 VDD VDD s15_out sky130_fd_sc_hd__and2_4
+Xs15_sa0 VDD 0 BL BLB s15_out s15_sa0 s15_sb0 sense_amp
+Xs15_sa1 VDD 0 BL BLB s15_out s15_sa1 s15_sb1 sense_amp
+Xs15_sa2 VDD 0 BL BLB s15_out s15_sa2 s15_sb2 sense_amp
+Xs15_sa3 BL BLB s15_out VDD 0 s15_sa3 s15_sb3 strongarm_tt_v0
+Xs15_sa3_buf s15_sa3 0 0 VDD VDD s15_sa3_q sky130_fd_sc_hd__buf_1
+Xs15_sb3_buf s15_sb3 0 0 VDD VDD s15_sb3_q sky130_fd_sc_hd__buf_1
+Xs15_sa4 VDD 0 BL BLB s15_out s15_sa4 s15_sb4 sense_amp
+Xs15_sa5 VDD 0 BL BLB s15_out s15_sa5 s15_sb5 sense_amp
+Xs15_sa6 BL BLB s15_out VDD 0 s15_sa6 s15_sb6 strongarm_tt_v0
+Xs15_sa6_buf s15_sa6 0 0 VDD VDD s15_sa6_q sky130_fd_sc_hd__buf_1
+Xs15_sb6_buf s15_sb6 0 0 VDD VDD s15_sb6_q sky130_fd_sc_hd__buf_1
+Xs15_sa7 BL BLB s15_out VDD 0 s15_sa7 s15_sb7 strongarm_tt_v0
+Xs15_sa7_buf s15_sa7 0 0 VDD VDD s15_sa7_q sky130_fd_sc_hd__buf_1
+Xs15_sb7_buf s15_sb7 0 0 VDD VDD s15_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s15_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s15_out) VAL=0.9 rise=1
+.meas tran s15_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s15_out) VAL=0.9 fall=1
+.meas tran s15_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s15_pre) VAL=0.9 rise=1
+.meas tran s15_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s15_pre) VAL=0.9 fall=1
+Xs16_inv n178 0 0 VDD VDD s16_inv sky130_fd_sc_hd__inv_1
+Xs16_pre 0 s16_inv 0 0 VDD VDD s16_pre sky130_fd_sc_hd__or2_1
+Xs16_d0 s16_inv 0 0 VDD VDD s16_d0 sky130_fd_sc_hd__clkdlybuf4s25_1
+Xs16_and VDD s16_d0 0 0 VDD VDD s16_out sky130_fd_sc_hd__and2_4
+Xs16_sa0 VDD 0 BL BLB s16_out s16_sa0 s16_sb0 sense_amp
+Xs16_sa1 VDD 0 BL BLB s16_out s16_sa1 s16_sb1 sense_amp
+Xs16_sa2 VDD 0 BL BLB s16_out s16_sa2 s16_sb2 sense_amp
+Xs16_sa3 BL BLB s16_out VDD 0 s16_sa3 s16_sb3 strongarm_tt_v0
+Xs16_sa3_buf s16_sa3 0 0 VDD VDD s16_sa3_q sky130_fd_sc_hd__buf_1
+Xs16_sb3_buf s16_sb3 0 0 VDD VDD s16_sb3_q sky130_fd_sc_hd__buf_1
+Xs16_sa4 VDD 0 BL BLB s16_out s16_sa4 s16_sb4 sense_amp
+Xs16_sa5 VDD 0 BL BLB s16_out s16_sa5 s16_sb5 sense_amp
+Xs16_sa6 BL BLB s16_out VDD 0 s16_sa6 s16_sb6 strongarm_tt_v0
+Xs16_sa6_buf s16_sa6 0 0 VDD VDD s16_sa6_q sky130_fd_sc_hd__buf_1
+Xs16_sb6_buf s16_sb6 0 0 VDD VDD s16_sb6_q sky130_fd_sc_hd__buf_1
+Xs16_sa7 BL BLB s16_out VDD 0 s16_sa7 s16_sb7 strongarm_tt_v0
+Xs16_sa7_buf s16_sa7 0 0 VDD VDD s16_sa7_q sky130_fd_sc_hd__buf_1
+Xs16_sb7_buf s16_sb7 0 0 VDD VDD s16_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s16_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s16_out) VAL=0.9 rise=1
+.meas tran s16_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s16_out) VAL=0.9 fall=1
+.meas tran s16_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s16_pre) VAL=0.9 rise=1
+.meas tran s16_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s16_pre) VAL=0.9 fall=1
+Xs17_inv n178 0 0 VDD VDD s17_inv sky130_fd_sc_hd__inv_1
+Xs17_pre 0 s17_inv 0 0 VDD VDD s17_pre sky130_fd_sc_hd__or2_1
+Xs17_d0 s17_inv 0 0 VDD VDD s17_d0 sky130_fd_sc_hd__clkdlybuf4s25_1
+Xs17_d1 s17_d0 0 0 VDD VDD s17_d1 sky130_fd_sc_hd__clkdlybuf4s25_1
+Xs17_and VDD s17_d1 0 0 VDD VDD s17_out sky130_fd_sc_hd__and2_4
+Xs17_sa0 VDD 0 BL BLB s17_out s17_sa0 s17_sb0 sense_amp
+Xs17_sa1 VDD 0 BL BLB s17_out s17_sa1 s17_sb1 sense_amp
+Xs17_sa2 VDD 0 BL BLB s17_out s17_sa2 s17_sb2 sense_amp
+Xs17_sa3 BL BLB s17_out VDD 0 s17_sa3 s17_sb3 strongarm_tt_v0
+Xs17_sa3_buf s17_sa3 0 0 VDD VDD s17_sa3_q sky130_fd_sc_hd__buf_1
+Xs17_sb3_buf s17_sb3 0 0 VDD VDD s17_sb3_q sky130_fd_sc_hd__buf_1
+Xs17_sa4 VDD 0 BL BLB s17_out s17_sa4 s17_sb4 sense_amp
+Xs17_sa5 VDD 0 BL BLB s17_out s17_sa5 s17_sb5 sense_amp
+Xs17_sa6 BL BLB s17_out VDD 0 s17_sa6 s17_sb6 strongarm_tt_v0
+Xs17_sa6_buf s17_sa6 0 0 VDD VDD s17_sa6_q sky130_fd_sc_hd__buf_1
+Xs17_sb6_buf s17_sb6 0 0 VDD VDD s17_sb6_q sky130_fd_sc_hd__buf_1
+Xs17_sa7 BL BLB s17_out VDD 0 s17_sa7 s17_sb7 strongarm_tt_v0
+Xs17_sa7_buf s17_sa7 0 0 VDD VDD s17_sa7_q sky130_fd_sc_hd__buf_1
+Xs17_sb7_buf s17_sb7 0 0 VDD VDD s17_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s17_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s17_out) VAL=0.9 rise=1
+.meas tran s17_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s17_out) VAL=0.9 fall=1
+.meas tran s17_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s17_pre) VAL=0.9 rise=1
+.meas tran s17_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s17_pre) VAL=0.9 fall=1
+Xs18_inv n178 0 0 VDD VDD s18_inv sky130_fd_sc_hd__inv_1
+Xs18_pre 0 s18_inv 0 0 VDD VDD s18_pre sky130_fd_sc_hd__or2_1
+Xs18_d0 s18_inv 0 0 VDD VDD s18_d0 sky130_fd_sc_hd__clkdlybuf4s25_1
+Xs18_d1 s18_d0 0 0 VDD VDD s18_d1 sky130_fd_sc_hd__clkdlybuf4s25_1
+Xs18_d2 s18_d1 0 0 VDD VDD s18_d2 sky130_fd_sc_hd__clkdlybuf4s25_1
+Xs18_and VDD s18_d2 0 0 VDD VDD s18_out sky130_fd_sc_hd__and2_4
+Xs18_sa0 VDD 0 BL BLB s18_out s18_sa0 s18_sb0 sense_amp
+Xs18_sa1 VDD 0 BL BLB s18_out s18_sa1 s18_sb1 sense_amp
+Xs18_sa2 VDD 0 BL BLB s18_out s18_sa2 s18_sb2 sense_amp
+Xs18_sa3 BL BLB s18_out VDD 0 s18_sa3 s18_sb3 strongarm_tt_v0
+Xs18_sa3_buf s18_sa3 0 0 VDD VDD s18_sa3_q sky130_fd_sc_hd__buf_1
+Xs18_sb3_buf s18_sb3 0 0 VDD VDD s18_sb3_q sky130_fd_sc_hd__buf_1
+Xs18_sa4 VDD 0 BL BLB s18_out s18_sa4 s18_sb4 sense_amp
+Xs18_sa5 VDD 0 BL BLB s18_out s18_sa5 s18_sb5 sense_amp
+Xs18_sa6 BL BLB s18_out VDD 0 s18_sa6 s18_sb6 strongarm_tt_v0
+Xs18_sa6_buf s18_sa6 0 0 VDD VDD s18_sa6_q sky130_fd_sc_hd__buf_1
+Xs18_sb6_buf s18_sb6 0 0 VDD VDD s18_sb6_q sky130_fd_sc_hd__buf_1
+Xs18_sa7 BL BLB s18_out VDD 0 s18_sa7 s18_sb7 strongarm_tt_v0
+Xs18_sa7_buf s18_sa7 0 0 VDD VDD s18_sa7_q sky130_fd_sc_hd__buf_1
+Xs18_sb7_buf s18_sb7 0 0 VDD VDD s18_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s18_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s18_out) VAL=0.9 rise=1
+.meas tran s18_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s18_out) VAL=0.9 fall=1
+.meas tran s18_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s18_pre) VAL=0.9 rise=1
+.meas tran s18_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s18_pre) VAL=0.9 fall=1
+Xs19_inv n178 0 0 VDD VDD s19_inv sky130_fd_sc_hd__inv_1
+Xs19_pre 0 s19_inv 0 0 VDD VDD s19_pre sky130_fd_sc_hd__or2_1
+Xs19_d0 s19_inv 0 0 VDD VDD s19_d0 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xs19_and VDD s19_d0 0 0 VDD VDD s19_out sky130_fd_sc_hd__and2_4
+Xs19_sa0 VDD 0 BL BLB s19_out s19_sa0 s19_sb0 sense_amp
+Xs19_sa1 VDD 0 BL BLB s19_out s19_sa1 s19_sb1 sense_amp
+Xs19_sa2 VDD 0 BL BLB s19_out s19_sa2 s19_sb2 sense_amp
+Xs19_sa3 BL BLB s19_out VDD 0 s19_sa3 s19_sb3 strongarm_tt_v0
+Xs19_sa3_buf s19_sa3 0 0 VDD VDD s19_sa3_q sky130_fd_sc_hd__buf_1
+Xs19_sb3_buf s19_sb3 0 0 VDD VDD s19_sb3_q sky130_fd_sc_hd__buf_1
+Xs19_sa4 VDD 0 BL BLB s19_out s19_sa4 s19_sb4 sense_amp
+Xs19_sa5 VDD 0 BL BLB s19_out s19_sa5 s19_sb5 sense_amp
+Xs19_sa6 BL BLB s19_out VDD 0 s19_sa6 s19_sb6 strongarm_tt_v0
+Xs19_sa6_buf s19_sa6 0 0 VDD VDD s19_sa6_q sky130_fd_sc_hd__buf_1
+Xs19_sb6_buf s19_sb6 0 0 VDD VDD s19_sb6_q sky130_fd_sc_hd__buf_1
+Xs19_sa7 BL BLB s19_out VDD 0 s19_sa7 s19_sb7 strongarm_tt_v0
+Xs19_sa7_buf s19_sa7 0 0 VDD VDD s19_sa7_q sky130_fd_sc_hd__buf_1
+Xs19_sb7_buf s19_sb7 0 0 VDD VDD s19_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s19_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s19_out) VAL=0.9 rise=1
+.meas tran s19_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s19_out) VAL=0.9 fall=1
+.meas tran s19_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s19_pre) VAL=0.9 rise=1
+.meas tran s19_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s19_pre) VAL=0.9 fall=1
+Xs20_inv n178 0 0 VDD VDD s20_inv sky130_fd_sc_hd__inv_1
+Xs20_pre 0 s20_inv 0 0 VDD VDD s20_pre sky130_fd_sc_hd__or2_1
+Xs20_d0 s20_inv 0 0 VDD VDD s20_d0 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xs20_d1 s20_d0 0 0 VDD VDD s20_d1 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xs20_and VDD s20_d1 0 0 VDD VDD s20_out sky130_fd_sc_hd__and2_4
+Xs20_sa0 VDD 0 BL BLB s20_out s20_sa0 s20_sb0 sense_amp
+Xs20_sa1 VDD 0 BL BLB s20_out s20_sa1 s20_sb1 sense_amp
+Xs20_sa2 VDD 0 BL BLB s20_out s20_sa2 s20_sb2 sense_amp
+Xs20_sa3 BL BLB s20_out VDD 0 s20_sa3 s20_sb3 strongarm_tt_v0
+Xs20_sa3_buf s20_sa3 0 0 VDD VDD s20_sa3_q sky130_fd_sc_hd__buf_1
+Xs20_sb3_buf s20_sb3 0 0 VDD VDD s20_sb3_q sky130_fd_sc_hd__buf_1
+Xs20_sa4 VDD 0 BL BLB s20_out s20_sa4 s20_sb4 sense_amp
+Xs20_sa5 VDD 0 BL BLB s20_out s20_sa5 s20_sb5 sense_amp
+Xs20_sa6 BL BLB s20_out VDD 0 s20_sa6 s20_sb6 strongarm_tt_v0
+Xs20_sa6_buf s20_sa6 0 0 VDD VDD s20_sa6_q sky130_fd_sc_hd__buf_1
+Xs20_sb6_buf s20_sb6 0 0 VDD VDD s20_sb6_q sky130_fd_sc_hd__buf_1
+Xs20_sa7 BL BLB s20_out VDD 0 s20_sa7 s20_sb7 strongarm_tt_v0
+Xs20_sa7_buf s20_sa7 0 0 VDD VDD s20_sa7_q sky130_fd_sc_hd__buf_1
+Xs20_sb7_buf s20_sb7 0 0 VDD VDD s20_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s20_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s20_out) VAL=0.9 rise=1
+.meas tran s20_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s20_out) VAL=0.9 fall=1
+.meas tran s20_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s20_pre) VAL=0.9 rise=1
+.meas tran s20_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s20_pre) VAL=0.9 fall=1
+Xs21_inv n178 0 0 VDD VDD s21_inv sky130_fd_sc_hd__inv_1
+Xs21_pre 0 s21_inv 0 0 VDD VDD s21_pre sky130_fd_sc_hd__or2_1
+Xs21_d0 s21_inv 0 0 VDD VDD s21_d0 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xs21_d1 s21_d0 0 0 VDD VDD s21_d1 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xs21_d2 s21_d1 0 0 VDD VDD s21_d2 sky130_fd_sc_hd__clkdlybuf4s50_1
+Xs21_and VDD s21_d2 0 0 VDD VDD s21_out sky130_fd_sc_hd__and2_4
+Xs21_sa0 VDD 0 BL BLB s21_out s21_sa0 s21_sb0 sense_amp
+Xs21_sa1 VDD 0 BL BLB s21_out s21_sa1 s21_sb1 sense_amp
+Xs21_sa2 VDD 0 BL BLB s21_out s21_sa2 s21_sb2 sense_amp
+Xs21_sa3 BL BLB s21_out VDD 0 s21_sa3 s21_sb3 strongarm_tt_v0
+Xs21_sa3_buf s21_sa3 0 0 VDD VDD s21_sa3_q sky130_fd_sc_hd__buf_1
+Xs21_sb3_buf s21_sb3 0 0 VDD VDD s21_sb3_q sky130_fd_sc_hd__buf_1
+Xs21_sa4 VDD 0 BL BLB s21_out s21_sa4 s21_sb4 sense_amp
+Xs21_sa5 VDD 0 BL BLB s21_out s21_sa5 s21_sb5 sense_amp
+Xs21_sa6 BL BLB s21_out VDD 0 s21_sa6 s21_sb6 strongarm_tt_v0
+Xs21_sa6_buf s21_sa6 0 0 VDD VDD s21_sa6_q sky130_fd_sc_hd__buf_1
+Xs21_sb6_buf s21_sb6 0 0 VDD VDD s21_sb6_q sky130_fd_sc_hd__buf_1
+Xs21_sa7 BL BLB s21_out VDD 0 s21_sa7 s21_sb7 strongarm_tt_v0
+Xs21_sa7_buf s21_sa7 0 0 VDD VDD s21_sa7_q sky130_fd_sc_hd__buf_1
+Xs21_sb7_buf s21_sb7 0 0 VDD VDD s21_sb7_q sky130_fd_sc_hd__buf_1
+.meas tran s21_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s21_out) VAL=0.9 rise=1
+.meas tran s21_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s21_out) VAL=0.9 fall=1
+.meas tran s21_pre_rise TRIG v(n178) VAL=0.9 fall=1 TARG v(s21_pre) VAL=0.9 rise=1
+.meas tran s21_pre_fall TRIG v(n178) VAL=0.9 rise=1 TARG v(s21_pre) VAL=0.9 fall=1
+.tran 10p 12n 0 25p
+.end
