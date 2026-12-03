@@ -11,6 +11,7 @@
 | `05-virtual.zip` | Campanhas e artefatos históricos dos oito StrongARM, incluindo diagnósticos de controle. | Checkout Leonardo |
 | `06-intermediarios.zip` | Layouts e extrações intermediárias, registros físicos e tentativas da compactação. | Checkout Leonardo |
 | `07-referencia-legada.zip` | Superfície de leitura dos observadores históricos e seus dados, destinada a um diretório irmão isolado. | `../Open-source-sram-memory-compiler` |
+| `07b-referencia-e-snm.zip` | Complemento obrigatório do 07 para importar os observadores C250, mais resultados provisórios e scripts nominais de SNM. | `../Open-source-sram-memory-compiler` |
 | `08-caracterizacao.zip` | Plano, evidência quantitativa de convergência, diagnóstico anterior e matrizes. | Checkout Leonardo |
 
 A verificação do manifesto e as versões da imagem/modelos nos recibos são obrigatórias. O lote de referência copia somente artefatos usados pelo trabalho desta branch. O checkout de origem permanece separado. Os resultados pesados em lotes históricos podem ser mantidos fora do SSD de execução e restaurados sob demanda.
