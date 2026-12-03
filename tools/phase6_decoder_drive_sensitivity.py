@@ -41,6 +41,8 @@ def prepare(pex, parent, output, factor, mode):
         nets.extend(f'row_decoder_0.DEC{i}' for i in range(4))
     if mode in ('group','both'):
         nets.extend(sorted({p['group_net'] for p in paths}))
+    if mode == 'output-pullup':
+        nets.extend(f'DEC{i}' for i in range(depth))
     c_cards = [c.split() for c in logical_cards(cap) if c.startswith('X')]
     rc_cards = {c.split()[0]:c for c in logical_cards(rc) if c.startswith('X')}
     devices = {}
@@ -52,7 +54,7 @@ def prepare(pex, parent, output, factor, mode):
             pair.append(card)
         if pair[0][2] != pair[1][2]:
             raise ValueError(f'Driver is not an inverter: {net}')
-        devices[net] = [c[0] for c in pair]
+        devices[net] = [pair[0][0]] if mode == 'output-pullup' else [c[0] for c in pair]
     names = [n for group in devices.values() for n in group]
     if len(set(names)) != len(names):
         raise ValueError('Driver device alias')
@@ -126,7 +128,7 @@ if __name__=='__main__':
     p=actions.add_parser('prepare')
     p.add_argument('pex',type=Path); p.add_argument('parent',type=Path); p.add_argument('output',type=Path)
     p.add_argument('--factor',type=int,choices=(2,3,4),default=2)
-    p.add_argument('--mode',choices=('lane','group','both'),default='both')
+    p.add_argument('--mode',choices=('lane','group','both','output-pullup'),default='both')
     p=actions.add_parser('run'); p.add_argument('folder',type=Path); p.add_argument('--timeout',type=int,default=1800)
     args=parser.parse_args()
     if args.action=='prepare':

@@ -13,7 +13,7 @@ from phase6_decoder_electrical import bench
 from run_phase3_snm import model_config
 
 
-def run(source, corner, output):
+def run(source, corner, output, timeout=1800):
     manifest = source/'manifest.json'
     pex = json.loads(manifest.read_text())
     if pex['status'] != 'PASS_DECODER_RC_STRUCTURE':
@@ -38,6 +38,9 @@ def run(source, corner, output):
         elif line == '.control':
             lines.append('.save v(PCLK) ' + ' '.join(f'v(DEC{i})' for i in range(depth)))
         lines.append(line)
+        if line == '.control':
+            # Preserve distinct adaptive timesteps in the exported waveform.
+            lines.append('set numdgt=17')
     output.mkdir(parents=True, exist_ok=False)
     (output/'extracted.spice').write_bytes(rc.read_bytes())
     (output/'bench.spice').write_text('\n'.join(lines)+'\n')
@@ -50,7 +53,7 @@ def run(source, corner, output):
     try:
         with (output/'ngspice.log').open('wb') as log:
             subprocess.run(command, cwd=output, stdout=log,
-                           stderr=subprocess.STDOUT, timeout=1800, check=True)
+                           stderr=subprocess.STDOUT, timeout=timeout, check=True)
         result = audit(output)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         result = dict(status='FAIL', error=str(exc), depth=depth, corner=corner,
@@ -70,10 +73,11 @@ if __name__ == '__main__':
     parser.add_argument('source', type=Path)
     parser.add_argument('corner', choices=('TT','SS','FF'))
     parser.add_argument('output', type=Path)
+    parser.add_argument('--timeout', type=int, default=1800)
     args = parser.parse_args()
     output = args.output.resolve()
     if not output.is_relative_to(ROOT/'build'):
         parser.error('Fresh output under build required')
     with (ROOT/'build/phase3/.eco_simulator.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        raise SystemExit(run(args.source.resolve(), args.corner, output))
+        raise SystemExit(run(args.source.resolve(), args.corner, output, args.timeout))

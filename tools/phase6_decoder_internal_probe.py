@@ -32,11 +32,12 @@ def gate_paths(rc, cap, depth, mos):
                 if {c[1], c[3]} == {net, rail} and f'__{kind}_' in c[5]]
 
     def inverter(net):
-        p, = pull_devices(net, 'VDD')
-        n, = pull_devices(net, 'VSS')
-        if p[2] != n[2]:
+        p = pull_devices(net, 'VDD')
+        n = pull_devices(net, 'VSS')
+        gates = {c[2] for c in p+n}
+        if not p or len(p) != len(n) or len(gates) != 1:
             raise ValueError(f'Inverter gates differ for {net}')
-        return p[2], [p, n]
+        return gates.pop(), p+n
 
     def endpoints(cards):
         nodes = sorted({by_name[c[0]][2] for c in cards})
@@ -46,27 +47,55 @@ def gate_paths(rc, cap, depth, mos):
             raise ValueError('Gate endpoints span multiple nets')
         return nodes
 
+    def diffusion_endpoints(devices, net):
+        nodes = sorted({by_name[c[0]][i] for c in devices for i in (1, 3)
+                        if c[i] == net})
+        if not nodes or any(mapping[n] != net for n in nodes):
+            raise ValueError(f'Diffusion endpoint mapping differs for {net}')
+        return nodes
+
     paths = []
     for row in range(depth):
         rn, inv = inverter(f'DEC{row}')
         nand = pull_devices(rn, 'VDD')
-        if len(nand) != 2:
-            raise ValueError('Expected two-input final NAND')
+        if len(inv) != 2 or len(nand) not in (2, 4):
+            raise ValueError('Unexpected final NAND/inverter topology')
         lane = f'row_decoder_0.DEC{row % 4}'
         low, = [c for c in nand if c[2] == lane]
-        high, = [c for c in nand if c[2] != lane]
+        final_clock = [c for c in nand if c[2] == 'PCLK']
+        if len(final_clock) != len(nand)-2:
+            raise ValueError('Unexpected final clock qualification')
+        high, = [c for c in nand if c[2] not in (lane, 'PCLK')]
         gn, ginv = inverter(high[2])
         gn_pull = pull_devices(gn, 'VDD')
         if len(gn_pull) != depth.bit_length() - 2:
             raise ValueError('Unexpected group NAND fan-in')
         clock, = [c for c in gn_pull if c[2] == 'PCLK']
-        paths.append(dict(row=row, group_net=high[2], signals={
+        signals = {
             'clock_at_group_pfet': endpoints([clock]),
             'group_n_at_inverter': endpoints(ginv),
             'group_at_final_pfet': endpoints([high]),
             'lane_at_final_pfet': endpoints([low]),
             'row_n_at_inverter': endpoints(inv),
-        }))
+        }
+        if final_clock:
+            lane_n, lane_inv = inverter(lane)
+            if len(ginv) != 8 or len(lane_inv) != 8:
+                raise ValueError('Unexpected reinforced group/lane inverter count')
+            if lane_n != f'row_decoder_0.N{row % 4}':
+                raise ValueError('Unexpected dynamic lane node')
+            pull_down = [c for c in by_terminal[lane_n]
+                         if '__nfet_' in c[5]]
+            if len(pull_down) != 1:
+                raise ValueError('Unexpected dynamic lane pull-down topology')
+            signals.update(clock_at_final_pfet=endpoints(final_clock),
+                           lane_n_at_inverter=endpoints(lane_inv),
+                           lane_pull_down_drain=diffusion_endpoints(pull_down, lane_n),
+                           lane_at_driver=diffusion_endpoints(lane_inv, lane),
+                           group_at_driver=diffusion_endpoints(ginv, high[2]))
+        elif len(ginv) != 2:
+            raise ValueError('Unexpected legacy group inverter count')
+        paths.append(dict(row=row, group_net=high[2], signals=signals))
     if len({p['group_net'] for p in paths}) != depth//4 or any(
             len({p['group_net'] for p in paths[i:i+4]}) != 1 for i in range(0, depth, 4)):
         raise ValueError('Physical group topology differs')
@@ -208,7 +237,8 @@ def analyze(folder, info):
         if len(plateau) < 10:
             raise ValueError(f'Insufficient internal plateau samples for row {row}')
         for role, nodes in path['signals'].items():
-            up = role in ('clock_at_group_pfet','group_at_final_pfet','lane_at_final_pfet')
+            up = role in ('clock_at_group_pfet','group_at_final_pfet','lane_at_final_pfet',
+                          'clock_at_final_pfet','lane_at_driver','group_at_driver')
             values = []
             for node in nodes:
                 column = cols[probes.get('node_vectors', {}).get(node, f'v(xdut.{node})')]
