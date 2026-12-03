@@ -24,7 +24,7 @@ def check(condition, message):
         raise ValueError(message)
 
 
-def resolve_probes(rc, cap, ext, depth, row, mos, node_map, capture=False):
+def resolve_probes(rc, cap, ext, depth, row, mos, node_map, capture=False, control_eco8=False):
     mapping = reference_node_map(rc, cap, expected_mos=mos)
     cards = [c.split() for c in logical_cards(cap) if c.startswith('X')]
     physical = {c.split()[0]: c.split() for c in logical_cards(rc) if c.startswith('X')}
@@ -67,6 +67,28 @@ def resolve_probes(rc, cap, ext, depth, row, mos, node_map, capture=False):
                              f'v(xdut.{node_map[n]})' for n in nodes])
 
     _, _, public = bind(rc, depth)
+    if control_eco8:
+        check(depth == 8 and not capture, 'Control aliases require the 8-row capture ECO')
+        control_aliases = {
+            'CLK': 'CLK', 'OEb': 'OEb', 'WEb': 'WEb', 'CSb': 'CSb',
+            'READ_SELECT': 'Xmapped12725.D', 'WRITE_SELECT': 'Xmapped12724.D',
+            'CLOCK_DELAY_1': 'Xmapped12736.X', 'CAPTURE_CLK': 'Xmapped12737.X',
+            'READ_Q': 'Xmapped12725.Q', 'WRITE_Q': 'Xmapped12724.Q',
+            'ACCESS_ENABLE': 'Xmapped12739.X', 'EVAL_ENABLE': 'Xmapped12749.C',
+            'PCLK': 'decoder_8_inst.PCLK', 'SENSE_DELAY': 'Xsense_delay1.X',
+            'SCLK': 'Xmapped12837.X',
+        }
+        for left, right in [('Xmapped12675.Y', 'Xmapped12725.D'),
+                            ('Xmapped12685.Y', 'Xmapped12724.D'),
+                            ('Xmapped12737.X', 'Xmapped12725.CLK'),
+                            ('Xmapped12737.X', 'Xmapped12724.CLK'),
+                            ('Xmapped12725.Q', 'Xmapped12837.A'),
+                            ('Xmapped12749.X', 'decoder_8_inst.PCLK')]:
+            check(resolve(left) == resolve(right), f'ECO connection differs: {left}, {right}')
+        groups = {name: group(resolve(alias)) for name, alias in control_aliases.items()}
+        check(len({g['c_only_net'] for g in groups.values()}) == len(groups),
+              'Unexpected shared ECO control nets')
+        return [dict(bit=-1, groups=groups)]
     prefix = f'fabric_{depth}x8_external_rows_inst.'
     wordlines = [resolve(prefix+f'wl_driver_{r}.WL') for r in range(depth)]
     selected = wordlines[row]
@@ -139,7 +161,7 @@ def resolve_probes(rc, cap, ext, depth, row, mos, node_map, capture=False):
     return bits
 
 
-def prepare(pex, parent, output, capture=False):
+def prepare(pex, parent, output, capture=False, control_eco8=False):
     info, plan = validate(parent)
     proof = load(pex/'manifest.json')
     receipt, original = load(parent/'receipt.json'), load(parent/'audit.json')
@@ -167,7 +189,8 @@ def prepare(pex, parent, output, capture=False):
     check(core == (parent/'core.spice').read_text() and
           node_map == load(parent/'probe_map.json')['nodes'], 'Parent node binding differs')
     bits = resolve_probes(rc, cap, (pex/'phase3_rc_flat.ext').read_text(), depth, row,
-                          proof['raw_extraction']['mos'], node_map, capture=capture)
+                          proof['raw_extraction']['mos'], node_map, capture=capture,
+                          control_eco8=control_eco8)
     vectors = sorted({v for b in bits for g in b['groups'].values() for v in g['vectors']})
     deck = (parent/'bench.spice').read_text()
     deck = re.sub(r'(?m)^\.save .*$', lambda m: ' '.join(dict.fromkeys(m[0].split()+vectors)), deck)
@@ -182,6 +205,7 @@ def prepare(pex, parent, output, capture=False):
             shutil.copyfile(parent/name, output/name)
     (output/'bench.spice').write_text(deck)
     probes = dict(status='DIAGNOSTIC_ONLY', row=row, bits=bits, vectors=vectors,
+                  control_eco8=control_eco8,
                   parent_manifest_sha256=sha256(parent/'manifest.json'),
                   parent_audit_sha256=sha256(parent/'audit.json'),
                   parent_receipt_sha256=sha256(parent/'receipt.json'))
@@ -231,6 +255,23 @@ def audit_internal(folder):
     report = dict(status='DIAGNOSTIC_ONLY',qualification='NOT_CHARACTERIZED',
                   public_status=result['status'],public_audit_sha256=sha256(folder/'audit.json'),
                   manifest_sha256=sha256(folder/'manifest.json'),artifacts=hashes,samples=samples)
+    if probes.get('control_eco8'):
+        windows = []
+        for cycle in plan['cycles']:
+            rise = cycle['rise_ns']
+            for start, end in ((rise-3, rise), (rise, rise+1), (rise+1, rise+9),
+                               (rise+9, rise+12), (rise+12, rise+15)):
+                native = wave[(wave[:,0] >= start*1e-9) & (wave[:,0] <= end*1e-9)]
+                check(len(native) > 0, f'Empty native window {start}–{end} ns')
+                groups = {}
+                for name, group in probes['bits'][0]['groups'].items():
+                    values = native[:, [columns[v] for v in group['vectors']]]
+                    groups[name] = dict(min_v=float(values.min()), max_v=float(values.max()),
+                                        max_of_min_v=float(values.min(axis=1).max()),
+                                        min_of_max_v=float(values.max(axis=1).min()))
+                windows.append(dict(operation=cycle['operation'], start_ns=start, end_ns=end,
+                                    native_samples=len(native), groups=groups))
+        report['native_control_windows'] = windows
     with (folder/'internal_audit.json').open('x') as stream:
         json.dump(report,stream,indent=2,allow_nan=False)
         stream.write('\n')
@@ -245,13 +286,15 @@ if __name__ == '__main__':
     p.add_argument('parent',type=Path)
     p.add_argument('output',type=Path)
     p.add_argument('--capture', action='store_true')
+    p.add_argument('--control-eco8', action='store_true')
     p = actions.add_parser('run')
     p.add_argument('folder',type=Path)
     p.add_argument('--timeout',type=int,default=14400)
     args = parser.parse_args()
     if args.action == 'prepare':
         check(args.output.resolve().is_relative_to(ROOT/'build'), 'Fresh build output required')
-        prepare(args.pex.resolve(),args.parent.resolve(),args.output.resolve(),capture=args.capture)
+        prepare(args.pex.resolve(),args.parent.resolve(),args.output.resolve(),capture=args.capture,
+                control_eco8=args.control_eco8)
     else:
         folder = args.folder.resolve()
         try:
