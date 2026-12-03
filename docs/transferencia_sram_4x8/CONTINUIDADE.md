@@ -37,6 +37,14 @@ gh release download sram4x8-phase3-transfer-20261203 \
 
 Use o [índice de lotes](LOTES.md) e restaure cada ZIP com `python3 tools/phase3_transfer/archive.py /caminho/lote.zip --restore .`, exceto os lotes de referência 07 e 07b, que devem ir para `../Open-source-sram-memory-compiler` em diretório **dedicado**. O verificador confere todos os membros antes de restaurar, recusa colisões com conteúdo diferente e não executa scripts do ZIP. Não restaure lotes em um checkout ativo do Danilo. Os manifests de simulações registram paths antigos como proveniência. A produção usa o repositório de Leonardo montado em `/work`, PDK em `/opt/pdks/sky130A` e o executável embarcado no container; não use paths de logs para invocar processos. A dependência irmã existe para observadores C250 e comparação de legado. O lote de referência replica a superfície de leitura, sem ser uma branch a modificar. Alguns geradores históricos de geometria exigem checkpoints físicos adicionais; o caminho nominal parte do binding e PEX congelados.
 
+O lote 03 guarda os alvos dos dois links do replay C250. O ZIP não carrega links simbólicos. Após restaurá-lo, recrie os links somente se ainda estiverem ausentes.
+
+```bash
+b=build/phase3/strongarm_uniform_physical_ff_20261202_tentativa2
+test -e "$b/TT" || ln -s ../strongarm_uniform_physical_tt_ss_ff_20261202/TT "$b/TT"
+test -e "$b/SS_replay" || ln -s ../strongarm_uniform_physical_tt_ss_ff_20261202/SS_replay "$b/SS_replay"
+```
+
 Ambiente: Linux x86-64, Git, Python ≥3.11 com NumPy, Docker, acesso à imagem EDA pinada nos manifests, e OpenSTA para a futura validação Liberty. Checar espaço e RAM. Um worker usou até ~1,84 GiB de RSS; reservar ~2,5 GiB por worker, 8 GiB RAM para uso confortável e pelo menos 15 GiB livres para restaurar os lotes e gerar ondas. Preferir uma thread por transiente e medir throughput no novo host. A estimativa ampliada não é a do fechamento nominal.
 
 ```bash
