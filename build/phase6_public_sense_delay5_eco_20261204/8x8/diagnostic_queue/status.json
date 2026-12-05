@@ -1,0 +1,98 @@
+{
+  "status": "DIAGNOSTIC_GATE_FAILED",
+  "qualification": "NOT_CHARACTERIZED",
+  "signoff_achieved": false,
+  "pid": 3556,
+  "source": "/work/build/phase6_public_sense_delay5_eco_20261204/8x8/pex",
+  "stream": "/work/build/phase6_public_sense_delay5_eco_20261204/8x8/physical/stream",
+  "runner_sha256": "36b06f310a20402d27cb5b262a4a97726dca4606ad12ec11b0d2623f2c27fe15",
+  "attempts": [
+    {
+      "corner": "TT",
+      "folder": "build/phase6_public_sense_delay5_eco_20261204/8x8/TT_read_path_r7",
+      "prepare_exit": 0,
+      "wrapper_exit": 0,
+      "simulator_exit": 0,
+      "receipt_sha256": "e30b014f26c9e8d36dc5708c7fe7b6c3c8d56b68a56ea43ae20864cd71c562e9",
+      "state": "PASS_PUBLIC_RC",
+      "audit_sha256": "86fdbd597c59bd5f7f47e204558d3b7a100ce9385e59fb664b6af1b627f4b289",
+      "cycles_passed": 4,
+      "cycles_total": 4,
+      "read_bits_passed": 8,
+      "read_bits_total": 8,
+      "margin_exit": 0,
+      "valid_read_bits": 8,
+      "sense_order_ns": [
+        0.9636250921330856,
+        1.025791141235338
+      ],
+      "margin_sha256": "db53fb112a5f5df4a82ac220003c34b2faf4a70c15148c88b83e40de4e796888",
+      "read_path_sha256": "dd57dcb89495d102db5580c259a346d08b89f9023516d289f0d1883ff3843361",
+      "passed": true
+    },
+    {
+      "corner": "SS",
+      "folder": "build/phase6_public_sense_delay5_eco_20261204/8x8/SS_read_path_r7",
+      "prepare_exit": 0,
+      "wrapper_exit": 1,
+      "simulator_exit": 0,
+      "receipt_sha256": "3219deebe7cdf1fba7d02784bf9c68f1c8175e2200501ecbea1d2036257167b1",
+      "state": "FAIL_PUBLIC_RC",
+      "audit_sha256": "a9b02db936e0cb5ed69f63a740303bd547c2904a293a0ada67794175cf477d2f",
+      "cycles_passed": 2,
+      "cycles_total": 4,
+      "read_bits_passed": 3,
+      "read_bits_total": 8,
+      "margin_exit": 0,
+      "valid_read_bits": 3,
+      "sense_order_ns": [
+        1.4151286716630764,
+        1.476081817541413
+      ],
+      "margin_sha256": "49f5aeef64be3280b304c606406a25ace6dda251f54d8dd89fa6fca1c08aa8e0",
+      "read_path_sha256": "7689abf6ae73431e02919f5d592020f61f1a7b621a836c3658eb73788b1d7386",
+      "passed": false
+    }
+  ],
+  "updated_at": "2026-12-04T03:52:15.888327-04:00",
+  "pex_manifest_sha256": "37be47c73358f050febf8c127a472a2649a826511bb8b9782e2f7bd191bad4ce",
+  "raw_extraction": {
+    "mos": 2255,
+    "resistors": 24176,
+    "capacitors": 15130,
+    "zero_capacitors": 2217,
+    "positive_capacitors": 12913,
+    "ports": [
+      "ADDR[0]",
+      "ADDR[1]",
+      "ADDR[2]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "VDD",
+      "VSS",
+      "WEb"
+    ],
+    "netlist_sha256": "e603f7c5778d6200bdf594b373728338ab02ccfe1ace132af13910cdfd10f2fe",
+    "netlist_bytes": 2016238
+  },
+  "power_connectivity": {
+    "VDD": {
+      "mos_terminals_reachable": 1942
+    },
+    "VSS": {
+      "mos_terminals_reachable": 1941
+    },
+    "rails_short_through_resistors": false
+  },
+  "fixture_manifest_sha256": "ced77d8308670dc6918ca71e3e10625a65c60122c4bb7f747bd89a5d8d4cc129",
+  "failed_corner": "SS"
+}
