@@ -1,5 +1,21 @@
 # Handoff da SRAM 4×8 — macro_r05
 
+## Marco nominal de baixo custo — 2026-12-05
+
+A base consolidada da `candidate_480_v7` está pronta para revisão dos arcos.
+São 963 medidas no recorte nominal TT/SS/FF, com 115 pontos alternativos
+e 92 nulos históricos preservados. Estática e capacitância efetiva estão
+fechadas nesse recorte. SS tem 63 complementos com bordas públicas nominais
+e história condicionada, além de 24 tEN sob sonda estendida. O c26 original
+continua falha e o ownership integrado FF c8 permanece INCONCLUSIVO.
+
+Comece pelo [fechamento nominal](docs/transferencia_sram_4x8/FECHAMENTO_NOMINAL.md)
+e pelos [lotes](docs/transferencia_sram_4x8/LOTES.md). SNM estatístico da folha
+isolada tem 200 pontos válidos em hold e read. A macro ainda requer cobertura
+de setup/hold, Fmax, revisão para Liberty e as medições das profundidades maiores.
+As seções seguintes registram a transferência física e os comandos históricos.
+
+
 ## Transferência formal — SRAM 4×8
 
 A próxima pessoa responsável recebe a geometria congelada `candidate_480_v7`,

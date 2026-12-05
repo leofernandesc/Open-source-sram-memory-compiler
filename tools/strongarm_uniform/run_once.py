@@ -17,7 +17,12 @@ from build_variant import load, save, sha
 
 NGSPICE = '/opt/ngspice/ngspice-44.2/bin/ngspice'
 REFERENCE = re.compile(rb'Reference value\s*:\s*(\S+)')
-ERROR = re.compile(rb'^\s*(?:Error:|Fatal:|.*analysis aborted).*', re.I | re.M)
+ERROR = re.compile(
+    rb'(?:^|(?<=\r))[ \t]*(?:Error(?:[ \t]+[^:\r\n]+)?:|Fatal:|'
+    rb'doAnalyses:[^\r\n]*Timestep too small|'
+    rb'[^\r\n]*\b(?:analysis|simulations?|simulation\(s\))[ \t]+aborted\b)[^\r\n]*',
+    re.I | re.M,
+)
 
 
 def terminate(proc):
@@ -77,7 +82,8 @@ def simulate(run, timeout, stall):
                     data = log_path.read_bytes()
                     ticks = REFERENCE.findall(data)
                     progress = float(ticks[-1]) * 1e9 if ticks else None
-                    stage = phase(data, progress)
+                    failed = bool(ERROR.search(data))
+                    stage = 'SIMULATOR_ERROR' if failed else phase(data, progress)
                     status = (stage, progress)
                     if status != previous:
                         previous, last_advance = status, time.monotonic()
@@ -89,7 +95,7 @@ def simulate(run, timeout, stall):
                     if proc.poll() is not None:
                         code = proc.returncode
                         break
-                    if elapsed >= timeout or (record['quiet_s'] >= stall and stage != 'EXPORT_OR_COMPLETION'):
+                    if elapsed >= timeout or (record['quiet_s'] >= stall and stage not in ('EXPORT_OR_COMPLETION', 'SIMULATOR_ERROR')):
                         termination = 'WALL_TIMEOUT' if elapsed >= timeout else 'NO_PROGRESS_LIMIT'
                         code = terminate(proc)
                         break
@@ -101,8 +107,13 @@ def simulate(run, timeout, stall):
     end = last_time(run/'waveform.dat')
     end_curr = last_time(run/'currents.dat')
     data = log_path.read_bytes()
-    errors = [line.decode(errors='replace') for line in ERROR.findall(data)[:12]]
-    qualified = (code == 0 and not errors and end is not None and end_curr is not None
+    errors = [line.decode(errors='replace').strip() for line in ERROR.findall(data)[:12]]
+    ticks = REFERENCE.findall(data)
+    progress = float(ticks[-1]) * 1e9 if ticks else None
+    stage = 'SIMULATOR_ERROR' if errors else phase(data, progress)
+    if errors and termination == 'PROCESS_EXIT':
+        termination = 'SIMULATOR_ERROR'
+    qualified = (code == 0 and termination == 'PROCESS_EXIT' and not errors and end is not None and end_curr is not None
                  and all(math.isclose(x, preflight['stop_ns'], abs_tol=1e-5) for x in (end, end_curr)))
     children = resource.getrusage(resource.RUSAGE_CHILDREN)
     result = dict(status='COMPLETED' if qualified else 'INCONCLUSIVE', returncode=code,

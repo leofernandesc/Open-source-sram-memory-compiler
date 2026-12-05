@@ -1,5 +1,11 @@
 # Transferência da SRAM 4×8 e fechamento da Fase 3
 
+O [fechamento nominal de baixo custo](FECHAMENTO_NOMINAL.md) atualiza o item 15.
+Estática, capacitância e o conjunto nominal com histórico SS condicionado estão
+consolidados. Os itens 15–17 continuam parciais no escopo integral da especificação.
+As seções seguintes preservam os resultados e comandos de transferência anteriores.
+
+
 Branch de entrega `feature/phase3-infra-leonardo`. A organização da Fase 3 passa ao próximo responsável. O projeto e os resultados arquivados continuam sendo a fonte de evidência.
 
 ## Identidade e validação

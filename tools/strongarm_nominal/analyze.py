@@ -219,8 +219,8 @@ def energy_metrics(trace,cycles,io_ok,r):
     return energy
 
 
-def audit(run,r):
-    replay=observers(OUT/'source/integrated/reference')
+def audit(run,r,reference=None):
+    replay=observers(reference or OUT/'source/integrated/reference')
     from analyze_phase3_integrated_ss import high_phase
     from run_phase3_eco_pex import protocol_checks
     plan=load(run/'schedule.json')

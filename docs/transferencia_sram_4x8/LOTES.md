@@ -1,5 +1,27 @@
 # Lotes da Release SRAM 4×8
 
+O [fechamento nominal](FECHAMENTO_NOMINAL.md) acrescenta um ZIP compacto de auditoria
+com base, código e hashes. O índice `build/liberty4x8_transfer_inventory/archive_index.json`
+separa os lotes essenciais dos históricos, aponta os ZIPs brutos já existentes e
+registra o SHA-256 e a origem local ou remota conhecida. As ondas pesadas ficam
+uma vez por lote de origem. Os registros de publicação anteriores foram preservados.
+
+`cleanup_candidates.csv` lista cópias locais de ondas/correntes com correspondência
+de bytes nos ZIPs. Qualquer remoção depende de confirmar o SHA-256 do ZIP remoto,
+restaurar e conferir os membros e verificar que os arquivos não estão em uso.
+A integridade remota dos novos lotes não foi confirmada nesta rodada.
+
+
+## Publicação do fechamento nominal
+
+O ZIP compacto aprovado e os novos lotes foram destinados à mesma release da
+4×8, sem substituir os assets anteriores. O índice e os recibos leves desta
+entrega ficam em [transfer](../../characterization/phase3/sram4x8_nominal/transfer/). O manifesto de
+equivalência `pilot_v3_identity.json` registra por que as exportações
+`1796481643765732128` e `1796494017490269491` têm hashes de ZIP distintos e
+o mesmo conteúdo interno. A exportação bloqueada de 10h32 tem outro escopo.
+O recibo do piloto coincide com o gate selado da campanha v3 completa.
+
 [Release de transferência](https://github.com/leofernandesc/Open-source-sram-memory-compiler/releases/tag/sram4x8-phase3-transfer-20261203). Cada ZIP tem manifesto interno de membros e SHA-256 externo. Baixe os ZIPs e seus `.sha256`. Use [o guia](CONTINUIDADE.md) para restaurar. Prefira restaurar apenas os lotes necessários a cada etapa.
 
 | Lote | Escopo | Raiz ao restaurar |

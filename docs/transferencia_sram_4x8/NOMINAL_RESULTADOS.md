@@ -1,5 +1,9 @@
 # Caracterização nominal 4×8 — consolidação pós-transferência
 
+> Este documento preserva a consolidação anterior e seus vereditos brutos.
+> A atualização está no [fechamento de baixo custo](FECHAMENTO_NOMINAL.md).
+
+
 Identidade congelada: candidate_480_v7, PEX `ecafcaf4c4d48e28811e95988f4ba6e9638e6c3c9340f49c01963336b2b481e9`. Os ensaios trabalharam em 1,8 V, 27 °C, 20 ns, duty 50%, rampa de 50 ps e 10 fF/bit. `consolidado.json` ancora os pontos no recibo, SHA-256 da onda e `schedule.json` de cada execução. Os CSVs `medicoes.csv`, `cobertura.csv` e `lacunas.csv` são projeções para consumo posterior, em SI. Cada linha distingue fonte, veredito bruto, caso e condição. As lacunas permanecem sem valor.
 
 | Origem | Escopo verificado | Limite de cobertura |
