@@ -6,10 +6,11 @@ separa os lotes essenciais dos históricos, aponta os ZIPs brutos já existentes
 registra o SHA-256 e a origem local ou remota conhecida. As ondas pesadas ficam
 uma vez por lote de origem. Os registros de publicação anteriores foram preservados.
 
-`cleanup_candidates.csv` lista cópias locais de ondas/correntes com correspondência
-de bytes nos ZIPs. Qualquer remoção depende de confirmar o SHA-256 do ZIP remoto,
-restaurar e conferir os membros e verificar que os arquivos não estão em uso.
-A integridade remota dos novos lotes não foi confirmada nesta rodada.
+`cleanup_candidates.csv` preserva a proposta de limpeza. O
+[recibo de publicação e limpeza](../../characterization/phase3/sram4x8_nominal/transfer/sram4x8_verificacao_transferencia.json)
+registra os digests remotos dos 22 ZIPs e sidecars, 12 lotes conferidos
+internamente, a restauração isolada com reanálise e a remoção autorizada de
+12 arquivos. A diferença medida no filesystem foi de 226.156.544 bytes.
 
 
 ## Publicação do fechamento nominal
