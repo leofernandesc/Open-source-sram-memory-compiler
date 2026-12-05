@@ -130,8 +130,11 @@ def check_other_simulators():
     for name in command('docker', 'ps', '--format', '{{.Names}}', capture=True).splitlines():
         if name == CONTAINER:
             continue
-        processes = command('docker', 'top', name, '-eo', 'comm', capture=True).splitlines()
-        require(not any(Path(p.strip()).name in ('ngspice', 'magic') for p in processes),
+        processes = command('docker', 'top', name, '-eo', 'pid,comm', capture=True).splitlines()
+        require(bool(processes) and processes[0].split() == ['PID', 'COMMAND'],
+                f'Unexpected process listing in container {name}')
+        names = [line.split(maxsplit=1)[1] for line in processes[1:] if line.strip()]
+        require(not any(Path(process).name in ('ngspice', 'magic') for process in names),
                 f'EDA already active in container {name}')
     proc = subprocess.run(['pgrep', '-x', 'ngspice|magic'], capture_output=True)
     require(proc.returncode == 1, 'EDA already active on this host or pgrep failed')
