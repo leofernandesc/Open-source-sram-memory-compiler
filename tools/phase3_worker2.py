@@ -127,10 +127,22 @@ def publish(case, manifest):
 
 
 def check_other_simulators():
-    for name in command('docker', 'ps', '--format', '{{.Names}}', capture=True).splitlines():
-        if name == CONTAINER:
-            continue
-        processes = command('docker', 'top', name, '-eo', 'pid,comm', capture=True).splitlines()
+    # Only running containers have processes to inspect. A service may restart
+    # between the listing and docker top; recheck its state before skipping it.
+    containers = command('docker', 'ps', '--filter', 'status=running',
+                         '--format', '{{.ID}} {{.Names}}', capture=True).splitlines()
+    for entry in containers:
+        container_id, name = entry.split(maxsplit=1)
+        try:
+            processes = command('docker', 'top', container_id, '-eo', 'pid,comm',
+                                capture=True).splitlines()
+        except subprocess.CalledProcessError:
+            state = json.loads(command('docker', 'inspect', '--format', '{{json .State}}',
+                                       container_id, capture=True))
+            if state['Status'] in ('restarting', 'exited', 'dead', 'created') and state['Pid'] == 0:
+                print(f'Skipping inactive container {name} ({state["Status"]})', flush=True)
+                continue
+            raise
         require(bool(processes) and processes[0].split() == ['PID', 'COMMAND'],
                 f'Unexpected process listing in container {name}')
         names = [line.split(maxsplit=1)[1] for line in processes[1:] if line.strip()]
