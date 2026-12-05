@@ -1,0 +1,321 @@
+{
+  "candidate": "sram8x8_clock_eco_coordinated",
+  "state": "FROZEN_FOR_DIMENSIONAL_CONTINUITY",
+  "gds_sha256": "20206f0d2d808664504b7b964b65b1639e531d3241ef5700ca8924deecb327ea",
+  "footprint_um": [
+    579,
+    519
+  ],
+  "lec": {
+    "drc": 0,
+    "lvs_unique": true,
+    "mos_actual": 2277,
+    "mos_expected": 2277,
+    "ports_match": true,
+    "lef_openroad_read": true,
+    "public_pin_count": 17
+  },
+  "pex": {
+    "status": "PASS_RC_DC_LVS",
+    "scope": "full distributed RC, no transient",
+    "gds_sha256": "20206f0d2d808664504b7b964b65b1639e531d3241ef5700ca8924deecb327ea",
+    "geometry_receipt_sha256": "d0c0efcdd2b5ee60c701da8a9531ac021388b06c74f1603f6f89b92fb77a1eaa",
+    "reference_sha256": "1ea4847ed3bc2092c178e364f094335f0599ab93c4b8aa51bf8886a971e602ce",
+    "counts": {
+      "X": 2277,
+      "C": 15614,
+      "R": 18874
+    },
+    "ports": [
+      "VDD",
+      "VSS",
+      "ADDR[0]",
+      "ADDR[1]",
+      "ADDR[2]",
+      "CLK",
+      "CSb",
+      "DATA[0]",
+      "DATA[1]",
+      "DATA[2]",
+      "DATA[3]",
+      "DATA[4]",
+      "DATA[5]",
+      "DATA[6]",
+      "DATA[7]",
+      "OEb",
+      "WEb"
+    ],
+    "rail_connectivity": {
+      "VDD": {
+        "mos_terminals_reachable": 1986
+      },
+      "VSS": {
+        "mos_terminals_reachable": 1952
+      },
+      "rails_short_through_resistors": false
+    },
+    "dc_lvs_unique": true,
+    "raw_mismatches": 8,
+    "capacitance_pairs": 6556,
+    "final_mismatches": 0,
+    "absolute_tolerance_ff": 0.0001,
+    "relative_tolerance": 1e-05,
+    "extracted_sha256": "382f3a04c8f9b6991d74b80571f9e51566877fc59db9d65e4bd5c04607f00b0e"
+  },
+  "binding_sha256": "d637c8acfdc796cccd6ebfa792d6064121457678e82f6db37eaaa582e11c86c6",
+  "eco": {
+    "driver": "Xmapped12749",
+    "old_master": "sky130_fd_sc_hd__and3_2",
+    "new_master": "sky130_fd_sc_hd__and3_4",
+    "pclk_phase": "n128",
+    "pclk_net": "n94",
+    "pclk_original_phase": "n102",
+    "pclk_tap_path": [
+      "n102",
+      "n144",
+      "n143",
+      "n142",
+      "n141",
+      "n140",
+      "n139",
+      "n138",
+      "n136",
+      "n135",
+      "n134",
+      "n133",
+      "n132",
+      "n131",
+      "n130",
+      "n129",
+      "n128"
+    ],
+    "pclk_advance_pairs": 8,
+    "sclk_driver": "Xmapped12837",
+    "sclk_phase_original": "n179",
+    "sclk_phase_eco": "eco_sclk_phase_15",
+    "sclk_pairs": 8,
+    "sclk_fall_uses_raw_phase": true
+  },
+  "simulator_sha256": "a038cdf47d266a6251942cbb8036cfb35029d87513fec5cd21ae0987d1689d86",
+  "conditions": {
+    "vdd_v": 1.8,
+    "temp_c": 27,
+    "period_ns": 20,
+    "duty_cycle": 0.5,
+    "threshold_v": [
+      0.36,
+      0.9,
+      1.44
+    ]
+  },
+  "corners": {
+    "SS": {
+      "cycles": 34,
+      "bitcell_polarities": 128,
+      "read_status": {
+        "MEASURED": 71,
+        "STABLE_NO_EDGE": 57
+      },
+      "wall_s": 10315.912204191001,
+      "waveform_sha256": "e908f60351be85626983dbaf1cf344984238c0294fcbbe96d7f5b31d203359ad",
+      "verdict_sha256": "597c946c3e6657fea986b6eb2458db3b4d4201f396dc004221a786ee4363b8a9",
+      "receipt_sha256": "5efe653c7500b43a3d340211d5d9fa619e391a052a2b5e648850dfb8071ee571",
+      "word": {
+        "access_ns": {
+          "n": 16,
+          "min": 10.909672593158689,
+          "max": 11.233431286439554
+        },
+        "fall_to_word_ns": {
+          "n": 16,
+          "min": 0.9096725753176997,
+          "max": 1.2334318170268261
+        },
+        "readq_to_pclk_ns": {
+          "n": 16,
+          "min": 1.2355806338795787,
+          "max": 4.352697742460691
+        }
+      },
+      "bit": {
+        "clk_to_data_ns": {
+          "n": 71,
+          "min": 0.8295828381830574,
+          "max": 1.061951596182098
+        },
+        "slew_ns": {
+          "n": 71,
+          "min": 0.0726727647735288,
+          "max": 0.368738956751713
+        },
+        "wl_to_sclk_ns": {
+          "n": 128,
+          "min": 1.098280240409224,
+          "max": 1.2554917312203884
+        },
+        "sclk_to_capture_ns": {
+          "n": 128,
+          "min": 2.0687292043733123,
+          "max": 2.0831791959033694
+        },
+        "d_before_capture_ns": {
+          "n": 128,
+          "min": 0.408049802245273,
+          "max": 2.0831791959033694
+        },
+        "precharge_gap_ns": {
+          "n": 128,
+          "min": 0.3260940801987431,
+          "max": 0.3272155055611279
+        },
+        "signed_bl_diff_v": {
+          "n": 128,
+          "min": 1.0526722968466578,
+          "max": 1.393248328851869
+        }
+      }
+    },
+    "FF": {
+      "cycles": 34,
+      "bitcell_polarities": 128,
+      "read_status": {
+        "MEASURED": 71,
+        "STABLE_NO_EDGE": 57
+      },
+      "wall_s": 4332.635565355,
+      "waveform_sha256": "c52e92d58b894e9749db5cc9f9b290cd303981ff548bb1ec96d0e7f4e54c9728",
+      "verdict_sha256": "12e509a591b4de35d5812a7aef11968d087986b0a1d9c10c97a97dd5abbab719",
+      "receipt_sha256": "70dd87a273a5d88bcc63060434955f838f467416e1aa8ff999d48b45e322c845",
+      "word": {
+        "access_ns": {
+          "n": 16,
+          "min": 10.453739292250248,
+          "max": 10.648051991364184
+        },
+        "fall_to_word_ns": {
+          "n": 16,
+          "min": 0.45373956296839424,
+          "max": 0.6480520951641324
+        },
+        "readq_to_pclk_ns": {
+          "n": 16,
+          "min": 0.4726991890836132,
+          "max": 2.1663178728221055
+        }
+      },
+      "bit": {
+        "clk_to_data_ns": {
+          "n": 71,
+          "min": 0.4058305732445433,
+          "max": 0.5357565015760031
+        },
+        "slew_ns": {
+          "n": 71,
+          "min": 0.04304404952102914,
+          "max": 0.22549770882017128
+        },
+        "wl_to_sclk_ns": {
+          "n": 128,
+          "min": 0.23027845235469613,
+          "max": 0.3368716694034788
+        },
+        "sclk_to_capture_ns": {
+          "n": 128,
+          "min": 6.199594248364747,
+          "max": 6.207822977485819
+        },
+        "d_before_capture_ns": {
+          "n": 128,
+          "min": 5.480533630011223,
+          "max": 6.207822977485819
+        },
+        "precharge_gap_ns": {
+          "n": 128,
+          "min": 0.11360650074510659,
+          "max": 0.11482663177605446
+        },
+        "signed_bl_diff_v": {
+          "n": 128,
+          "min": 0.349464621453091,
+          "max": 0.817192608608222
+        }
+      }
+    },
+    "TT": {
+      "cycles": 34,
+      "bitcell_polarities": 128,
+      "read_status": {
+        "MEASURED": 71,
+        "STABLE_NO_EDGE": 57
+      },
+      "wall_s": 4170.021752293001,
+      "waveform_sha256": "19eedda1b19bfa9438606a4a33b6dbcf4e85bf72991c1dcfee48bba0127357de",
+      "verdict_sha256": "9c97a65afbd2b23e29799795def92c8976bb2c1ee0c6975248bd196be7de0543",
+      "receipt_sha256": "100995baf6a2f901d24f6d09496de24c19d0536bccddc04478804e3b3730416d",
+      "word": {
+        "access_ns": {
+          "n": 16,
+          "min": 10.614705278851261,
+          "max": 10.85644259037349
+        },
+        "fall_to_word_ns": {
+          "n": 16,
+          "min": 0.6147055438860889,
+          "max": 0.8564432523149321
+        },
+        "readq_to_pclk_ns": {
+          "n": 16,
+          "min": 0.7346963480418651,
+          "max": 2.9362399897914315
+        }
+      },
+      "bit": {
+        "clk_to_data_ns": {
+          "n": 71,
+          "min": 0.5544731858264527,
+          "max": 0.7221417054803965
+        },
+        "slew_ns": {
+          "n": 71,
+          "min": 0.05313630644684508,
+          "max": 0.27923569647157365
+        },
+        "wl_to_sclk_ns": {
+          "n": 128,
+          "min": 0.503570919156914,
+          "max": 0.629413470505142
+        },
+        "sclk_to_capture_ns": {
+          "n": 128,
+          "min": 4.742043589735033,
+          "max": 4.749599055360704
+        },
+        "d_before_capture_ns": {
+          "n": 128,
+          "min": 3.7007289988024468,
+          "max": 4.749599055360704
+        },
+        "precharge_gap_ns": {
+          "n": 128,
+          "min": 0.18396680176283553,
+          "max": 0.18501558835831133
+        },
+        "signed_bl_diff_v": {
+          "n": 128,
+          "min": 0.6315045726162953,
+          "max": 1.0722342797944884
+        }
+      }
+    }
+  },
+  "functional": {
+    "cycles": 102,
+    "bitcell_polarities": 384
+  },
+  "definition": {
+    "access": "CLK rising 50% to later of last local capture and DATA word stable at 20/80% through CLK rise +15ns. Output enabled from CLK fall -0.25ns.",
+    "propagation": "CLK falling 50% to unique DATA 50%, previously opposite, thresholds ordered after local capture.",
+    "slew": "Unique DATA 20 to 80% or 80 to 20%, same validity guards.",
+    "caps": "Sum of C cards crossing the boundary of each R-connected component. Coupling may contribute to both pins, no effective cin."
+  }
+}

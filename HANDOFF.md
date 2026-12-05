@@ -1,4 +1,9 @@
-# Handoff da SRAM 4×8 — macro_r05
+# Handoff SRAM StrongARM — 8×8 congelada e histórico 4×8
+
+## Marco da 8×8 — ECO coordenado
+
+No checkout `Open-source-sram-memory-compiler-leonardo`, branch `feature/sram8x8-strongarm-leonardo`, o candidato `sram8x8_clock_eco_coordinated` (579 × 519 µm) está congelado para continuidade dimensional. DRC 0, LVS único com 2.277 MOS e 17 pinos, PEX distribuído auditado e regressão contínua de 690 ns aprovada em SS, FF e TT (102/102 ciclos, 384/384 combinações). Identidade física, métricas nominais, lotes e aprendizados para 16×8 e 32×8 em [fechamento da 8×8](docs/sram8x8_fechamento_coordinated.md). Use a [Release de transferência](https://github.com/leofernandesc/Open-source-sram-memory-compiler/releases/tag/sram8x8-coordinated-transfer-20261205), o [guia de restauração](docs/transferencia_sram_8x8/TRANSFERENCIA.md) e os recibos versionados nesse diretório. Preserve localmente os insumos de geração, pilotos e dimensionamento para as próximas profundidades.
+
 
 ## Transferência formal — SRAM 4×8
 

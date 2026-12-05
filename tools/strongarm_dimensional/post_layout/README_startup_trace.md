@@ -1,0 +1,9 @@
+# TT try3 — partida de 3 ns instrumentada
+
+Os três pilotos anteriores terminaram em cerca de 493,8 s, com ~1,85 GiB nos contêineres e logs vazios. Isso não localiza a fase do timeout. O TT funcional anterior registra Transient op finished successfully depois da falha de stepping e avanço até 1,036 ns. O nó flutuante explica o aviso de singularidade. A lentidão do transiente após o ponto de operação continua sem causa isolada.
+
+Este piloto é só a variante de 1 GΩ, com o mesmo circuito, fontes, opções, tolerâncias e 3 ns. O arquivo de entrada adiciona marcadores de processo, deck carregado, entrada no tran e retorno da análise. O término nativo do OP é reconhecido por Transient op finished successfully ou Initial Transient Solution. A entrada do comando tran marca o início da região do OP; mensagens internas de stepping e OP são registradas quando emitidas. Não se introduz um comando .op separado. Um TTY Docker combinado com stdbuf -o0 -e0 elimina o buffering de stdout/stderr do processo. A telemetria conserva estado, CPU, RSS, pico, swap, I/O quando legível, e último Reference value. O horário do primeiro marcador observado tem resolução aproximada de cinco segundos.
+
+Se o OP terminar cedo e o transiente dominar, use o log instrumentado para localizar a janela. Um ensaio subsequente pode comparar KLU e o solver padrão na mesma janela, com os mesmos parasitas, estímulos e tolerâncias, medindo avanço e concordância das ondas. Autorizar esse ensaio separadamente. Se o gargalo estiver no OP ou carregamento, comparar os solvers no transiente ainda não atacaria a fase observada.
+
+Diretório novo build/phase3/sram8x8_try3_startup_1g_trace. Timeout de 480 s mais encerramento. A onda vem de wrdata após retorno do transiente. Mesmo sem onda, o ZIP automático guarda log, telemetria, recibo, resultados e arquivos da bancada em Downloads/sram8x8_try3_startup_1g_trace.zip. Tentativas anteriores ficam intactas.
