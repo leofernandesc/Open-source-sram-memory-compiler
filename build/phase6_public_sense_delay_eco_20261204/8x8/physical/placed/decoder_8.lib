@@ -1,0 +1,37 @@
+library (decoder_8_interface) {
+  input_threshold_pct_rise : 50;
+  output_threshold_pct_rise : 50;
+  slew_lower_threshold_pct_rise : 20;
+  slew_upper_threshold_pct_rise : 80;
+  input_threshold_pct_fall : 50;
+  output_threshold_pct_fall : 50;
+  slew_lower_threshold_pct_fall : 20;
+  slew_upper_threshold_pct_fall : 80;
+  delay_model : table_lookup;
+  time_unit : "1ns";
+  capacitive_load_unit (1,pf);
+  voltage_unit : "1V";
+  current_unit : "1mA";
+  leakage_power_unit : "1nW";
+  nom_voltage : 1.8;
+  nom_temperature : 25;
+  nom_process : 1;
+  cell (decoder_8) {
+    dont_touch : true;
+    area : 72307.620000;
+    pg_pin (VDD) { pg_type : primary_power; voltage_name : "VDD"; }
+    pg_pin (VSS) { pg_type : primary_ground; voltage_name : "VSS"; }
+    pin (PCLK) { direction : input; }
+    pin (A0) { direction : input; }
+    pin (A1) { direction : input; }
+    pin (A2) { direction : input; }
+    pin (DEC0) { direction : output; }
+    pin (DEC1) { direction : output; }
+    pin (DEC2) { direction : output; }
+    pin (DEC3) { direction : output; }
+    pin (DEC4) { direction : output; }
+    pin (DEC5) { direction : output; }
+    pin (DEC6) { direction : output; }
+    pin (DEC7) { direction : output; }
+  }
+}
