@@ -1,0 +1,400 @@
+{
+  "cycles": [
+    {
+      "cycle": 0,
+      "operation": "idle",
+      "row": 0,
+      "expected": 0,
+      "rise_ns": 10,
+      "fall_ns": 20,
+      "sample_ns": 21,
+      "previous_operation": "idle",
+      "following_operation": "idle",
+      "control_start_ns": 7
+    },
+    {
+      "cycle": 1,
+      "operation": "idle",
+      "row": 0,
+      "expected": 0,
+      "rise_ns": 30,
+      "fall_ns": 40,
+      "sample_ns": 41,
+      "previous_operation": "idle",
+      "following_operation": "write",
+      "control_start_ns": 27
+    },
+    {
+      "cycle": 2,
+      "operation": "write",
+      "row": 0,
+      "expected": 170,
+      "rise_ns": 50,
+      "fall_ns": 60,
+      "sample_ns": 61,
+      "host_payload_ns": 47.1,
+      "host_enable_ns": 48.0,
+      "handoff_guard_ns": 1.0,
+      "previous_operation": "idle",
+      "following_operation": "write",
+      "control_start_ns": 47
+    },
+    {
+      "cycle": 3,
+      "operation": "write",
+      "row": 1,
+      "expected": 85,
+      "rise_ns": 70,
+      "fall_ns": 80,
+      "sample_ns": 81,
+      "host_payload_ns": 67.1,
+      "host_enable_ns": 68.0,
+      "handoff_guard_ns": 1.0,
+      "previous_operation": "write",
+      "following_operation": "write",
+      "control_start_ns": 67
+    },
+    {
+      "cycle": 4,
+      "operation": "write",
+      "row": 2,
+      "expected": 15,
+      "rise_ns": 90,
+      "fall_ns": 100,
+      "sample_ns": 101,
+      "host_payload_ns": 87.1,
+      "host_enable_ns": 88.0,
+      "handoff_guard_ns": 1.0,
+      "previous_operation": "write",
+      "following_operation": "write",
+      "control_start_ns": 87
+    },
+    {
+      "cycle": 5,
+      "operation": "write",
+      "row": 3,
+      "expected": 240,
+      "rise_ns": 110,
+      "fall_ns": 120,
+      "sample_ns": 121,
+      "host_payload_ns": 107.1,
+      "host_enable_ns": 108.0,
+      "handoff_guard_ns": 1.0,
+      "previous_operation": "write",
+      "following_operation": "read",
+      "control_start_ns": 107,
+      "host_off_ns": 126.5
+    },
+    {
+      "cycle": 6,
+      "operation": "read",
+      "row": 0,
+      "expected": 170,
+      "rise_ns": 130,
+      "fall_ns": 140,
+      "sample_ns": 141,
+      "calibration": {
+        "weak_on_ns": 141.5,
+        "mask_ns": 142.5,
+        "restore_ns": 144,
+        "weak_off_ns": 145.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "write",
+      "following_operation": "read",
+      "control_start_ns": 127,
+      "weak_off_ns": 145.5
+    },
+    {
+      "cycle": 7,
+      "operation": "read",
+      "row": 1,
+      "expected": 85,
+      "rise_ns": 150,
+      "fall_ns": 160,
+      "sample_ns": 161,
+      "calibration": {
+        "weak_on_ns": 161.5,
+        "mask_ns": 162.5,
+        "restore_ns": 164,
+        "weak_off_ns": 165.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "read",
+      "following_operation": "write",
+      "control_start_ns": 147,
+      "weak_off_ns": 168.4
+    },
+    {
+      "cycle": 8,
+      "operation": "write",
+      "row": 0,
+      "expected": 85,
+      "rise_ns": 170,
+      "fall_ns": 180,
+      "sample_ns": 181,
+      "host_payload_ns": 167.1,
+      "host_enable_ns": 168.5,
+      "handoff_guard_ns": 1.5,
+      "previous_operation": "read",
+      "following_operation": "read",
+      "control_start_ns": 167,
+      "host_off_ns": 186.5
+    },
+    {
+      "cycle": 9,
+      "operation": "read",
+      "row": 0,
+      "expected": 85,
+      "rise_ns": 190,
+      "fall_ns": 200,
+      "sample_ns": 201,
+      "calibration": {
+        "weak_on_ns": 201.5,
+        "mask_ns": 202.5,
+        "restore_ns": 204,
+        "weak_off_ns": 205.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "write",
+      "following_operation": "write",
+      "control_start_ns": 187,
+      "weak_off_ns": 208.4
+    },
+    {
+      "cycle": 10,
+      "operation": "write",
+      "row": 1,
+      "expected": 170,
+      "rise_ns": 210,
+      "fall_ns": 220,
+      "sample_ns": 221,
+      "host_payload_ns": 207.1,
+      "host_enable_ns": 208.5,
+      "handoff_guard_ns": 1.5,
+      "previous_operation": "read",
+      "following_operation": "read",
+      "control_start_ns": 207,
+      "host_off_ns": 226.5
+    },
+    {
+      "cycle": 11,
+      "operation": "read",
+      "row": 1,
+      "expected": 170,
+      "rise_ns": 230,
+      "fall_ns": 240,
+      "sample_ns": 241,
+      "calibration": {
+        "weak_on_ns": 241.5,
+        "mask_ns": 242.5,
+        "restore_ns": 244,
+        "weak_off_ns": 245.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "write",
+      "following_operation": "idle",
+      "control_start_ns": 227,
+      "weak_off_ns": 266.5
+    },
+    {
+      "cycle": 12,
+      "operation": "idle",
+      "row": 0,
+      "expected": 0,
+      "rise_ns": 250,
+      "fall_ns": 260,
+      "sample_ns": 261,
+      "previous_operation": "read",
+      "following_operation": "read",
+      "control_start_ns": 247.5
+    },
+    {
+      "cycle": 13,
+      "operation": "read",
+      "row": 0,
+      "expected": 85,
+      "rise_ns": 270,
+      "fall_ns": 280,
+      "sample_ns": 281,
+      "calibration": {
+        "weak_on_ns": 281.5,
+        "mask_ns": 282.5,
+        "restore_ns": 284,
+        "weak_off_ns": 285.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "idle",
+      "following_operation": "read",
+      "control_start_ns": 267,
+      "weak_off_ns": 285.5
+    },
+    {
+      "cycle": 14,
+      "operation": "read",
+      "row": 1,
+      "expected": 170,
+      "rise_ns": 290,
+      "fall_ns": 300,
+      "sample_ns": 301,
+      "calibration": {
+        "weak_on_ns": 301.5,
+        "mask_ns": 302.5,
+        "restore_ns": 304,
+        "weak_off_ns": 305.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "read",
+      "following_operation": "read",
+      "control_start_ns": 287,
+      "weak_off_ns": 305.5
+    },
+    {
+      "cycle": 15,
+      "operation": "read",
+      "row": 2,
+      "expected": 15,
+      "rise_ns": 310,
+      "fall_ns": 320,
+      "sample_ns": 321,
+      "calibration": {
+        "weak_on_ns": 321.5,
+        "mask_ns": 322.5,
+        "restore_ns": 324,
+        "weak_off_ns": 325.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "read",
+      "following_operation": "read",
+      "control_start_ns": 307,
+      "weak_off_ns": 325.5
+    },
+    {
+      "cycle": 16,
+      "operation": "read",
+      "row": 3,
+      "expected": 240,
+      "rise_ns": 330,
+      "fall_ns": 340,
+      "sample_ns": 341,
+      "calibration": {
+        "weak_on_ns": 341.5,
+        "mask_ns": 342.5,
+        "restore_ns": 344,
+        "weak_off_ns": 345.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "read",
+      "following_operation": "read",
+      "control_start_ns": 327,
+      "weak_off_ns": 345.5
+    },
+    {
+      "cycle": 17,
+      "operation": "read",
+      "row": 3,
+      "expected": 240,
+      "rise_ns": 350,
+      "fall_ns": 360,
+      "sample_ns": 361,
+      "calibration": {
+        "weak_on_ns": 361.5,
+        "mask_ns": 362.5,
+        "restore_ns": 364,
+        "weak_off_ns": 365.5,
+        "current_floor_a": 5e-05,
+        "ron_ohm": 1000
+      },
+      "previous_operation": "read",
+      "following_operation": "end",
+      "control_start_ns": 347,
+      "weak_off_ns": 365.5
+    }
+  ],
+  "strong_edges_ns": [
+    [
+      48.0,
+      1
+    ],
+    [
+      126.5,
+      0
+    ],
+    [
+      168.5,
+      1
+    ],
+    [
+      186.5,
+      0
+    ],
+    [
+      208.5,
+      1
+    ],
+    [
+      226.5,
+      0
+    ]
+  ],
+  "weak_intervals_ns": [
+    [
+      3.5,
+      46.0,
+      170
+    ],
+    [
+      141.5,
+      145.5,
+      85
+    ],
+    [
+      161.5,
+      168.4,
+      170
+    ],
+    [
+      201.5,
+      208.4,
+      170
+    ],
+    [
+      241.5,
+      266.5,
+      85
+    ],
+    [
+      281.5,
+      285.5,
+      170
+    ],
+    [
+      301.5,
+      305.5,
+      85
+    ],
+    [
+      321.5,
+      325.5,
+      240
+    ],
+    [
+      341.5,
+      345.5,
+      15
+    ],
+    [
+      361.5,
+      365.5,
+      15
+    ]
+  ]
+}

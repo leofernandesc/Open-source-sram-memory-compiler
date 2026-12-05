@@ -1,0 +1,240 @@
+#!/usr/bin/env python3
+"""Distribute sealed SRAM 4x8 cases and return independently auditable evidence."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+EXCHANGE = ROOT / 'exchange/phase3-4x8-worker2'
+MANIFEST = EXCHANGE / 'manifest.json'
+BRANCH = 'integration/phase3-4x8-worker2'
+CONTAINER = 'sram-xschem-worker2'
+ARTIFACTS = ('attempt.json', 'exitcode.txt', 'ngspice.log', 'waveform.dat', 'audit.json')
+CHUNK = 32 * 1024 * 1024
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def sha(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
+
+
+def command(*args, cwd=ROOT, capture=False, env=None):
+    return subprocess.run(args, cwd=cwd, check=True, text=True,
+                          stdout=subprocess.PIPE if capture else None, env=env).stdout
+
+
+def git(*args, capture=False):
+    return command('git', *args, capture=capture)
+
+
+def read_json(path):
+    return json.loads(path.read_text())
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2, sort_keys=True) + '\n')
+
+
+def install_inputs(manifest, target):
+    for name, digest in manifest['runner_files'].items():
+        require(sha(target / name) == digest, f'Runner mismatch: {name}')
+    for digest in set(manifest['files'].values()):
+        require(sha(EXCHANGE / 'inputs' / digest) == digest, f'Blob mismatch: {digest}')
+    for name, digest in manifest['files'].items():
+        path = target / name
+        if path.exists():
+            require(sha(path) == digest, f'Existing input differs: {path}')
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(EXCHANGE / 'inputs' / digest, path)
+    print(f"Verified {len(manifest['files'])} inputs and {len(manifest['cases'])} cases", flush=True)
+
+
+def eda(*args, root=ROOT, container=CONTAINER, capture=False):
+    return command(str(root / 'tools/sram-eda'), *args, cwd=root, capture=capture,
+                   env={**os.environ, 'SRAM_EDA_CONTAINER': container})
+
+
+def check_environment(manifest):
+    containers = command('docker', 'ps', '-a', '--format', '{{.Names}}', capture=True).splitlines()
+    if CONTAINER not in containers:
+        command('docker', 'image', 'inspect', manifest['image'], capture=True)
+        command('docker', 'run', '-d', '--name', CONTAINER, '--mount',
+                f'type=bind,src={ROOT},dst=/work', '--entrypoint', '/bin/sleep',
+                manifest['image'], 'infinity')
+    info = json.loads(command('docker', 'inspect', CONTAINER, capture=True))[0]
+    require(info['Image'] == manifest['image'], 'Container image differs')
+    require(any(m['Destination'] == '/work' and Path(m['Source']).resolve() == ROOT
+                and m['RW'] for m in info['Mounts']), 'Container mount differs')
+    eda('--check')
+    digest = eda('sha256sum', '/opt/ngspice/ngspice-44.2/bin/ngspice', capture=True).split()[0]
+    require(digest == manifest['simulator_sha256'], 'Simulator hash differs')
+    eda('python3', '-c', "import sys; sys.path.insert(0, 'tools'); from pathlib import Path; from phase3_replay_integrated_idle import check_models; from phase3_p5_power_quiet import SOURCE; [print(c, check_models(SOURCE/c)) for c in ('TT','SS','FF')]")
+
+
+def case_result(case):
+    return EXCHANGE / 'results' / Path(case['path']).relative_to('build/phase3')
+
+
+def publish(case, manifest):
+    source = ROOT / case['path']
+    result = case_result(case)
+    require(not result.exists(), f'Result already exists: {result}')
+    require(all((source / name).is_file() for name in ARTIFACTS), 'Incomplete attempt')
+    require((source / 'exitcode.txt').read_text().strip() == '0', 'Simulator failed')
+    audit = read_json(source / 'audit.json')
+    require(audit['status'] in ('PASS', 'FAIL', 'INCONCLUSIVE'), 'Unknown audit status')
+    require(audit['preflight_sha256'] == manifest['files'][case['path'] + '/preflight.json'], 'Wrong preflight')
+    require(audit['waveform_sha256'] == sha(source / 'waveform.dat') and audit['log_sha256'] == sha(source / 'ngspice.log'), 'Evidence hash mismatch')
+    with tempfile.TemporaryDirectory(dir=EXCHANGE) as temp:
+        staging = Path(temp) / 'result'
+        staging.mkdir()
+        archive = Path(temp) / 'evidence.tar.gz'
+        with tarfile.open(archive, 'w:gz', compresslevel=1) as tar:
+            for name in ARTIFACTS:
+                tar.add(source / name, arcname=name, recursive=False)
+        chunks = {}
+        with archive.open('rb') as stream:
+            index = 0
+            while data := stream.read(CHUNK):
+                name = f'evidence.{index:04d}.part'
+                (staging / name).write_bytes(data)
+                chunks[name] = hashlib.sha256(data).hexdigest()
+                index += 1
+        receipt = dict(case=case, manifest_sha256=sha(MANIFEST), status=audit['status'],
+                       archive_sha256=sha(archive), chunks=chunks,
+                       artifacts={name: sha(source / name) for name in ARTIFACTS})
+        shutil.copyfile(source / 'audit.json', staging / 'audit.json')
+        write_json(staging / 'receipt.json', receipt)
+        result.parent.mkdir(parents=True, exist_ok=True)
+        staging.rename(result)
+    git('add', '--', str(result.relative_to(ROOT)))
+    git('commit', '-m', f'evidence(phase3): worker2 {case["path"].split("/", 2)[-1]}')
+    git('push', 'origin', f'HEAD:refs/heads/{BRANCH}')
+    print(f'Published {case["path"]}: {audit["status"]}', flush=True)
+
+
+def check_other_simulators():
+    for name in command('docker', 'ps', '--format', '{{.Names}}', capture=True).splitlines():
+        if name == CONTAINER:
+            continue
+        processes = command('docker', 'top', name, '-eo', 'comm', capture=True).splitlines()
+        require(not any(Path(p.strip()).name in ('ngspice', 'magic') for p in processes),
+                f'EDA already active in container {name}')
+    proc = subprocess.run(['pgrep', '-x', 'ngspice|magic'], capture_output=True)
+    require(proc.returncode == 1, 'EDA already active on this host or pgrep failed')
+
+
+def run_cases(manifest, all_cases):
+    require(git('branch', '--show-current', capture=True).strip() == BRANCH, 'Wrong worker branch')
+    require(not git('status', '--porcelain', capture=True).strip(), 'Worker checkout has changes; inspect before running')
+    git('push', 'origin', f'HEAD:refs/heads/{BRANCH}')
+    cases = manifest['cases']
+    pilots = [c for c in cases if c['pilot']]
+    queue = pilots + ([c for c in cases if not c['pilot']] if all_cases else [])
+    for case in queue:
+        if not case['pilot']:
+            for pilot in pilots:
+                receipt = read_json(case_result(pilot) / 'receipt.json')
+                require(receipt['status'] != 'INCONCLUSIVE' and
+                        (not pilot['path'].endswith('+1000ps') or receipt['status'] == 'PASS'),
+                        f'Pilot needs review: {pilot["path"]}')
+        result = case_result(case)
+        if result.exists():
+            require(read_json(result / 'receipt.json')['manifest_sha256'] == sha(MANIFEST), 'Wrong published manifest')
+            continue
+        source = ROOT / case['path']
+        if any((source / name).exists() for name in ARTIFACTS):
+            require(all((source / name).is_file() for name in ARTIFACTS[:-1]) and
+                    (source / 'exitcode.txt').read_text().strip() == '0', f'Partial attempt, inspect: {source}')
+            audit = eda('python3', f'tools/{case["runner"]}.py', 'audit', case['path'], capture=True)
+            if (source / 'audit.json').exists():
+                require(json.loads(audit) == read_json(source / 'audit.json'), 'Existing audit differs')
+            else:
+                write_json(source / 'audit.json', json.loads(audit))
+        else:
+            check_other_simulators()
+            print(f'Running {case["path"]}', flush=True)
+            eda('python3', f'tools/{case["runner"]}.py', 'run', case['path'], '--timeout-s', '14400')
+        publish(case, manifest)
+
+
+def collect(manifest, target):
+    install_inputs(manifest, target)
+    imported = 0
+    for case in manifest['cases']:
+        result = case_result(case)
+        if not result.exists():
+            continue
+        receipt = read_json(result / 'receipt.json')
+        require(receipt['case'] == case and receipt['manifest_sha256'] == sha(MANIFEST), 'Receipt identity differs')
+        require(set(receipt['artifacts']) == set(ARTIFACTS), 'Unexpected artifact list')
+        dest = target / case['path']
+        with tempfile.TemporaryDirectory(dir=dest) as temp:
+            temp = Path(temp)
+            archive = temp / 'evidence.tar.gz'
+            with archive.open('wb') as stream:
+                for index, (name, digest) in enumerate(sorted(receipt['chunks'].items())):
+                    require(name == f'evidence.{index:04d}.part', 'Unexpected chunk name')
+                    data = (result / name).read_bytes()
+                    require(hashlib.sha256(data).hexdigest() == digest, 'Chunk mismatch')
+                    stream.write(data)
+            require(sha(archive) == receipt['archive_sha256'], 'Archive mismatch')
+            with tarfile.open(archive) as tar:
+                members = tar.getmembers()
+                require(len(members) == len(ARTIFACTS) and {m.name for m in members} == set(ARTIFACTS)
+                        and all(m.isfile() for m in members), 'Unexpected archive entries')
+                for member in members:
+                    with tar.extractfile(member) as stream, (temp / member.name).open('wb') as output:
+                        shutil.copyfileobj(stream, output)
+            for name, digest in receipt['artifacts'].items():
+                require(sha(temp / name) == digest, f'Artifact mismatch: {name}')
+                if (dest / name).exists():
+                    require(sha(dest / name) == digest, f'Local result differs: {dest / name}')
+            require(sha(result / 'audit.json') == receipt['artifacts']['audit.json'], 'Published audit mismatch')
+            for name in ARTIFACTS:
+                if not (dest / name).exists():
+                    shutil.copyfile(temp / name, dest / name)
+        audit = eda('python3', f'tools/{case["runner"]}.py', 'audit', case['path'], root=target,
+                    container='sram-xschem', capture=True)
+        require(json.loads(audit) == read_json(dest / 'audit.json'), f'Independent audit differs: {dest}')
+        imported += 1
+        print(f'Independent audit: {case["path"]} {receipt["status"]}', flush=True)
+    print(f'{imported} cases independently audited', flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action', choices=('check', 'pilot', 'run', 'collect'))
+    parser.add_argument('--target', type=Path)
+    args = parser.parse_args()
+    manifest = read_json(MANIFEST)
+    require(manifest['version'] == 1 and len(manifest['cases']) == 384, 'Unexpected manifest')
+    lock = ROOT / 'build/phase3/.worker2.lock'
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    with lock.open('a') as stream:
+        fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        if args.action == 'collect':
+            require(args.target is not None and args.target.resolve() != ROOT, 'Specify primary checkout with --target')
+            collect(manifest, args.target.resolve())
+        else:
+            install_inputs(manifest, ROOT)
+            check_environment(manifest)
+            if args.action != 'check':
+                run_cases(manifest, args.action == 'run')
+
+
+if __name__ == '__main__':
+    main()

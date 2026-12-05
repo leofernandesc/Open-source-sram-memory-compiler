@@ -41,3 +41,8 @@ layout/row_decoder/**/*.spice whitespace=-blank-at-eof,cr-at-eol
 sims/integration/results/** -text
 sims/integration/results/**/*.txt whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
 sims/integration/results/**/*.spice whitespace=-blank-at-eof,cr-at-eol
+
+# Worker exchange contains byte-exact sealed evidence and split compressed archives.
+exchange/phase3-4x8-worker2/inputs/** -text -diff
+exchange/phase3-4x8-worker2/results/**/*.part -text -diff
+exchange/phase3-4x8-worker2/results/**/*.json -text
