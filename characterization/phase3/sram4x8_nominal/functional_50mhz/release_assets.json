@@ -1,6 +1,6 @@
 {
   "release": "sram4x8-phase3-transfer-20261203",
-  "state": "PREPARED_OFFLINE",
+  "state": "PUBLISHED_VERIFIED",
   "raw_assets": [
     {
       "asset": "liberty4x8_ss_c26_joint_1796519784010322946.zip",
@@ -14,7 +14,8 @@
       "receipt_sha256": "ba0461f1334265349efb923d8745ec66f775df716d42df1fce00a2744a375e51",
       "waveform_sha256": "9a547117b04faa6aad6b590ec2052de2742b8e6f842bf64e2b83dd539a1fda6e",
       "stop_ns": 566.5,
-      "elapsed_s": 2524.4498688070016
+      "elapsed_s": 2524.4498688070016,
+      "remote_verification": "downloaded_from_release"
     },
     {
       "asset": "liberty4x8_ss_c26_data_only_1796516009062082545.zip",
@@ -28,13 +29,15 @@
       "receipt_sha256": "b4787447af0fb09769ce4f54786b4e4b38fbc45326324649109df06db70837bd",
       "waveform_sha256": "dbcba162d9a91fb315ec96d113a7dba1bb50488b285c475478bfc44ca0808702",
       "stop_ns": 566.5,
-      "elapsed_s": 2461.4387601779963
+      "elapsed_s": 2461.4387601779963,
+      "remote_verification": "downloaded_from_release"
     },
     {
       "asset": "phase3_candidate_480_v7_ff_c8_convergencia_v2_resultados.zip",
       "sha256": "09f67057b19731960aa790b02a0bde46b63c98b6f51385e8824c3fb83f2ed9b6",
       "bytes": 109686999,
-      "role": "four convergence profiles; publish once"
+      "role": "four convergence profiles; publish once",
+      "remote_verification": "local_archive_matches_remote_sha256"
     },
     {
       "asset": "phase3_candidate_480_v7_revalidacao_resultados_20261203.zip",
@@ -46,10 +49,12 @@
         "sha256": "a77855c60e80c98944ae292feba9c3eccf99af234695632875f0dfdff882a8d4",
         "equivalent_members": 18,
         "mapping": "historical_mapping.json"
-      }
+      },
+      "remote_verification": "verified_equivalent_members_in_02_compacta"
     }
   ],
   "sidecars": "Use each archive with its .zip.sha256 file",
   "cleanup_gate": "Require remote digest match, verified remote download and isolated member restoration before deletion",
-  "audit_zip": "sram4x8_auditoria_fechamento_funcional_50mhz_r2.zip"
+  "audit_zip": "sram4x8_auditoria_fechamento_funcional_50mhz_r2.zip",
+  "verification": "sram4x8_verificacao_funcional_50mhz.json"
 }

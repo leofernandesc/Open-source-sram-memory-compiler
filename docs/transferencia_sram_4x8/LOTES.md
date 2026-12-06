@@ -36,6 +36,14 @@ os lotes brutos. Para conferir o observador FF a partir das fontes
 brutas, use `review_ownership.py` com o ZIP dos quatro perfis e
 `02-compacta.zip`, ambos acompanhados dos sidecars.
 
+O [recibo de verificação funcional](../../characterization/phase3/sram4x8_nominal/functional_50mhz/sram4x8_verificacao_funcional_50mhz.json)
+registra os hashes remotos dos quatro novos ZIPs e sidecars. Os dois
+lotes SS e a auditoria r2 foram baixados e restaurados em isolamento.
+O replay reproduziu o PASS conjunto, a falha DATA-only e os nove casos
+de ownership. A remoção autorizada das duas ondas e dos dois arquivos
+de corrente liberou 297.070.592 bytes no filesystem. Os decks e recibos
+locais e os lotes brutos da release permanecem disponíveis.
+
 [Release de transferência](https://github.com/leofernandesc/Open-source-sram-memory-compiler/releases/tag/sram4x8-phase3-transfer-20261203). Cada ZIP tem manifesto interno de membros e SHA-256 externo. Baixe os ZIPs e seus `.sha256`. Use [o guia](CONTINUIDADE.md) para restaurar. Prefira restaurar apenas os lotes necessários a cada etapa.
 
 | Lote | Escopo | Raiz ao restaurar |
