@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Distribute sealed SRAM 4x8 cases and return independently auditable evidence."""
 import argparse
+from collections import Counter
+from datetime import datetime
 import fcntl
 import hashlib
 import json
@@ -10,6 +12,7 @@ import shutil
 import subprocess
 import tarfile
 import tempfile
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCHANGE = ROOT / 'exchange/phase3-4x8-worker2'
@@ -88,6 +91,54 @@ def case_result(case):
     return EXCHANGE / 'results' / Path(case['path']).relative_to('build/phase3')
 
 
+def progress_text(manifest):
+    """Derive the worker ledger exclusively from receipts, without running EDA."""
+    families = {}
+    completed = []
+    digest = sha(MANIFEST)
+    for case in manifest['cases']:
+        family = Path(case['path']).parts[2]
+        counts = families.setdefault(family, Counter())
+        counts['total'] += 1
+        receipt_path = case_result(case) / 'receipt.json'
+        if not receipt_path.is_file():
+            counts['pending'] += 1
+            continue
+        receipt = read_json(receipt_path)
+        require(receipt['case'] == case and receipt['manifest_sha256'] == digest,
+                f'Wrong receipt identity: {receipt_path}')
+        status = receipt['status']
+        require(status in ('PASS', 'FAIL', 'INCONCLUSIVE'), 'Unknown receipt status')
+        counts[status] += 1
+        completed.append((case['path'], status, sha(receipt_path)))
+    totals = sum(families.values(), Counter())
+    lines = [
+        '# Worker2 — ledger de resultados SRAM 4×8',
+        '',
+        f"Atualizado em {datetime.now(ZoneInfo('America/Manaus')).isoformat(timespec='seconds')}.",
+        f'Manifesto SHA256: `{digest}`.',
+        '',
+        'Gerado dos recibos locais. O commit e push do caso tornam este ledger visível',
+        'à máquina principal. A coleta e reauditoria independente são registradas pela M1.',
+        'Pendente significa ausência de recibo; não determina se existe simulação ativa.',
+        '',
+        '| Família | Total | PASS | FAIL | INCONCLUSIVE | Pendente |',
+        '|---|---:|---:|---:|---:|---:|',
+    ]
+    for family, counts in [*families.items(), ('Total', totals)]:
+        lines.append(f"| {family} | {counts['total']} | {counts['PASS']} | "
+                     f"{counts['FAIL']} | {counts['INCONCLUSIVE']} | {counts['pending']} |")
+    lines.extend(['', '## Recibos', ''])
+    if completed:
+        lines.extend(['| Caso | Estado | SHA256 do recibo |', '|---|---|---|'])
+        for path, status, receipt_sha in completed:
+            lines.append(f'| `{path}` | {status} | `{receipt_sha}` |')
+    else:
+        lines.append('Nenhum recibo disponível neste checkout.')
+    lines.extend(['', 'Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.', ''])
+    return '\n'.join(lines)
+
+
 def publish(case, manifest):
     source = ROOT / case['path']
     result = case_result(case)
@@ -120,8 +171,11 @@ def publish(case, manifest):
         write_json(staging / 'receipt.json', receipt)
         result.parent.mkdir(parents=True, exist_ok=True)
         staging.rename(result)
-    git('add', '--', str(result.relative_to(ROOT)))
-    git('commit', '-m', f'evidence(phase3): worker2 {case["path"].split("/", 2)[-1]}')
+    progress = EXCHANGE / 'progress.md'
+    progress.write_text(progress_text(manifest))
+    git('add', '--', str(result.relative_to(ROOT)), str(progress.relative_to(ROOT)))
+    git('commit', '--only', '-m', f'evidence(phase3): worker2 {case["path"].split("/", 2)[-1]}',
+        '--', str(result.relative_to(ROOT)), str(progress.relative_to(ROOT)))
     git('push', 'origin', f'HEAD:refs/heads/{BRANCH}')
     print(f'Published {case["path"]}: {audit["status"]}', flush=True)
 
@@ -232,11 +286,14 @@ def collect(manifest, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('check', 'pilot', 'run', 'collect'))
+    parser.add_argument('action', choices=('check', 'pilot', 'run', 'collect', 'progress'))
     parser.add_argument('--target', type=Path)
     args = parser.parse_args()
     manifest = read_json(MANIFEST)
     require(manifest['version'] == 1 and len(manifest['cases']) == 384, 'Unexpected manifest')
+    if args.action == 'progress':
+        print(progress_text(manifest), end='')
+        return
     lock = ROOT / 'build/phase3/.worker2.lock'
     lock.parent.mkdir(parents=True, exist_ok=True)
     with lock.open('a') as stream:

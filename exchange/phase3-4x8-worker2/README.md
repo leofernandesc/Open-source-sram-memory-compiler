@@ -1,5 +1,7 @@
 # SRAM 4×8 — segunda máquina (Fase 3)
 
+**Retomada de sessão:** leia o [plano distribuído](../../docs/phase3_4x8_plano_distribuido.md), o [ledger de progresso](progress.md) e o [histórico de rodadas](rounds.md). A versão canônica do plano está na branch principal. Atualize o histórico quando a fila parar; os recibos e o ledger acompanham cada caso publicado.
+
 A branch `integration/phase3-4x8-worker2` contém 384 casos preparados a partir do PEX v6 selado: escrita ADDR (48), escrita DATA (192) e captura de controle (144). A máquina principal permanece em `integration/phase3-danilo-ss`, com a leitura ADDR, PVT, carga, slew e integração. A segunda máquina precisa do mesmo ambiente Docker e imagem; os modelos PDK não são enviados pelo Git.
 
 ## Inicialização na segunda máquina
@@ -35,6 +37,61 @@ python3 tools/phase3_worker2.py collect --target /home/danilo_cunha/projetos/uel
 
 O coletor confere entradas, recibos, partes de arquivo, hashes e conteúdo, restaura apenas os artefatos esperados de cada caso e reexecuta a auditoria elétrica no container principal `sram-xschem`. Ele recusa divergências locais. A coleta não executa ngspice. Execute quando houver memória suficiente para as auditorias. A aceitação das medidas permanece provisória e a qualificação elétrica continua `NOT_CHARACTERIZED` até o fechamento formal.
 
+## Acompanhamento
+
+Para consultar as contagens dos recibos locais sem executar EDA nem alterar arquivos: `python3 tools/phase3_worker2.py progress`. Cada publicação de evidência atualiza também `progress.md` no mesmo commit.
+
 ## Armazenamento
 
 Os inputs são deduplicados por SHA-256. Cada resultado inclui recibo e auditoria legíveis e arquivo comprimido com waveform, log, código de saída e tentativa, dividido em partes de até 32 MiB. Assim o fluxo não requer Git LFS. O volume histórico pode crescer substancialmente; acompanhar espaço local e limites do remoto. Se o remoto rejeitar um push, os dados permanecem locais para recuperação. Nenhum merge automático na branch principal é necessário.
+
+## Fila de diagnósticos e benchmark (06/12/2026)
+
+O comando abaixo é executado na M2 somente depois de terminar a execução manual ADDR
+em andamento e sincronizar o código publicado. A fila diagnóstica é separada dos
+384 casos selados. Não substitui os pilotos nem altera o gate oficial.
+
+```bash
+python3 tools/phase3_worker2_queue.py run
+```
+
+Ordem padrão, com um único ngspice por host:
+
+1. `addr-existing`: reutiliza a execução ADDR com precharge complementar já preparada/rodada.
+2. `csb-setup2000`: diagnóstico TT de captura de CSb fall setup com antecedência de 2000 ps;
+   altera somente o estímulo CSb em relação ao piloto +1000 ps.
+3. `addr-omp1`, `addr-omp4`, `addr-omp8`: benchmark ADDR no mesmo deck, variando apenas
+   o número de threads do ngspice. Compara SHA256 da waveform, status, testemunho e tempo
+   monotônico. O número de threads não será adotado nos casos selados até validação.
+
+Para executar somente uma parte da fila, use, por exemplo,
+`python3 tools/phase3_worker2_queue.py run --jobs addr-existing csb-setup2000`.
+Cada resultado completo é reauditorado e publicado automaticamente em commit/push
+de escopo explícito em `diagnostics/<job>/`, com recibo, auditoria, hashes do manifesto,
+geradores, preflight, deck, onda e log, partes de até 32 MiB e ledger `diagnostics/progress.md`.
+A duração da tentativa manual é aproximada pelo mtime do código de saída; as novas
+tentativas medem tempo monotônico. A fila preserva tentativas parciais e para se houver
+erro operacional, lock ocupado, hash divergente ou falha de Git. Repita o comando
+após resolver o erro de commit/push: os recibos e tentativas completas são reaproveitados.
+PASS/FAIL/INCONCLUSIVE diagnósticos são publicados, mas não abrem o gate oficial.
+O checkout deve conter código versionado e sincronizado; não altere scripts durante a fila.
+
+Status local na M2 (não inicia simulação):
+
+```bash
+python3 tools/phase3_worker2_queue.py status
+```
+
+Na M1, no worktree de coleta worker2, após sincronizar a branch e quando houver RAM
+suficiente para auditoria, use:
+
+```bash
+python3 tools/phase3_worker2_queue.py collect --target ~/projetos/ueletronica/projeto-sram
+```
+
+A coleta verifica o pacote e reproduz a auditoria no container principal, preservando
+arquivos existentes e recusando divergências. Materializa apenas os dois geradores
+diagnósticos versionados se estiverem ausentes no checkout principal. A coleta não
+executa ngspice. Qualificação permanece `DIAGNOSTIC_ONLY`, `NOT_CHARACTERIZED`,
+`signoff_achieved=false`. O gate P5 exige revisão elétrica dos pilotos antes da
+expansão dos 378 casos oficiais ainda pendentes.
