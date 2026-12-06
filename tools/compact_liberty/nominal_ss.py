@@ -243,21 +243,21 @@ def analyze(case):
                 waveform_sha256=sim['waveform_sha256'], measurements=measurements)
 
 
-def execute(root):
-    check(root)
+def execute(root, *, checker=None, analyst=None, extra=()):
+    (checker or check)(root)
     with supervisor.LOCK.open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         try:
             supervisor.check_models(root,'SS')
             SAVE(root/'status.json',dict(corner='SS',status='RUNNING'))
-            status=supervisor.run_case(root/'SS',analyst=analyze)
+            status=supervisor.run_case(root/'SS',analyst=analyst or analyze)
             SAVE(root/'status.json',dict(corner='SS',status=status))
             return 0 if status=='PASS' else 2 if status=='CHARACTERIZATION_GAPS' else 1
         except Exception as exc:
             SAVE(root/'status.json',dict(corner='SS',status='STOP',error=str(exc)))
             raise
         finally:
-            supervisor.archive_run(root,EXTRA)
+            supervisor.archive_run(root,(*EXTRA,*extra))
 
 
 def main():

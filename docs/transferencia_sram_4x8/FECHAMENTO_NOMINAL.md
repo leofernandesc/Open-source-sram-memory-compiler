@@ -1,5 +1,7 @@
 # Fechamento nominal de baixo custo da SRAM 4×8
 
+O [fechamento funcional a 50 MHz](FECHAMENTO_FUNCIONAL_50MHZ.md) registra SS c26 conjunto, FF c8 derivado e o envelope operacional. Os resultados históricos abaixo preservam seus escopos.
+
 ## Marco concluído
 
 `candidate_480_v7`, 480 × 270 µm, PEX RC distribuído SHA-256

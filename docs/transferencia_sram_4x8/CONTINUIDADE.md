@@ -1,5 +1,7 @@
 # Transferência da SRAM 4×8 e fechamento da Fase 3
 
+O [fechamento funcional a 50 MHz](FECHAMENTO_FUNCIONAL_50MHZ.md) registra SS c26 conjunto, FF c8 derivado e o envelope operacional. Os resultados históricos abaixo preservam seus escopos.
+
 O [fechamento nominal de baixo custo](FECHAMENTO_NOMINAL.md) atualiza o item 15.
 Estática, capacitância e o conjunto nominal com histórico SS condicionado estão
 consolidados. Os itens 15–17 continuam parciais no escopo integral da especificação.

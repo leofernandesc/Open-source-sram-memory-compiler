@@ -38,6 +38,7 @@ class Results:
 
 def observations(run):
     from phase3_rc_probe_report import read_waveform
+    from phase3_rc_characterization import PUBLIC
     from review_phase3_bus_ss import Trace
     from run_phase3_integrated_ss import EXTRA
     from analyze_triple import ROW_WL, V
@@ -47,7 +48,8 @@ def observations(run):
     nodes=load(run/'voltage_nodes.json')
     rows,cols=read_waveform(run/'waveform.dat',nodes,EXTRA,
         minimum_end=load(run/'schedule.json')['stop_ns']*1e-9-1e-15)
-    cols['v(CLK)']=1  # Historical parser returns indices only for EXTRA and internal probes.
+    # The archived parser verifies PUBLIC order but returns indices only for EXTRA and internal nodes.
+    cols.update({signal: index for index, signal in enumerate(PUBLIC, 1)})
     cols.update({k:cols[v] for k,v in aliases.items() if v in cols})
     import numpy as np
     mat=np.asarray(rows).T

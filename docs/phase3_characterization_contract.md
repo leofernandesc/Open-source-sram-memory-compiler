@@ -266,3 +266,15 @@ Ela executa os 165 casos distintos sem SPICE e preserva logs por suíte. O
 [fechamento BASELINE / RUNNER](phase3_baseline_runner_closure_20261116.md)
 documenta reprodução em checkout limpo, recuperação das evidências e os limites
 do marco 12–13/11.
+
+## Fechamento funcional operacional da 4×8 — 05/12/2026
+
+A `candidate_480_v7` passou no [domínio operacional de 50 MHz](transferencia_sram_4x8/FECHAMENTO_FUNCIONAL_50MHZ.md).
+O perfil testemunhado mantém CSb/WEb antecipados 5 ns, DATA válido
+por 3 ns antes e 1 ns depois de CLK↑50 e a sequência de isolamento
+e habilitação do host da bancada. O PASS de SS c26 verifica o caminho
+dos controles ao MUX, captura, DIN antes de WE20, retenção e readback.
+O PASS derivado de FF c8 fecha o handoff exercitado e preserva os
+vereditos originais. CLK↑+1 ns no observador legado é diagnóstico.
+Os gates gerais do contrato, o perfil B e os limites externos e arcos
+para Liberty ficam com sua qualificação própria.

@@ -93,6 +93,23 @@ are satisfied. This is not a qualified Zero Bus Turn-around interface or an
 instantaneous electrical release guarantee. Illegal overlapping external/SRAM
 drivers are outside the legal stimulus contract.
 
+### Witnessed 50 MHz operating envelope for candidate_480_v7
+
+For the tested 4×8 PEX fixture at 1.8 V, 27 °C, 50% duty cycle,
+50 ps stimulus slew and 10 fF per bit, program write CSb/WEb **5 ns**
+before rising CLK. Keep the selected address stable and OEb high.
+Keep DATA in its valid band for at least **3 ns before and 1 ns after**
+public CLK↑50. Establish the host payload while its driver is isolated,
+enable it only after SRAM release and isolation, and release the host
+before the next read. The SS confirmation preserves the preceding idle
+and its low phase. The FF read-to-write release was verified separately
+under its witnessed handoff sequence.
+
+These times are an operating envelope for the exercised fixture.
+Minimum input setup/hold, Fmax and unrestricted tri-state timing remain
+outside that qualification. The [functional closure](../docs/transferencia_sram_4x8/FECHAMENTO_FUNCIONAL_50MHZ.md)
+records the source evidence and historical verdicts.
+
 ## Architecture and physical boundary
 
 The public behavioral view is `rtl/sram_model.v` (Verilog, not SystemVerilog).

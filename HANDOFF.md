@@ -1,5 +1,45 @@
 # Handoff da SRAM 4×8 — macro_r05
 
+## Fechamento funcional a 50 MHz — 2026-12-05
+
+A `candidate_480_v7` tem **PASS no domínio operacional ensaiado**. Para
+a escrita, o envelope testemunhado usa CSb/WEb com 5 ns de antecedência
+programada e DATA válido ≥3 ns antes e ≥1 ns depois de CLK↑50, com o host
+isolado até a liberação do DUT. SS c26 conjunto confirmou FF→00, as
+capturas e o readback. FF c8 tem PASS derivado. Os recibos anteriores
+continuam com os vereditos de origem. Veja o
+[contrato operacional e evidências](docs/transferencia_sram_4x8/FECHAMENTO_FUNCIONAL_50MHZ.md).
+As seções históricas a seguir permanecem como proveniência.
+
+## Continuidade da caracterização elétrica — Danilo
+
+Danilo assume as caracterizações elétricas restantes, com **cobertura
+completa conforme a especificação técnica e o contrato de caracterização**.
+As limitações computacionais do notebook de Leonardo não reduzem o escopo.
+Evitar refinamentos de malha ou precisão que não melhorem a decisão técnica.
+
+- Caracterizar setup/hold de ADDR, controles e DATA, com validação de
+  captura, escrita, retenção, readback e handoff. Determinar Fmax, período
+  mínimo e largura dos pulsos nas condições devidas.
+- Completar tri-state/turnaround, os arcos e condições restantes de timing,
+  energia, potência e SNM/Monte Carlo conforme a especificação. Distinguir
+  os resultados da folha isolada dos resultados da macro. A cobertura de
+  projeto inclui as profundidades exigidas, com caracterização pelo menos
+  de 8×8 e 32×8.
+- Consolidar as bibliotecas Liberty definitivas e verificá-las em OpenSTA
+  depois que as tabelas e a validação funcional correspondentes estiverem
+  disponíveis. Manter origens, condições e lacunas históricas separadas.
+
+Use a [base elétrica versionada](characterization/phase3/sram4x8_nominal/base/database.json),
+o [índice dos lotes](docs/transferencia_sram_4x8/LOTES.md) e o
+[guia de restauração](docs/transferencia_sram_4x8/CONTINUIDADE.md).
+A release da 4×8 preserva o lote físico 01, o PEX e os modelos pinados, os
+lotes nominais e de SNM, os dois ensaios c26 e a auditoria funcional.
+Restaure em diretório isolado e confira o sidecar SHA-256 e o manifesto
+antes de usar os decks, ondas, sondas ou recibos. Para 8×8, 16×8 e 32×8,
+reaplique as verificações de antecedência dos controles, seleção de
+escrita e isolamento às suas próprias bancadas.
+
 ## Marco nominal de baixo custo — 2026-12-05
 
 A base consolidada da `candidate_480_v7` está pronta para revisão dos arcos.
