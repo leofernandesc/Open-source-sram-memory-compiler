@@ -221,13 +221,13 @@ def energy_metrics(trace,cycles,io_ok,r):
     return energy
 
 
-def audit(run,r,reference=None):
+def audit(run,r,reference=None,*,observed=None):
     replay=observers(reference or OUT/'source/integrated/reference')
     from analyze_phase3_integrated_ss import high_phase
     from run_phase3_eco_pex import protocol_checks
     plan=load(run/'schedule.json')
     cycles=plan['cycles']
-    trace,t,signals=observations(run)
+    trace,t,signals=observations(run) if observed is None else observed
     internals=load(run/'internals.json')
     io_ok,output,reads={},[],{}
     for c in cycles:

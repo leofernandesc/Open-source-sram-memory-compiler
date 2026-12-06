@@ -11,7 +11,10 @@ INDEX = 'TRANSFER-MANIFEST.json'
 
 
 def digest(f):
-    return hashlib.file_digest(f, 'sha256').hexdigest()
+    checksum = hashlib.sha256()
+    for chunk in iter(lambda: f.read(1024 * 1024), b''):
+        checksum.update(chunk)
+    return checksum.hexdigest()
 
 
 def folders(root, names):
@@ -23,7 +26,7 @@ def folders(root, names):
 
 
 def pack(root, archive, names):
-    paths = {str(p.relative_to(root)):p for p in folders(root,names)
+    paths = {p.relative_to(root).as_posix():p for p in folders(root,names)
              if p.is_file() and not p.is_symlink() and '.git' not in p.parts
              and '__pycache__' not in p.parts and p.suffix not in {'.lock','.pyc','.tmp'}}
     assert paths

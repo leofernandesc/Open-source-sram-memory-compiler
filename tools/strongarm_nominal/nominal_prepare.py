@@ -86,7 +86,8 @@ def waveform_sources(plan):
         if old==value:
             return
         assert last<t,(name,last,t)
-        points[name].extend(((t,old),(t+.05,value)))
+        ramp_ns = plan.get('clock_slew_ps', 50) / 1000 if name == 'CLK' else .05
+        points[name].extend(((t,old),(t+ramp_ns,value)))
     for c in plan['cycles']:
         rise,t,kind = c['rise_ns'],c['control_start_ns'],c['kind']
         edge('CLK',rise,1)
@@ -143,15 +144,24 @@ def render(original, internal, plan):
     assert len(set(v.lower() for v in save_vectors))==len(save_vectors)
     text=[]
     replaced=set()
+    replacing_source = False
+    saved = False
     for line in original.splitlines():
         first=line.split()[0].lower() if line.split() else ''
+        if replacing_source and first.startswith('+'):
+            continue
+        replacing_source = first in replacements
         if first in replacements:
             text+=replacements[first]
             replaced.add(first)
         elif first=='.save':
-            text += ['.save '+' '.join(save_vectors[i:i+60]) for i in range(0,len(save_vectors),60)]
+            if not saved:
+                text += ['.save '+' '.join(save_vectors[i:i+60]) for i in range(0,len(save_vectors),60)]
+                saved = True
         elif line=='set wr_vecnames':
             text += [line,'set numdgt=15']
+        elif line.strip().startswith('set numdgt'):
+            continue
         elif first=='tran':
             text.append(f'tran 10p {plan["stop_ns"]}n 0 25p')
         elif line.startswith('wrdata waveform.dat '):
