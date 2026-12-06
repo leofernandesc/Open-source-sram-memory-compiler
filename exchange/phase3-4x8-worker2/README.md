@@ -115,3 +115,30 @@ Cada job publica automaticamente em `pilot_recovery_20261206/`.
 Na M1, coletar a partir do SHA publicado usando a mesma fila com
 `collect --target ~/projetos/ueletronica/projeto-sram`.
 O gate oficial permanece bloqueado até a revisão dos pilotos.
+
+## Revisão dos pilotos — rodada 2026-12-06
+
+Os diagnósticos ADDR0 com precharge (positivo PASS, negativo FAIL com fixture
+válida) e CSb +1500/+2000 ps PASS já foram publicados e reauditorados.
+A nova rodada testa a generalização para ADDR1 rise setup (+1000 e -1000 ps)
+e refina o bracket de CSb fall setup de leitura em +1250 ps. Os três decks
+foram preparados e validados na M1 com a imagem EDA selada e os modelos reais.
+Nos ADDR, somente V_WPAY0..7 mudam; no CSb, somente V_CSb. Os critérios
+elétricos, modelos, PEX, manifesto de 384 casos e recibos originais permanecem.
+Os testes usam uma thread, mantendo a configuração de referência.
+
+Na M2, após confirmar ausência de job EDA ativo:
+
+```bash
+cd ~/projetos/ueletronica/projeto-sram-worker2
+git pull --ff-only origin integration/phase3-4x8-worker2
+python3 tools/phase3_worker2.py check
+python3 -u tools/phase3_worker2_pilot_revision_queue.py run
+```
+
+Status em outro terminal: `python3 tools/phase3_worker2_pilot_revision_queue.py status`.
+A publicação automática usa `pilot_revision_20261206/` e a coleta M1 usa a
+mesma fila com `collect --target ~/projetos/ueletronica/projeto-sram`.
+Os resultados são DIAGNOSTIC_ONLY; o gate oficial continua bloqueado até a
+revisão versionada da campanha, incluindo a validação do fixture de escrita
+para os controles. Nenhum caso oficial é repetido ou promovido por esta fila.
