@@ -95,3 +95,23 @@ diagnósticos versionados se estiverem ausentes no checkout principal. A coleta 
 executa ngspice. Qualificação permanece `DIAGNOSTIC_ONLY`, `NOT_CHARACTERIZED`,
 `signoff_achieved=false`. O gate P5 exige revisão elétrica dos pilotos antes da
 expansão dos 378 casos oficiais ainda pendentes.
+
+## Recuperação dos pilotos — rodada 2026-12-06
+
+Após os cinco diagnósticos publicados em 36762b87, a fila de recuperação
+executa `addr-negative-precharge` (TT ADDR0 rise setup −1000 ps) e
+`csb-setup1500` (TT read CSb fall setup +1500 ps), em série. O primeiro exige
+fixture válida e testemunho de oito fontes; o segundo altera apenas V_CSb.
+Os resultados têm escopo DIAGNOSTIC_ONLY.
+
+Na M2, depois de atualizar a branch e conferir que a fila anterior encerrou:
+
+```bash
+python3 -u tools/phase3_worker2_pilot_recovery_queue.py run
+```
+
+Status: `python3 tools/phase3_worker2_pilot_recovery_queue.py status`.
+Cada job publica automaticamente em `pilot_recovery_20261206/`.
+Na M1, coletar a partir do SHA publicado usando a mesma fila com
+`collect --target ~/projetos/ueletronica/projeto-sram`.
+O gate oficial permanece bloqueado até a revisão dos pilotos.
