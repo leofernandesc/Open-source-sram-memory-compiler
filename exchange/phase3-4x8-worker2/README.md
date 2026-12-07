@@ -154,3 +154,7 @@ bash tools/phase3_worker2_install_supervisor.sh
 ```
 
 O timer systemd de usuário verifica a fila a cada minuto, atualiza a branch por fast-forward somente quando o EDA está livre, preserva o gate de pilotos e publica estado local em `build/phase3/supervisor_4x8/status.json`. Um segundo timer publica heartbeat a cada 5 minutos em `integration/phase3-4x8-worker2-status:status.json`, inclusive durante uma simulação, sem mudar HEAD, índice ou branch de evidências. A publicação usa commits fast-forward, sem force push. Novos diagnósticos versionados precisam estar registrados no supervisor. A campanha selada só prossegue quando o gate original passar. A M1 coleta a evidência independentemente. Para acompanhar localmente, use `journalctl --user -fu sram4x8-worker2.service` ou `python3 tools/phase3_worker2_supervisor.py status`. O WSL precisa permanecer ativo; se Linger=no, habilite `loginctl enable-linger "$USER"` conforme permissões locais. Nenhum serviço é iniciado no checkout coletor da M1.
+
+## Revisão dos controles de escrita
+
+O supervisor executa automaticamente `phase3_worker2_write_control_revision_queue.py` para CSb TT setup ±1000 ps com precharge complementar, após os diagnósticos anteriores. O gate oficial permanece bloqueado até a revisão validada da campanha.

@@ -7,3 +7,8 @@
 - Próxima execução na M2: `python3 -u tools/phase3_worker2_pilot_revision_queue.py run` após pull e check. DIAGNOSTIC_ONLY, NOT_CHARACTERIZED, signoff_achieved=false. Gate oficial bloqueado até revisão de campanha e critérios atendidos.
 
 - 2026-12-06 — Supervisor persistente M2 preparado para instalação na máquina física; diagnósticos existentes preservados. Gate original segue bloqueado pelos pilotos selados. Heartbeat e retomada por timer, com pull fast-forward e publicação de recibos.
+
+## 2026-12-06 23h45 — diagnóstico dos controles de escrita
+
+- Dois decks TT CSb fall setup ±1000 ps preparados e validados na imagem EDA selada; alteração exclusiva de V_WPAY0–7, precharge 0xC3, restauração da fonte original em 260–260,05 ns. 319 modelos conferidos em cada caso; manifesto original preservado.
+- Nova fila integrada ao supervisor M2. A aprovação diagnóstica exige fixture, ownership e testemunho complementar válidos; sobreposição resulta em FAIL. A simulação e a reauditoria pela M1 seguem pendentes.

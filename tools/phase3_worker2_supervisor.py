@@ -18,7 +18,7 @@ BASE=ROOT/'build/phase3'
 STATE=BASE/'supervisor_4x8'
 STATUS_BRANCH='integration/phase3-4x8-worker2-status'
 BRANCH=worker.BRANCH
-QUEUES=(('phase3_worker2_queue.py','diagnostics',('addr-existing','csb-setup2000','addr-omp1','addr-omp4','addr-omp8')),('phase3_worker2_pilot_recovery_queue.py','pilot_recovery_20261206',('addr-negative-precharge','csb-setup1500')),('phase3_worker2_pilot_revision_queue.py','pilot_revision_20261206',('addr1-positive-precharge','addr1-negative-precharge','csb-setup1250')))
+QUEUES=(('phase3_worker2_queue.py','diagnostics',('addr-existing','csb-setup2000','addr-omp1','addr-omp4','addr-omp8')),('phase3_worker2_pilot_recovery_queue.py','pilot_recovery_20261206',('addr-negative-precharge','csb-setup1500')),('phase3_worker2_pilot_revision_queue.py','pilot_revision_20261206',('addr1-positive-precharge','addr1-negative-precharge','csb-setup1250')),('phase3_worker2_write_control_revision_queue.py','write_control_revision_20261206',('write-csb-positive-precharge','write-csb-negative-precharge')))
 ENV=dict(os.environ,GIT_TERMINAL_PROMPT='0',GCM_INTERACTIVE='never',GCM_GUI_PROMPT='0')
 
 
