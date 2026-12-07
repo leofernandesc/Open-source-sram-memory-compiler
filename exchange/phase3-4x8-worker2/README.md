@@ -158,3 +158,16 @@ O timer systemd de usuário verifica a fila a cada minuto, atualiza a branch por
 ## Revisão dos controles de escrita
 
 O supervisor executa automaticamente `phase3_worker2_write_control_revision_queue.py` para CSb TT setup ±1000 ps com precharge complementar, após os diagnósticos anteriores. O gate oficial permanece bloqueado até a revisão validada da campanha.
+
+## Liberação versionada da família DATA — 2026-12-07
+
+A revisão `data_gate_revision_v1.json` vincula a decisão ao manifesto selado e
+às duas âncoras DATA TT reauditoradas pela M1 (+1000 ps PASS e −1000 ps FAIL,
+fixture válida e ownership isolado). A família DATA tem 190 casos pendentes
+em 192. O supervisor executa um caso por tick, em ordem TT, SS, FF, através
+de `phase3_worker2.py run-data`. A execução para se houver recibo inconclusivo,
+fixture inválida, ownership não isolado ou divergência de identidade/hash.
+Os casos ADDR e controles continuam bloqueados pelo gate original. Os seis
+recibos existentes, os 384 casos, os modelos, o PEX e os runners selados são
+preservados. Cada caso publicado segue o procedimento de coleta e reauditoria
+independente da M1. P5 PROVISIONAL, NOT_CHARACTERIZED, signoff_achieved=false.

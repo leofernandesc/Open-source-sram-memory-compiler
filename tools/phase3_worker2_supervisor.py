@@ -59,8 +59,14 @@ def snapshot(state, detail=None):
         counts[verdict]+=1
         if case['pilot'] and (verdict in ('INCONCLUSIVE','PENDING') or case['path'].endswith('+1000ps') and verdict!='PASS'):
             gate.append({'case':case['path'],'status':verdict})
+    try:
+        data_pending = len(worker.data_gate(manifest))
+        data_gate_error = None
+    except (OSError, ValueError, KeyError, RuntimeError, TypeError, IndexError) as error:
+        data_pending = 0
+        data_gate_error = str(error)
     diagnostics={job:(worker.read_json(worker.EXCHANGE/family/job/'receipt.json')['status'] if (worker.EXCHANGE/family/job/'receipt.json').exists() else 'PENDING') for _,family,jobs in QUEUES for job in jobs}
-    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'diagnostics':diagnostics,'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
+    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'data_pending_eligible':data_pending,'data_gate_error':data_gate_error,'diagnostics':diagnostics,'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
 
 
 def publish(state,detail=None):
@@ -121,6 +127,10 @@ def tick():
                 publish('RUNNING_OFFICIAL_QUEUE')
                 run(sys.executable,'tools/phase3_worker2.py','run')
                 publish('OFFICIAL_QUEUE_COMPLETE')
+            elif data['data_pending_eligible']:
+                publish('RUNNING_DATA_QUEUE','Versioned DATA-only gate; one sealed case')
+                run(sys.executable,'tools/phase3_worker2.py','run-data')
+                publish('DATA_CASE_COMPLETE')
             elif data['pilot_gate_blockers']:
                 publish('BLOCKED_PILOT_GATE','Awaiting reviewed versioned pilot revision; sealed receipts preserved')
             else:

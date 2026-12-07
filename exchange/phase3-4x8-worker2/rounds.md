@@ -16,3 +16,8 @@
 ## 2026-12-07 — bracket CSb de escrita
 
 - Três diagnósticos TT +1250/+1500/+2000 ps com precharge complementar, preflights validados na imagem selada e 319 modelos por caso. Somente CSb e oito fontes V_WPAY foram alterados. Fila adicional integrada ao supervisor; publicação após conclusão do diagnóstico negativo, confirmada no SHA 6231315a (FAIL_DIAGNOSTIC, fixture e ownership válidos, oito testemunhos de carga). Preservados os pilotos selados, recibos e gate oficial.
+
+## 2026-12-07 — liberação DATA independente
+
+- Base de evidências `fa2ecb3e344a5a854db222d1dd0f5a2db8fd70e7`; manifesto `4a9c942546b4713bcc22e51e7b389c67c2221bd750f3b5ba8281d1c90b9a93aa`. Âncoras DATA TT +1000 PASS (`df2366d9e75c648c2b39b8b4d7ea9b00265dbf0ef4d5a5f021f0ab96b4c092ca`) e −1000 FAIL (`5ad40d1a9730ee99c154d8e349b5041b8f1b5092ec5b8ca2daebf303adc5e474`) reauditoradas, ambas com fixture e ownership válidos.
+- Revisão versionada libera 190 casos DATA pendentes, um por tick; ADDR/controle permanecem bloqueados. Primeiro caso elegível TT/DATA0_fall_hold_+1000ps. Testes offline de identidade, hashes, recibo ausente, inconclusivo, fixture e ownership inválidos; 36 runners selados conferidos. A execução física depende da atualização automática da M2 e será confirmada pelo heartbeat.

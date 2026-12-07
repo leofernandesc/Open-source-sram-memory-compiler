@@ -1,0 +1,37 @@
+{
+  "blocked_campaigns": [
+    "addr",
+    "control"
+  ],
+  "campaign": "data",
+  "decision": "ALLOW_DATA_ONLY",
+  "evidence_base_commit": "fa2ecb3e344a5a854db222d1dd0f5a2db8fd70e7",
+  "manifest_sha256": "4a9c942546b4713bcc22e51e7b389c67c2221bd750f3b5ba8281d1c90b9a93aa",
+  "pilot_anchors": [
+    {
+      "audit_sha256": "a07d0167263e7ddac2992d35c84a52e83758f692afd846c9fc9cfc66d5dfa517",
+      "case": {
+        "campaign": "data",
+        "path": "build/phase3/p5_write_data_pilot_20261205/TT/DATA0_rise_setup_+1000ps",
+        "pilot": true,
+        "runner": "phase3_p5_write_data"
+      },
+      "expected_status": "PASS",
+      "receipt_sha256": "df2366d9e75c648c2b39b8b4d7ea9b00265dbf0ef4d5a5f021f0ab96b4c092ca"
+    },
+    {
+      "audit_sha256": "13d8b2b73ddbb61e75f6f73cc1e3fd595f4640b1699e5b78e108ef0ec64dd006",
+      "case": {
+        "campaign": "data",
+        "path": "build/phase3/p5_write_data_pilot_20261205/TT/DATA0_rise_setup_-1000ps",
+        "pilot": true,
+        "runner": "phase3_p5_write_data"
+      },
+      "expected_status": "FAIL",
+      "receipt_sha256": "5ad40d1a9730ee99c154d8e349b5041b8f1b5092ec5b8ca2daebf303adc5e474"
+    }
+  ],
+  "qualification": "PROVISIONAL",
+  "stop_on_inconclusive": true,
+  "version": 1
+}

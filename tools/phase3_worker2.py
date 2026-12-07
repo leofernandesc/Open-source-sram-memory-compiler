@@ -206,15 +206,66 @@ def check_other_simulators():
     require(proc.returncode == 1, 'EDA already active on this host or pgrep failed')
 
 
-def run_cases(manifest, all_cases):
+def data_gate(manifest):
+    """Check versioned DATA-only release without changing the global gate."""
+    revision = read_json(EXCHANGE / 'data_gate_revision_v1.json')
+    require(revision['version'] == 1 and revision['manifest_sha256'] == sha(MANIFEST)
+            and revision['campaign'] == 'data' and revision['decision'] == 'ALLOW_DATA_ONLY'
+            and revision['qualification'] == 'PROVISIONAL'
+            and revision['blocked_campaigns'] == ['addr', 'control']
+            and revision['stop_on_inconclusive'] is True, 'Invalid DATA gate revision')
+    require(revision['evidence_base_commit'] == 'fa2ecb3e344a5a854db222d1dd0f5a2db8fd70e7',
+            'Unexpected DATA evidence base')
+    pilots = [c for c in manifest['cases'] if c['pilot'] and c['campaign'] == 'data']
+    anchors = revision['pilot_anchors']
+    require(len(pilots) == len(anchors) == 2 and [a['case'] for a in anchors] == pilots,
+            'DATA pilot coverage differs')
+    for anchor in anchors:
+        case = anchor['case']
+        result = case_result(case)
+        receipt_path, audit_path = result / 'receipt.json', result / 'audit.json'
+        receipt, audit = read_json(receipt_path), read_json(audit_path)
+        expected = 'PASS' if case['path'].endswith('+1000ps') else 'FAIL'
+        require(anchor['expected_status'] == expected and sha(receipt_path) == anchor['receipt_sha256']
+                and sha(audit_path) == anchor['audit_sha256'] == receipt['artifacts']['audit.json']
+                and receipt['case'] == case and receipt['manifest_sha256'] == sha(MANIFEST)
+                and receipt['status'] == audit['status'] == expected
+                and audit['fixture_valid'] is True and audit['ownership']['isolated'] is True
+                and audit['preflight_sha256'] == manifest['files'][case['path'] + '/preflight.json']
+                and audit['qualification'] == 'PROVISIONAL', 'DATA pilot evidence differs')
+    cases = [c for c in manifest['cases'] if c['campaign'] == 'data']
+    require(len(cases) == 192 and all(c['runner'] == 'phase3_p5_write_data' for c in cases),
+            'DATA campaign identity differs')
+    for case in cases:
+        result = case_result(case)
+        if not result.exists():
+            continue
+        receipt, audit = read_json(result / 'receipt.json'), read_json(result / 'audit.json')
+        require(receipt['case'] == case and receipt['manifest_sha256'] == sha(MANIFEST)
+                and sha(result / 'audit.json') == receipt['artifacts']['audit.json']
+                and set(receipt['artifacts']) == set(ARTIFACTS)
+                and receipt['status'] == audit['status']
+                and audit['qualification'] == 'PROVISIONAL'
+                and audit['preflight_sha256'] == manifest['files'][case['path'] + '/preflight.json']
+                and audit['waveform_sha256'] == receipt['artifacts']['waveform.dat']
+                and audit['log_sha256'] == receipt['artifacts']['ngspice.log'],
+                'DATA receipt identity differs')
+        require(audit['status'] in ('PASS', 'FAIL') and audit['fixture_valid'] is True
+                and audit['ownership']['isolated'] is True,
+                f'DATA fixture needs review: {case["path"]}')
+    pending = [c for c in cases if not case_result(c).exists()]
+    return sorted(pending, key=lambda c: (('TT', 'SS', 'FF').index(Path(c['path']).parts[3]), c['path']))
+
+
+def run_cases(manifest, all_cases, data_only=False):
     require(git('branch', '--show-current', capture=True).strip() == BRANCH, 'Wrong worker branch')
     require(not git('status', '--porcelain', capture=True).strip(), 'Worker checkout has changes; inspect before running')
     git('push', 'origin', f'HEAD:refs/heads/{BRANCH}')
     cases = manifest['cases']
     pilots = [c for c in cases if c['pilot']]
-    queue = pilots + ([c for c in cases if not c['pilot']] if all_cases else [])
+    queue = data_gate(manifest)[:1] if data_only else pilots + ([c for c in cases if not c['pilot']] if all_cases else [])
     for case in queue:
-        if not case['pilot']:
+        if not case['pilot'] and not data_only:
             for pilot in pilots:
                 receipt = read_json(case_result(pilot) / 'receipt.json')
                 require(receipt['status'] != 'INCONCLUSIVE' and
@@ -224,6 +275,8 @@ def run_cases(manifest, all_cases):
         if result.exists():
             require(read_json(result / 'receipt.json')['manifest_sha256'] == sha(MANIFEST), 'Wrong published manifest')
             continue
+        if case['campaign'] == 'data' and (EXCHANGE / 'data_gate_revision_v1.json').exists():
+            require(case in data_gate(manifest), 'DATA case is not eligible')
         source = ROOT / case['path']
         if any((source / name).exists() for name in ARTIFACTS):
             require(all((source / name).is_file() for name in ARTIFACTS[:-1]) and
@@ -286,7 +339,7 @@ def collect(manifest, target):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=('check', 'pilot', 'run', 'collect', 'progress'))
+    parser.add_argument('action', choices=('check', 'pilot', 'run', 'run-data', 'collect', 'progress'))
     parser.add_argument('--target', type=Path)
     args = parser.parse_args()
     manifest = read_json(MANIFEST)
@@ -305,7 +358,7 @@ def main():
             install_inputs(manifest, ROOT)
             check_environment(manifest)
             if args.action != 'check':
-                run_cases(manifest, args.action == 'run')
+                run_cases(manifest, args.action == 'run', data_only=args.action == 'run-data')
 
 
 if __name__ == '__main__':
