@@ -142,3 +142,15 @@ mesma fila com `collect --target ~/projetos/ueletronica/projeto-sram`.
 Os resultados são DIAGNOSTIC_ONLY; o gate oficial continua bloqueado até a
 revisão versionada da campanha, incluindo a validação do fixture de escrita
 para os controles. Nenhum caso oficial é repetido ou promovido por esta fila.
+
+## Supervisor persistente M2
+
+Na máquina física DESKTOP-P4UHIV5, com a fila anterior parada:
+
+```bash
+cd ~/projetos/ueletronica/projeto-sram-worker2
+git pull --ff-only origin integration/phase3-4x8-worker2
+bash tools/phase3_worker2_install_supervisor.sh
+```
+
+O timer systemd de usuário verifica a fila a cada minuto, atualiza a branch por fast-forward somente quando o EDA está livre, preserva o gate de pilotos e publica heartbeat em `supervisor-status.json` a cada 15 minutos ou mudança de estado. Novos diagnósticos versionados precisam estar registrados no supervisor. A campanha selada só prossegue quando o gate original passar. A M1 coleta a evidência independentemente. Para acompanhar localmente, use `journalctl --user -fu sram4x8-worker2.service` ou `python3 tools/phase3_worker2_supervisor.py status`. O WSL precisa permanecer ativo; se Linger=no, habilite `loginctl enable-linger "$USER"` conforme permissões locais. Nenhum serviço é iniciado no checkout coletor da M1.

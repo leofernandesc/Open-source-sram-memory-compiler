@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""M2 automatic queue supervisor. Preserve the sealed pilot gate."""
+import argparse
+import datetime
+import fcntl
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import tempfile
+
+import phase3_worker2 as worker
+
+ROOT=worker.ROOT
+BASE=ROOT/'build/phase3'
+STATE=BASE/'supervisor_4x8'
+HEARTBEAT=worker.EXCHANGE/'supervisor-status.json'
+BRANCH=worker.BRANCH
+QUEUES=(('phase3_worker2_queue.py','diagnostics',('addr-existing','csb-setup2000','addr-omp1','addr-omp4','addr-omp8')),('phase3_worker2_pilot_recovery_queue.py','pilot_recovery_20261206',('addr-negative-precharge','csb-setup1500')),('phase3_worker2_pilot_revision_queue.py','pilot_revision_20261206',('addr1-positive-precharge','addr1-negative-precharge','csb-setup1250')))
+ENV=dict(os.environ,GIT_TERMINAL_PROMPT='0',GCM_INTERACTIVE='never',GCM_GUI_PROMPT='0')
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-4))).isoformat(timespec='seconds')
+
+
+def run(*args,capture=False,timeout=None):
+    return subprocess.run(args,cwd=ROOT,env=ENV,text=True,check=True,stdout=subprocess.PIPE if capture else None,timeout=timeout).stdout
+
+
+def write(path, data):
+    path.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode='w',dir=path.parent,delete=False) as stream:
+        json.dump(data,stream,indent=2,ensure_ascii=False)
+        stream.write('\n')
+        name=stream.name
+    os.replace(name,path)
+
+
+def busy():
+    for name in ('.eco_simulator.lock','.worker2.lock'):
+        with (BASE/name).open('a') as lock:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                return True
+    return any(p.strip() in ('ngspice','magic','netgen') for p in run('ps','-eo','comm',capture=True).splitlines())
+
+
+def snapshot(state, detail=None):
+    manifest=worker.read_json(worker.MANIFEST)
+    counts={'PASS':0,'FAIL':0,'INCONCLUSIVE':0,'PENDING':0}
+    gate=[]
+    for case in manifest['cases']:
+        receipt=worker.case_result(case)/'receipt.json'
+        verdict=worker.read_json(receipt)['status'] if receipt.exists() else 'PENDING'
+        counts[verdict]+=1
+        if case['pilot'] and (verdict in ('INCONCLUSIVE','PENDING') or case['path'].endswith('+1000ps') and verdict!='PASS'):
+            gate.append({'case':case['path'],'status':verdict})
+    diagnostics={job:(worker.read_json(worker.EXCHANGE/family/job/'receipt.json')['status'] if (worker.EXCHANGE/family/job/'receipt.json').exists() else 'PENDING') for _,family,jobs in QUEUES for job in jobs}
+    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'diagnostics':diagnostics,'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
+
+
+def publish(state,detail=None):
+    data=snapshot(state,detail)
+    write(STATE/'status.json',data)
+    previous=worker.read_json(HEARTBEAT) if HEARTBEAT.exists() else {}
+    same=all(previous.get(k)==data[k] for k in data if k!='updated_at')
+    age=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(previous['updated_at'])).total_seconds() if previous else float('inf')
+    if same and age<900:
+        return
+    write(HEARTBEAT,data)
+    relative=str(HEARTBEAT.relative_to(ROOT))
+    run('git','add','--',relative)
+    run('git','commit','--only','-m','status(phase3): worker2 supervisor heartbeat','--',relative)
+    run('git','push','origin',f'HEAD:refs/heads/{BRANCH}',timeout=120)
+
+
+def tick():
+    with (STATE/'scheduler.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        if busy():
+            write(STATE/'status.json',snapshot('WAITING_EDA_LOCK'))
+            return
+        try:
+            worker.require(not run('git','status','--porcelain',capture=True).strip(),'Dirty worker2 checkout; preserve changes')
+            run('git','pull','--ff-only','origin',BRANCH,timeout=120)
+            run('git','push','origin',f'HEAD:refs/heads/{BRANCH}',timeout=120)
+            for script,family,jobs in QUEUES:
+                for job in jobs:
+                    if (worker.EXCHANGE/family/job/'receipt.json').exists():
+                        continue
+                    publish('RUNNING_DIAGNOSTIC',job)
+                    run(sys.executable,'tools/'+script,'run','--jobs',job)
+                    publish('DIAGNOSTIC_COMPLETE',job)
+                    return
+            data=snapshot('IDLE')
+            if data['official_counts']['PENDING'] and not data['pilot_gate_blockers']:
+                publish('RUNNING_OFFICIAL_QUEUE')
+                run(sys.executable,'tools/phase3_worker2.py','run')
+                publish('OFFICIAL_QUEUE_COMPLETE')
+            elif data['pilot_gate_blockers']:
+                publish('BLOCKED_PILOT_GATE','Awaiting reviewed versioned pilot revision; sealed receipts preserved')
+            else:
+                publish('COMPLETE')
+        except Exception as error:
+            write(STATE/'status.json',snapshot('BLOCKED_OPERATIONAL',str(error)))
+            print(str(error),file=sys.stderr)
+            raise
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action',choices=('tick','status','check'))
+    args=parser.parse_args()
+    if args.action=='check':
+        print(json.dumps(snapshot('CHECK_ONLY'),indent=2))
+    else:
+        worker.require(socket.gethostname()=='DESKTOP-P4UHIV5','Wrong M2 host')
+        worker.require(run('git','branch','--show-current',capture=True).strip()==BRANCH,'Wrong M2 branch')
+        STATE.mkdir(parents=True,exist_ok=True)
+        if args.action=='tick':
+            tick()
+        else:
+            print(json.dumps(worker.read_json(STATE/'status.json') if (STATE/'status.json').exists() else snapshot('NOT_STARTED'),indent=2))
