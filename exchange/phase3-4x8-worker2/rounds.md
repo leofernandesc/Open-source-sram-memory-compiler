@@ -12,3 +12,7 @@
 
 - Dois decks TT CSb fall setup ±1000 ps preparados e validados na imagem EDA selada; alteração exclusiva de V_WPAY0–7, precharge 0xC3, restauração da fonte original em 260–260,05 ns. 319 modelos conferidos em cada caso; manifesto original preservado.
 - Nova fila integrada ao supervisor M2. A aprovação diagnóstica exige fixture, ownership e testemunho complementar válidos; sobreposição resulta em FAIL. A simulação e a reauditoria pela M1 seguem pendentes.
+
+## 2026-12-07 — bracket CSb de escrita
+
+- Três diagnósticos TT +1250/+1500/+2000 ps com precharge complementar, preflights validados na imagem selada e 319 modelos por caso. Somente CSb e oito fontes V_WPAY foram alterados. Fila adicional integrada ao supervisor; publicação após conclusão do diagnóstico negativo, confirmada no SHA 6231315a (FAIL_DIAGNOSTIC, fixture e ownership válidos, oito testemunhos de carga). Preservados os pilotos selados, recibos e gate oficial.
