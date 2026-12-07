@@ -10,7 +10,7 @@ import time
 
 import phase3_p5_addr_constraint as runner
 from phase3_p5_addr_legacy_refinement import case_path, plan
-from phase3_p5_addr_refinement_v3 import plan as matrix_plan
+from phase3_p5_addr_refinement_v4 import plan as matrix_plan
 
 
 def main(root: Path, reports: Path, matrix_source: Path, matrix_root: Path,
