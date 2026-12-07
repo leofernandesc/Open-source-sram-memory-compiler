@@ -16,7 +16,7 @@ import phase3_worker2 as worker
 ROOT=worker.ROOT
 BASE=ROOT/'build/phase3'
 STATE=BASE/'supervisor_4x8'
-HEARTBEAT=worker.EXCHANGE/'supervisor-status.json'
+STATUS_BRANCH='integration/phase3-4x8-worker2-status'
 BRANCH=worker.BRANCH
 QUEUES=(('phase3_worker2_queue.py','diagnostics',('addr-existing','csb-setup2000','addr-omp1','addr-omp4','addr-omp8')),('phase3_worker2_pilot_recovery_queue.py','pilot_recovery_20261206',('addr-negative-precharge','csb-setup1500')),('phase3_worker2_pilot_revision_queue.py','pilot_revision_20261206',('addr1-positive-precharge','addr1-negative-precharge','csb-setup1250')))
 ENV=dict(os.environ,GIT_TERMINAL_PROMPT='0',GCM_INTERACTIVE='never',GCM_GUI_PROMPT='0')
@@ -64,18 +64,35 @@ def snapshot(state, detail=None):
 
 
 def publish(state,detail=None):
-    data=snapshot(state,detail)
-    write(STATE/'status.json',data)
-    previous=worker.read_json(HEARTBEAT) if HEARTBEAT.exists() else {}
-    same=all(previous.get(k)==data[k] for k in data if k!='updated_at')
-    age=(datetime.datetime.now(datetime.timezone.utc)-datetime.datetime.fromisoformat(previous['updated_at'])).total_seconds() if previous else float('inf')
-    if same and age<900:
-        return
-    write(HEARTBEAT,data)
-    relative=str(HEARTBEAT.relative_to(ROOT))
-    run('git','add','--',relative)
-    run('git','commit','--only','-m','status(phase3): worker2 supervisor heartbeat','--',relative)
-    run('git','push','origin',f'HEAD:refs/heads/{BRANCH}',timeout=120)
+    write(STATE/'status.json',snapshot(state,detail))
+
+
+def monitor():
+    # Publish a separate status ref so a running evidence queue can keep
+    # committing to its own branch without a concurrent index or HEAD change.
+    previous=worker.read_json(STATE/'status.json') if (STATE/'status.json').exists() else {'state':'NOT_STARTED','detail':None}
+    data=snapshot(previous['state'],previous.get('detail'))
+    data['state_updated_at']=previous.get('updated_at')
+    data['checkout_sha']=run('git','rev-parse','HEAD',capture=True).strip()
+    data['eda_busy']=busy()
+    data['processes']=subprocess.run(['ps','-C','ngspice,magic,netgen','-o','pid,etime,pcpu,rss,comm'],text=True,capture_output=True).stdout
+    data['memory_available_kib']=int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:')))
+    data['cpu_threads']=os.cpu_count()
+    write(STATE/'heartbeat.json',data)
+    def git_input(args, payload):
+        return subprocess.run(['git',*args],input=payload,cwd=ROOT,env=ENV,text=True,check=True,stdout=subprocess.PIPE,timeout=120).stdout.strip()
+    ref='refs/heads/'+STATUS_BRANCH
+    tracking='refs/remotes/origin/'+STATUS_BRANCH
+    remote=run('git','ls-remote','--heads','origin',ref,capture=True,timeout=120).strip()
+    parents=[]
+    if remote:
+        run('git','fetch','--no-tags','origin',ref+':'+tracking,timeout=120)
+        parents=['-p',run('git','rev-parse',tracking,capture=True).strip()]
+    blob=git_input(['hash-object','-w','--stdin'],json.dumps(data,ensure_ascii=False,indent=2)+'\n')
+    tree=git_input(['mktree'],f'100644 blob {blob}\tstatus.json\n')
+    commit=run('git','commit-tree',tree,*parents,'-m','status(phase3): worker2 heartbeat',capture=True).strip()
+    run('git','push','origin',commit+':'+ref,timeout=120)
+    print('Published status',data['updated_at'],commit,flush=True)
 
 
 def tick():
@@ -116,7 +133,7 @@ def tick():
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=('tick','status','check'))
+    parser.add_argument('action',choices=('tick','status','check','monitor'))
     args=parser.parse_args()
     if args.action=='check':
         print(json.dumps(snapshot('CHECK_ONLY'),indent=2))
@@ -126,5 +143,7 @@ if __name__=='__main__':
         STATE.mkdir(parents=True,exist_ok=True)
         if args.action=='tick':
             tick()
+        elif args.action=='monitor':
+            monitor()
         else:
             print(json.dumps(worker.read_json(STATE/'status.json') if (STATE/'status.json').exists() else snapshot('NOT_STARTED'),indent=2))

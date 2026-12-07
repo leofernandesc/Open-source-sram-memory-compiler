@@ -13,6 +13,7 @@ Description=SRAM 4x8 worker2 queue supervisor
 [Service]
 Type=oneshot
 WorkingDirectory=$PWD
+Environment="PATH=$PATH"
 ExecStart=/usr/bin/python3 -u $PWD/tools/phase3_worker2_supervisor.py tick
 TimeoutStartSec=infinity
 EOF
@@ -26,7 +27,27 @@ AccuracySec=5s
 [Install]
 WantedBy=timers.target
 EOF
+cat > "$units/sram4x8-worker2-monitor.service" <<EOF
+[Unit]
+Description=SRAM 4x8 worker2 heartbeat publisher
+[Service]
+Type=oneshot
+WorkingDirectory=$PWD
+Environment="PATH=$PATH"
+ExecStart=/usr/bin/python3 -u $PWD/tools/phase3_worker2_supervisor.py monitor
+TimeoutStartSec=400s
+EOF
+cat > "$units/sram4x8-worker2-monitor.timer" <<'EOF'
+[Unit]
+Description=Publish SRAM worker2 status independently of EDA
+[Timer]
+OnStartupSec=15s
+OnUnitInactiveSec=300s
+AccuracySec=5s
+[Install]
+WantedBy=timers.target
+EOF
 systemctl --user daemon-reload
-systemctl --user enable --now sram4x8-worker2.timer
+systemctl --user enable --now sram4x8-worker2.timer sram4x8-worker2-monitor.timer
 loginctl show-user "$USER" -p Linger
-systemctl --user list-timers sram4x8-worker2.timer --no-pager
+systemctl --user list-timers 'sram4x8-worker2*' --no-pager
