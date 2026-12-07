@@ -49,5 +49,8 @@ WantedBy=timers.target
 EOF
 systemctl --user daemon-reload
 systemctl --user enable --now sram4x8-worker2.timer sram4x8-worker2-monitor.timer
+if ! loginctl enable-linger "$USER"; then
+    echo "Linger unavailable; keep the WSL user session active." >&2
+fi
 loginctl show-user "$USER" -p Linger
 systemctl --user list-timers 'sram4x8-worker2*' --no-pager

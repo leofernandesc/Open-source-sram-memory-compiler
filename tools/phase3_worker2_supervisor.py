@@ -86,7 +86,7 @@ def monitor():
     remote=run('git','ls-remote','--heads','origin',ref,capture=True,timeout=120).strip()
     parents=[]
     if remote:
-        run('git','fetch','--no-tags','origin',ref+':'+tracking,timeout=120)
+        run('git','fetch','--no-tags','--no-write-fetch-head','origin',ref+':'+tracking,timeout=120)
         parents=['-p',run('git','rev-parse',tracking,capture=True).strip()]
     blob=git_input(['hash-object','-w','--stdin'],json.dumps(data,ensure_ascii=False,indent=2)+'\n')
     tree=git_input(['mktree'],f'100644 blob {blob}\tstatus.json\n')
