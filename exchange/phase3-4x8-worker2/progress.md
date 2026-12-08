@@ -1,6 +1,6 @@
 # Worker2 — ledger de resultados SRAM 4×8
 
-Atualizado em 2026-12-07T11:03:57-04:00.
+Atualizado em 2026-12-08T12:44:59-04:00.
 Manifesto SHA256: `4a9c942546b4713bcc22e51e7b389c67c2221bd750f3b5ba8281d1c90b9a93aa`.
 
 Gerado dos recibos locais. O commit e push do caso tornam este ledger visível
@@ -10,9 +10,9 @@ Pendente significa ausência de recibo; não determina se existe simulação ati
 | Família | Total | PASS | FAIL | INCONCLUSIVE | Pendente |
 |---|---:|---:|---:|---:|---:|
 | p5_write_addr_pilot_20261205 | 48 | 0 | 0 | 2 | 46 |
-| p5_write_data_pilot_20261205 | 192 | 2 | 1 | 0 | 189 |
+| p5_write_data_pilot_20261205 | 192 | 2 | 2 | 0 | 188 |
 | p5_control_constraints_20261205 | 144 | 0 | 2 | 0 | 142 |
-| Total | 384 | 2 | 3 | 2 | 377 |
+| Total | 384 | 2 | 4 | 2 | 376 |
 
 ## Recibos
 
@@ -21,6 +21,7 @@ Pendente significa ausência de recibo; não determina se existe simulação ati
 | `build/phase3/p5_write_addr_pilot_20261205/TT/ADDR0_rise_setup_+1000ps` | INCONCLUSIVE | `adbad59f1ff14a462cfc0109e3913b319e50a399c3b6cb967307e942ee711253` |
 | `build/phase3/p5_write_addr_pilot_20261205/TT/ADDR0_rise_setup_-1000ps` | INCONCLUSIVE | `8b74e615c14872bd92bc28c15ff2ace8e1da1b67f5e71d990bac3bb4694af087` |
 | `build/phase3/p5_write_data_pilot_20261205/TT/DATA0_fall_hold_+1000ps` | PASS | `1117973dcadfdfa6bd4b492a79a9e2f921443c6adf05416c94f32f921e8954f3` |
+| `build/phase3/p5_write_data_pilot_20261205/TT/DATA0_fall_hold_-1000ps` | FAIL | `f5a540246b34a3f9beed170ca27867070dbe23267f227adfa6e64e6af0719914` |
 | `build/phase3/p5_write_data_pilot_20261205/TT/DATA0_rise_setup_+1000ps` | PASS | `df2366d9e75c648c2b39b8b4d7ea9b00265dbf0ef4d5a5f021f0ab96b4c092ca` |
 | `build/phase3/p5_write_data_pilot_20261205/TT/DATA0_rise_setup_-1000ps` | FAIL | `5ad40d1a9730ee99c154d8e349b5041b8f1b5092ec5b8ca2daebf303adc5e474` |
 | `build/phase3/p5_control_constraints_20261205/TT/read/CSb_fall_setup_+1000ps` | FAIL | `d7b15054559c3471212d354284ea79d05e5b110515848caecdec45aced1590da` |
