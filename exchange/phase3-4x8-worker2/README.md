@@ -171,3 +171,9 @@ Os casos ADDR e controles continuam bloqueados pelo gate original. Os seis
 recibos existentes, os 384 casos, os modelos, o PEX e os runners selados são
 preservados. Cada caso publicado segue o procedimento de coleta e reauditoria
 independente da M1. P5 PROVISIONAL, NOT_CHARACTERIZED, signoff_achieved=false.
+
+## 2026-12-07 — revisão ADDR com precharge complementar
+
+- Gate versionado `addr_fixture_revision_v1/addr_gate_revision_v1.json` (SHA256 `0e244186e8c05a71427250b7038f21c4427ab77d26cdc27daf951fd94093a3d3`). Quatro âncoras ADDR TT reauditoradas independentemente com os oito witnesses, ADDR0/ADDR1 +1000 ps PASS e −1000 ps FAIL. Os inputs de simulação coincidem byte a byte com a revisão; os recibos históricos mantêm a identidade diagnóstica. O manifesto candidato contém 120 casos de escrita, 48 ADDR e 72 controles, mas o gate autoriza somente os 44 ADDR restantes. O manifesto original e seus recibos continuam intactos.
+- O supervisor alterna um caso DATA selado e um ADDR revisado por tick, sem concorrência EDA; em inconclusivo pausa a respectiva família. `python3 tools/phase3_worker2_addr_revision_queue.py status` mostra os contadores separados. A fila publica recibos provisórios em `addr_fixture_revision_v1/results/`, com SHA da revisão, gate, runner, tentativa, audit, onda, log e witness; a M1 reaudita a onda independentemente.
+- Validação offline: regeneração do manifesto, hashes das quatro âncoras, cinco rejeições de entradas alteradas, duas rejeições de casos históricos já cobertos, preflight do próximo TT/ADDR0_fall_hold_+1000ps na imagem EDA, teste sintético de empacotamento e rejeição de chunk adulterado, pausa em inconclusivo, check do supervisor e coleta de metadados na M1. Teste elétrico da primeira tentativa revisada ainda pendente; controles continuam bloqueados.

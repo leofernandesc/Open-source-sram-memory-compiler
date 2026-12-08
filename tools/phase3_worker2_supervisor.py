@@ -12,6 +12,7 @@ import sys
 import tempfile
 
 import phase3_worker2 as worker
+import phase3_worker2_addr_revision_queue as addr_revision
 
 ROOT=worker.ROOT
 BASE=ROOT/'build/phase3'
@@ -65,8 +66,14 @@ def snapshot(state, detail=None):
     except (OSError, ValueError, KeyError, RuntimeError, TypeError, IndexError) as error:
         data_pending = 0
         data_gate_error = str(error)
+    try:
+        addr_status = addr_revision.status()
+        addr_gate_error = None
+    except (OSError, ValueError, KeyError, RuntimeError, TypeError, IndexError) as error:
+        addr_status = {'revised_pending_eligible': 0}
+        addr_gate_error = str(error)
     diagnostics={job:(worker.read_json(worker.EXCHANGE/family/job/'receipt.json')['status'] if (worker.EXCHANGE/family/job/'receipt.json').exists() else 'PENDING') for _,family,jobs in QUEUES for job in jobs}
-    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'data_pending_eligible':data_pending,'data_gate_error':data_gate_error,'diagnostics':diagnostics,'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
+    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'data_pending_eligible':data_pending,'data_gate_error':data_gate_error,'addr_revision':addr_status,'addr_gate_error':addr_gate_error,'diagnostics':diagnostics,'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
 
 
 def publish(state,detail=None):
@@ -122,8 +129,15 @@ def tick():
                     run(sys.executable,'tools/'+script,'run','--jobs',job)
                     publish('DIAGNOSTIC_COMPLETE',job)
                     return
+            previous=worker.read_json(STATE/'status.json') if (STATE/'status.json').exists() else {}
             data=snapshot('IDLE')
-            if data['official_counts']['PENDING'] and not data['pilot_gate_blockers']:
+            addr_ready=data['addr_revision']['revised_pending_eligible'] > 0
+            data_ready=data['data_pending_eligible'] > 0
+            if addr_ready and (not data_ready or previous.get('state') in ('DATA_CASE_COMPLETE','RUNNING_DATA_QUEUE')):
+                publish('RUNNING_ADDR_REVISION','Versioned revised ADDR gate; one case')
+                run(sys.executable,'tools/phase3_worker2_addr_revision_queue.py','run')
+                publish('ADDR_CASE_COMPLETE')
+            elif data['official_counts']['PENDING'] and not data['pilot_gate_blockers']:
                 publish('RUNNING_OFFICIAL_QUEUE')
                 run(sys.executable,'tools/phase3_worker2.py','run')
                 publish('OFFICIAL_QUEUE_COMPLETE')
