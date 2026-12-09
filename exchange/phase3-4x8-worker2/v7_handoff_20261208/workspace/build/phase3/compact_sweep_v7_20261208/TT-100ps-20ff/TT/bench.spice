@@ -1,0 +1,159 @@
+* Mapped synchronous SRAM with real HD control and all 32 bitcells
+.lib "/opt/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "binding.spice"
+.include "fabric.spice"
+.temp 27
+.options method=gear reltol=1e-4 vabstol=1e-8 iabstol=1e-12
+VSS_SRC VSS 0 0
+VDD_SRC VDD 0 PWL(0 0 1n 1.8)
+.model HOST_SWITCH sw ron=1 roff=1e12 vt=.9 vh=.1
+.model HOST_WEAK_SWITCH sw ron=1k roff=1e12 vt=.9 vh=.1
+.options klu
+V_CLK CLK 0 PWL(0.00000n 0.0 10.00000n 0.0 10.10000n 1.8 20.00000n 1.8 20.10000n 0.0 30.00000n 0.0 30.10000n 1.8 40.00000n 1.8 40.10000n 0.0 50.00000n 0.0 50.10000n 1.8 60.00000n 1.8
++ 60.10000n 0.0 70.00000n 0.0 70.10000n 1.8 80.00000n 1.8 80.10000n 0.0 90.00000n 0.0 90.10000n 1.8 100.00000n 1.8 100.10000n 0.0 110.00000n 0.0 110.10000n 1.8 120.00000n 1.8
++ 120.10000n 0.0 130.00000n 0.0 130.10000n 1.8 140.00000n 1.8 140.10000n 0.0 150.00000n 0.0 150.10000n 1.8 160.00000n 1.8 160.10000n 0.0 170.00000n 0.0 170.10000n 1.8 180.00000n 1.8
++ 180.10000n 0.0 190.00000n 0.0 190.10000n 1.8 200.00000n 1.8 200.10000n 0.0 210.00000n 0.0 210.10000n 1.8 220.00000n 1.8 220.10000n 0.0 230.00000n 0.0 230.10000n 1.8 240.00000n 1.8
++ 240.10000n 0.0 250.00000n 0.0 250.10000n 1.8 260.00000n 1.8 260.10000n 0.0 270.00000n 0.0 270.10000n 1.8 280.00000n 1.8 280.10000n 0.0 290.00000n 0.0 290.10000n 1.8 300.00000n 1.8
++ 300.10000n 0.0 310.00000n 0.0 310.10000n 1.8 320.00000n 1.8 320.10000n 0.0 330.00000n 0.0 330.10000n 1.8 340.00000n 1.8 340.10000n 0.0 350.00000n 0.0 350.10000n 1.8 360.00000n 1.8
++ 360.10000n 0.0 370.00000n 0.0 370.10000n 1.8 380.00000n 1.8 380.10000n 0.0 390.00000n 0.0 390.10000n 1.8 400.00000n 1.8 400.10000n 0.0 410.00000n 0.0 410.10000n 1.8 420.00000n 1.8
++ 420.10000n 0.0 430.00000n 0.0 430.10000n 1.8 440.00000n 1.8 440.10000n 0.0 450.00000n 0.0 450.10000n 1.8 460.00000n 1.8 460.10000n 0.0 470.00000n 0.0 470.10000n 1.8 480.00000n 1.8
++ 480.10000n 0.0 490.00000n 0.0 490.10000n 1.8 500.00000n 1.8 500.10000n 0.0 510.00000n 0.0 510.10000n 1.8 520.00000n 1.8 520.10000n 0.0 530.00000n 0.0 530.10000n 1.8 540.00000n 1.8
++ 540.10000n 0.0 550.00000n 0.0 550.10000n 1.8 560.00000n 1.8 560.10000n 0.0 570.00000n 0.0 570.10000n 1.8 580.00000n 1.8 580.10000n 0.0 590.00000n 0.0 590.10000n 1.8 600.00000n 1.8
++ 600.10000n 0.0 610.00000n 0.0 610.10000n 1.8 620.00000n 1.8 620.10000n 0.0 630.00000n 0.0 630.10000n 1.8 640.00000n 1.8 640.10000n 0.0 650.00000n 0.0 650.10000n 1.8 660.00000n 1.8
++ 660.10000n 0.0 670.00000n 0.0 670.10000n 1.8 680.00000n 1.8 680.10000n 0.0 690.00000n 0.0 690.10000n 1.8 700.00000n 1.8 700.10000n 0.0 710.00000n 0.0 710.10000n 1.8 720.00000n 1.8
++ 720.10000n 0.0 730.00000n 0.0 730.10000n 1.8 740.00000n 1.8 740.10000n 0.0 750.00000n 0.0 750.10000n 1.8 760.00000n 1.8 760.10000n 0.0 770.00000n 0.0 770.10000n 1.8 780.00000n 1.8
++ 780.10000n 0.0 790.00000n 0.0 790.10000n 1.8 800.00000n 1.8 800.10000n 0.0 810.00000n 0.0 810.10000n 1.8 820.00000n 1.8 820.10000n 0.0 830.00000n 0.0 830.10000n 1.8 840.00000n 1.8
++ 840.10000n 0.0 850.00000n 0.0 850.10000n 1.8 860.00000n 1.8 860.10000n 0.0 870.00000n 0.0 870.10000n 1.8 880.00000n 1.8 880.10000n 0.0
++ )
+V_CSb CSb 0 PWL(0.00000n 1.8 25.00000n 1.8 25.05000n 0.0 107.00000n 0.0 107.05000n 1.8 207.00000n 1.8 207.05000n 0.0 312.50000n 0.0 312.55000n 1.8 315.50000n 1.8 315.55000n 0.0 367.00000n 0.0
++ 367.05000n 1.8 405.00000n 1.8 405.05000n 0.0 427.00000n 0.0 427.05000n 1.8 465.00000n 1.8 465.05000n 0.0 487.00000n 0.0 487.05000n 1.8 525.00000n 1.8 525.05000n 0.0 547.00000n 0.0
++ 547.05000n 1.8 585.00000n 1.8 585.05000n 0.0 607.00000n 0.0 607.05000n 1.8 707.00000n 1.8 707.05000n 0.0 812.50000n 0.0 812.55000n 1.8 815.50000n 1.8 815.55000n 0.0 867.00000n 0.0
++ 867.05000n 1.8
++ )
+V_OEb OEb 0 PWL(0.00000n 1.8 207.00000n 1.8 207.05000n 0.0 332.50000n 0.0 332.55000n 1.8 335.50000n 1.8 335.55000n 0.0 367.00000n 0.0 367.05000n 1.8 707.00000n 1.8 707.05000n 0.0 832.50000n 0.0
++ 832.55000n 1.8 835.50000n 1.8 835.55000n 0.0 867.00000n 0.0 867.05000n 1.8
++ )
+V_WEb WEb 0 PWL(0.00000n 1.8 25.00000n 1.8 25.05000n 0.0 107.00000n 0.0 107.05000n 1.8 352.50000n 1.8 352.55000n 0.0 355.50000n 0.0 355.55000n 1.8 405.00000n 1.8 405.05000n 0.0 427.00000n 0.0
++ 427.05000n 1.8 465.00000n 1.8 465.05000n 0.0 487.00000n 0.0 487.05000n 1.8 525.00000n 1.8 525.05000n 0.0 547.00000n 0.0 547.05000n 1.8 585.00000n 1.8 585.05000n 0.0 607.00000n 0.0
++ 607.05000n 1.8 852.50000n 1.8 852.55000n 0.0 855.50000n 0.0 855.55000n 1.8
++ )
+V_ADDR0 ADDR0 0 PWL(0.00000n 0.0 45.00000n 0.0 45.05000n 1.8 65.00000n 1.8 65.05000n 0.0 85.00000n 0.0 85.05000n 1.8 127.00000n 1.8 127.05000n 0.0 147.00000n 0.0 147.05000n 1.8 167.00000n 1.8
++ 167.05000n 0.0 187.00000n 0.0 187.05000n 1.8 227.00000n 1.8 227.05000n 0.0 247.00000n 0.0 247.05000n 1.8 267.00000n 1.8 267.05000n 0.0 287.00000n 0.0 287.05000n 1.8 367.00000n 1.8
++ 367.05000n 0.0 427.00000n 0.0 427.05000n 1.8 487.00000n 1.8 487.05000n 0.0 547.00000n 0.0 547.05000n 1.8 627.00000n 1.8 627.05000n 0.0 647.00000n 0.0 647.05000n 1.8 667.00000n 1.8
++ 667.05000n 0.0 687.00000n 0.0 687.05000n 1.8 727.00000n 1.8 727.05000n 0.0 747.00000n 0.0 747.05000n 1.8 767.00000n 1.8 767.05000n 0.0 787.00000n 0.0 787.05000n 1.8
++ )
+V_ADDR1 ADDR1 0 PWL(0.00000n 0.0 65.00000n 0.0 65.05000n 1.8 127.00000n 1.8 127.05000n 0.0 167.00000n 0.0 167.05000n 1.8 227.00000n 1.8 227.05000n 0.0 267.00000n 0.0 267.05000n 1.8 367.00000n 1.8
++ 367.05000n 0.0 487.00000n 0.0 487.05000n 1.8 627.00000n 1.8 627.05000n 0.0 667.00000n 0.0 667.05000n 1.8 727.00000n 1.8 727.05000n 0.0 767.00000n 0.0 767.05000n 1.8
++ )
+V_HOST_EN HOST_EN 0 PWL(0.00000n 0.0 26.50000n 0.0 26.55000n 1.8 44.00000n 1.8 44.05000n 0.0 46.50000n 0.0 46.55000n 1.8 64.00000n 1.8 64.05000n 0.0 66.50000n 0.0 66.55000n 1.8 84.00000n 1.8
++ 84.05000n 0.0 86.50000n 0.0 86.55000n 1.8 104.00000n 1.8 104.05000n 0.0 406.50000n 0.0 406.55000n 1.8 424.00000n 1.8 424.05000n 0.0 466.50000n 0.0 466.55000n 1.8 484.00000n 1.8
++ 484.05000n 0.0 526.50000n 0.0 526.55000n 1.8 544.00000n 1.8 544.05000n 0.0 586.50000n 0.0 586.55000n 1.8 604.00000n 1.8 604.05000n 0.0
++ )
+V_HOST_WEAK_EN HOST_WEAK_EN 0 PWL(0.00000n 0.0 310.60000n 0.0 310.65000n 1.8 318.50000n 1.8 318.55000n 0.0 330.60000n 0.0 330.65000n 1.8 338.50000n 1.8 338.55000n 0.0 350.60000n 0.0 350.65000n 1.8 358.50000n 1.8
++ 358.55000n 0.0 810.60000n 0.0 810.65000n 1.8 818.50000n 1.8 818.55000n 0.0 830.60000n 0.0 830.65000n 1.8 838.50000n 1.8 838.55000n 0.0 850.60000n 0.0 850.65000n 1.8 858.50000n 1.8
++ 858.55000n 0.0
++ )
+V_HOST0 HOST0 0 PWL(0.00000n 0.0 25.10000n 0.0 25.15000n 1.8 45.10000n 1.8 45.15000n 0.0 65.10000n 0.0 65.15000n 1.8 85.10000n 1.8 85.15000n 0.0 465.10000n 0.0 465.15000n 1.8 525.10000n 1.8
++ 525.15000n 0.0 585.10000n 0.0 585.15000n 1.8
++ )
+V_HOST1 HOST1 0 PWL(0.00000n 0.0 25.10000n 0.0 25.15000n 1.8 45.10000n 1.8 45.15000n 0.0 65.10000n 0.0 65.15000n 1.8 85.10000n 1.8 85.15000n 0.0 465.10000n 0.0 465.15000n 1.8 525.10000n 1.8
++ 525.15000n 0.0 585.10000n 0.0 585.15000n 1.8
++ )
+V_HOST2 HOST2 0 PWL(0.00000n 0.0 25.10000n 0.0 25.15000n 1.8 45.10000n 1.8 45.15000n 0.0 65.10000n 0.0 65.15000n 1.8 85.10000n 1.8 85.15000n 0.0 465.10000n 0.0 465.15000n 1.8 525.10000n 1.8
++ 525.15000n 0.0 585.10000n 0.0 585.15000n 1.8
++ )
+V_HOST3 HOST3 0 PWL(0.00000n 0.0 25.10000n 0.0 25.15000n 1.8 45.10000n 1.8 45.15000n 0.0 65.10000n 0.0 65.15000n 1.8 85.10000n 1.8 85.15000n 0.0 465.10000n 0.0 465.15000n 1.8 525.10000n 1.8
++ 525.15000n 0.0 585.10000n 0.0 585.15000n 1.8
++ )
+V_HOST4 HOST4 0 PWL(0.00000n 0.0 25.10000n 0.0 25.15000n 1.8 45.10000n 1.8 45.15000n 0.0 65.10000n 0.0 65.15000n 1.8 85.10000n 1.8 85.15000n 0.0 465.10000n 0.0 465.15000n 1.8 525.10000n 1.8
++ 525.15000n 0.0 585.10000n 0.0 585.15000n 1.8
++ )
+V_HOST5 HOST5 0 PWL(0.00000n 0.0 25.10000n 0.0 25.15000n 1.8 45.10000n 1.8 45.15000n 0.0 65.10000n 0.0 65.15000n 1.8 85.10000n 1.8 85.15000n 0.0 465.10000n 0.0 465.15000n 1.8 525.10000n 1.8
++ 525.15000n 0.0 585.10000n 0.0 585.15000n 1.8
++ )
+V_HOST6 HOST6 0 PWL(0.00000n 0.0 25.10000n 0.0 25.15000n 1.8 45.10000n 1.8 45.15000n 0.0 65.10000n 0.0 65.15000n 1.8 85.10000n 1.8 85.15000n 0.0 465.10000n 0.0 465.15000n 1.8 525.10000n 1.8
++ 525.15000n 0.0 585.10000n 0.0 585.15000n 1.8
++ )
+V_HOST7 HOST7 0 PWL(0.00000n 0.0 25.10000n 0.0 25.15000n 1.8 45.10000n 1.8 45.15000n 0.0 65.10000n 0.0 65.15000n 1.8 85.10000n 1.8 85.15000n 0.0 465.10000n 0.0 465.15000n 1.8 525.10000n 1.8
++ 525.15000n 0.0 585.10000n 0.0 585.15000n 1.8
++ )
+S_HOST0 METER_HOST0 HOST0 HOST_EN 0 HOST_SWITCH
+v_sense_host0 METER_HOST0 DATA0 0
+V_WPAY0 WEAK0 0 PWL(0.00000n 0.0 310.30000n 0.0 310.35000n 1.8 810.30000n 1.8 810.35000n 0.0
++ )
+S_WEAK0 METER_WEAK0 WEAK0 HOST_WEAK_EN 0 HOST_WEAK_SWITCH
+v_sense_weak0 METER_WEAK0 DATA0 0
+S_HOST1 METER_HOST1 HOST1 HOST_EN 0 HOST_SWITCH
+v_sense_host1 METER_HOST1 DATA1 0
+V_WPAY1 WEAK1 0 PWL(0.00000n 0.0 310.30000n 0.0 310.35000n 1.8 810.30000n 1.8 810.35000n 0.0
++ )
+S_WEAK1 METER_WEAK1 WEAK1 HOST_WEAK_EN 0 HOST_WEAK_SWITCH
+v_sense_weak1 METER_WEAK1 DATA1 0
+S_HOST2 METER_HOST2 HOST2 HOST_EN 0 HOST_SWITCH
+v_sense_host2 METER_HOST2 DATA2 0
+V_WPAY2 WEAK2 0 PWL(0.00000n 0.0 310.30000n 0.0 310.35000n 1.8 810.30000n 1.8 810.35000n 0.0
++ )
+S_WEAK2 METER_WEAK2 WEAK2 HOST_WEAK_EN 0 HOST_WEAK_SWITCH
+v_sense_weak2 METER_WEAK2 DATA2 0
+S_HOST3 METER_HOST3 HOST3 HOST_EN 0 HOST_SWITCH
+v_sense_host3 METER_HOST3 DATA3 0
+V_WPAY3 WEAK3 0 PWL(0.00000n 0.0 310.30000n 0.0 310.35000n 1.8 810.30000n 1.8 810.35000n 0.0
++ )
+S_WEAK3 METER_WEAK3 WEAK3 HOST_WEAK_EN 0 HOST_WEAK_SWITCH
+v_sense_weak3 METER_WEAK3 DATA3 0
+S_HOST4 METER_HOST4 HOST4 HOST_EN 0 HOST_SWITCH
+v_sense_host4 METER_HOST4 DATA4 0
+V_WPAY4 WEAK4 0 PWL(0.00000n 0.0 310.30000n 0.0 310.35000n 1.8 810.30000n 1.8 810.35000n 0.0
++ )
+S_WEAK4 METER_WEAK4 WEAK4 HOST_WEAK_EN 0 HOST_WEAK_SWITCH
+v_sense_weak4 METER_WEAK4 DATA4 0
+S_HOST5 METER_HOST5 HOST5 HOST_EN 0 HOST_SWITCH
+v_sense_host5 METER_HOST5 DATA5 0
+V_WPAY5 WEAK5 0 PWL(0.00000n 0.0 310.30000n 0.0 310.35000n 1.8 810.30000n 1.8 810.35000n 0.0
++ )
+S_WEAK5 METER_WEAK5 WEAK5 HOST_WEAK_EN 0 HOST_WEAK_SWITCH
+v_sense_weak5 METER_WEAK5 DATA5 0
+S_HOST6 METER_HOST6 HOST6 HOST_EN 0 HOST_SWITCH
+v_sense_host6 METER_HOST6 DATA6 0
+V_WPAY6 WEAK6 0 PWL(0.00000n 0.0 310.30000n 0.0 310.35000n 1.8 810.30000n 1.8 810.35000n 0.0
++ )
+S_WEAK6 METER_WEAK6 WEAK6 HOST_WEAK_EN 0 HOST_WEAK_SWITCH
+v_sense_weak6 METER_WEAK6 DATA6 0
+S_HOST7 METER_HOST7 HOST7 HOST_EN 0 HOST_SWITCH
+v_sense_host7 METER_HOST7 DATA7 0
+V_WPAY7 WEAK7 0 PWL(0.00000n 0.0 310.30000n 0.0 310.35000n 1.8 810.30000n 1.8 810.35000n 0.0
++ )
+S_WEAK7 METER_WEAK7 WEAK7 HOST_WEAK_EN 0 HOST_WEAK_SWITCH
+v_sense_weak7 METER_WEAK7 DATA7 0
+C_PHASE3_LOAD0 DATA0 0 20f
+C_PHASE3_LOAD1 DATA1 0 20f
+C_PHASE3_LOAD2 DATA2 0 20f
+C_PHASE3_LOAD3 DATA3 0 20f
+C_PHASE3_LOAD4 DATA4 0 20f
+C_PHASE3_LOAD5 DATA5 0 20f
+C_PHASE3_LOAD6 DATA6 0 20f
+C_PHASE3_LOAD7 DATA7 0 20f
+V_DUT0 DUT_DATA0 DATA0 0
+V_DUT1 DUT_DATA1 DATA1 0
+V_DUT2 DUT_DATA2 DATA2 0
+V_DUT3 DUT_DATA3 DATA3 0
+V_DUT4 DUT_DATA4 DATA4 0
+V_DUT5 DUT_DATA5 DATA5 0
+V_DUT6 DUT_DATA6 DATA6 0
+V_DUT7 DUT_DATA7 DATA7 0
+XDUT ADDR0 ADDR1 CLK CSb DUT_DATA0 DUT_DATA1 DUT_DATA2 DUT_DATA3 DUT_DATA4 DUT_DATA5 DUT_DATA6 DUT_DATA7 OEb VDD VSS WEb sram_4x8_wrapper
+.save v(CLK) v(DATA0) v(DATA1) v(DATA2) v(DATA3) v(DATA4) v(DATA5) v(DATA6) v(DATA7) v(VDD) i(VDD_SRC) v(HOST_EN) i(v_sense_host0) i(v_sense_host1) i(v_sense_host2) i(v_sense_host3) i(v_sense_host4) i(v_sense_host5) i(v_sense_host6) i(v_sense_host7) v(HOST_WEAK_EN) v(CSb) v(OEb) v(WEb) i(v_sense_weak0) i(v_sense_weak1) i(v_sense_weak2) i(v_sense_weak3) i(v_sense_weak4) i(v_sense_weak5) i(v_sense_weak6) i(v_sense_weak7) i(v_dut0) i(v_dut1) i(v_dut2) i(v_dut3) i(v_dut4) i(v_dut5) i(v_dut6) i(v_dut7) v(xdut.pnode5020) v(xdut.pnode5036) v(xdut.pnode5041) v(xdut.pnode5043) v(xdut.pnode5051) v(xdut.pnode5053) v(xdut.pnode5061) v(xdut.pnode5066) v(xdut.pnode5068) v(xdut.pnode5128) v(xdut.pnode5139) v(xdut.pnode5150) v(xdut.pnode5161) v(xdut.pnode5172) v(xdut.pnode5183) v(xdut.pnode5194) v(xdut.pnode5205) v(xdut.pnode5216) v(xdut.pnode5233) v(xdut.pnode5249)
+.save v(xdut.pnode5293) v(xdut.pnode5340) v(xdut.pnode5355) v(xdut.pnode5372) v(xdut.pnode5386) v(xdut.pnode5387) v(xdut.pnode5388) v(xdut.pnode5389) v(xdut.pnode5390) v(xdut.pnode5391) v(xdut.pnode5392) v(xdut.pnode5415) v(xdut.pnode5416) v(xdut.pnode5419) v(xdut.pnode5421) v(xdut.pnode5422) v(xdut.pnode5423) v(xdut.pnode5431) v(xdut.pnode5437) v(xdut.pnode5438) v(xdut.pnode5439) v(xdut.pnode5444) v(xdut.pnode5453) v(xdut.pnode5458) v(xdut.pnode5464) v(xdut.pnode5502) v(xdut.pnode5511) v(xdut.pnode5521) v(xdut.pnode5533) v(xdut.pnode5553) v(xdut.pnode5564) v(xdut.pnode5570) v(xdut.pnode5617) v(xdut.pnode5618) v(xdut.pnode5619) v(xdut.pnode5620) v(xdut.pnode5621) v(xdut.pnode5622) v(xdut.pnode5623) v(xdut.pnode5624) v(xdut.pnode5678) v(xdut.pnode5679) v(xdut.pnode5680) v(xdut.pnode5681) v(xdut.pnode5683) v(xdut.pnode5684) v(xdut.pnode5685) v(xdut.pnode5686) v(xdut.pnode5873) v(xdut.pnode5874) v(xdut.pnode5875) v(xdut.pnode5876) v(xdut.pnode5877) v(xdut.pnode5878) v(xdut.pnode5879) v(xdut.pnode5880) v(xdut.pnode6011) v(xdut.pnode6012) v(xdut.pnode6013) v(xdut.pnode6014)
+.save v(xdut.pnode6016) v(xdut.pnode6017) v(xdut.pnode6018) v(xdut.pnode6019) v(xdut.pnode6153) v(xdut.pnode6154) v(xdut.pnode6155) v(xdut.pnode6156) v(xdut.pnode6157) v(xdut.pnode6158) v(xdut.pnode6159) v(xdut.pnode6160) v(xdut.pnode6219) v(xdut.pnode6220) v(xdut.pnode6221) v(xdut.pnode6222) v(xdut.pnode6223) v(xdut.pnode6224) v(xdut.pnode6225) v(xdut.pnode6226) v(xdut.pnode6360) v(xdut.pnode6361) v(xdut.pnode6362) v(xdut.pnode6363) v(xdut.pnode6365) v(xdut.pnode6366) v(xdut.pnode6367) v(xdut.pnode6368) v(xdut.pnode6424) v(xdut.pnode6425) v(xdut.pnode6426) v(xdut.pnode6427) v(xdut.pnode6428) v(xdut.pnode6429) v(xdut.pnode6430) v(xdut.pnode6431) v(xdut.pnode7012) v(xdut.pnode7037) v(xdut.pnode7062) v(xdut.pnode7087) v(xdut.pnode7756) v(xdut.pnode7761) v(xdut.pnode7767) v(xdut.pnode7772) v(xdut.pnode7778) v(xdut.pnode7783) v(xdut.pnode7789) v(xdut.pnode7794) v(xdut.pnode7852)
+.control
+set num_threads=1
+set noaskquit
+set wr_singlescale
+set wr_vecnames
+set numdgt=15
+tran 10p 884.5n 0 25p
+wrdata waveform.dat v(CLK) v(DATA0) v(DATA1) v(DATA2) v(DATA3) v(DATA4) v(DATA5) v(DATA6) v(DATA7) v(VDD) i(VDD_SRC) v(HOST_EN) i(v_sense_host0) i(v_sense_host1) i(v_sense_host2) i(v_sense_host3) i(v_sense_host4) i(v_sense_host5) i(v_sense_host6) i(v_sense_host7) v(HOST_WEAK_EN) v(CSb) v(OEb) v(WEb) i(v_sense_weak0) i(v_sense_weak1) i(v_sense_weak2) i(v_sense_weak3) i(v_sense_weak4) i(v_sense_weak5) i(v_sense_weak6) i(v_sense_weak7) i(v_dut0) i(v_dut1) i(v_dut2) i(v_dut3) i(v_dut4) i(v_dut5) i(v_dut6) i(v_dut7) v(xdut.pnode5020) v(xdut.pnode5036) v(xdut.pnode5041) v(xdut.pnode5043) v(xdut.pnode5051) v(xdut.pnode5053) v(xdut.pnode5061) v(xdut.pnode5066) v(xdut.pnode5068) v(xdut.pnode5128) v(xdut.pnode5139) v(xdut.pnode5150) v(xdut.pnode5161) v(xdut.pnode5172) v(xdut.pnode5183) v(xdut.pnode5194) v(xdut.pnode5205) v(xdut.pnode5216) v(xdut.pnode5233) v(xdut.pnode5249) v(xdut.pnode5293) v(xdut.pnode5340) v(xdut.pnode5355) v(xdut.pnode5372) v(xdut.pnode5386) v(xdut.pnode5387) v(xdut.pnode5388) v(xdut.pnode5389) v(xdut.pnode5390) v(xdut.pnode5391) v(xdut.pnode5392) v(xdut.pnode5415) v(xdut.pnode5416) v(xdut.pnode5419) v(xdut.pnode5421) v(xdut.pnode5422) v(xdut.pnode5423) v(xdut.pnode5431) v(xdut.pnode5437) v(xdut.pnode5438) v(xdut.pnode5439) v(xdut.pnode5444) v(xdut.pnode5453) v(xdut.pnode5458) v(xdut.pnode5464) v(xdut.pnode5502) v(xdut.pnode5511) v(xdut.pnode5521) v(xdut.pnode5533) v(xdut.pnode5553) v(xdut.pnode5564) v(xdut.pnode5570) v(xdut.pnode5617) v(xdut.pnode5618) v(xdut.pnode5619) v(xdut.pnode5620) v(xdut.pnode5621) v(xdut.pnode5622) v(xdut.pnode5623) v(xdut.pnode5624) v(xdut.pnode5678) v(xdut.pnode5679) v(xdut.pnode5680) v(xdut.pnode5681) v(xdut.pnode5683) v(xdut.pnode5684) v(xdut.pnode5685) v(xdut.pnode5686) v(xdut.pnode5873) v(xdut.pnode5874) v(xdut.pnode5875) v(xdut.pnode5876) v(xdut.pnode5877) v(xdut.pnode5878) v(xdut.pnode5879) v(xdut.pnode5880) v(xdut.pnode6011) v(xdut.pnode6012) v(xdut.pnode6013) v(xdut.pnode6014) v(xdut.pnode6016) v(xdut.pnode6017) v(xdut.pnode6018) v(xdut.pnode6019) v(xdut.pnode6153) v(xdut.pnode6154) v(xdut.pnode6155) v(xdut.pnode6156) v(xdut.pnode6157) v(xdut.pnode6158) v(xdut.pnode6159) v(xdut.pnode6160) v(xdut.pnode6219) v(xdut.pnode6220) v(xdut.pnode6221) v(xdut.pnode6222) v(xdut.pnode6223) v(xdut.pnode6224) v(xdut.pnode6225) v(xdut.pnode6226) v(xdut.pnode6360) v(xdut.pnode6361) v(xdut.pnode6362) v(xdut.pnode6363) v(xdut.pnode6365) v(xdut.pnode6366) v(xdut.pnode6367) v(xdut.pnode6368) v(xdut.pnode6424) v(xdut.pnode6425) v(xdut.pnode6426) v(xdut.pnode6427) v(xdut.pnode6428) v(xdut.pnode6429) v(xdut.pnode6430) v(xdut.pnode6431) v(xdut.pnode7012) v(xdut.pnode7037) v(xdut.pnode7062) v(xdut.pnode7087) v(xdut.pnode7756) v(xdut.pnode7761) v(xdut.pnode7767) v(xdut.pnode7772) v(xdut.pnode7778) v(xdut.pnode7783) v(xdut.pnode7789) v(xdut.pnode7794) v(xdut.pnode7852)
+wrdata currents.dat v(vdd) i(vdd_src)
+quit
+.endc
+.end
