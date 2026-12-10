@@ -1,0 +1,365 @@
+{
+  "cycles": [
+    {
+      "cycle": 0,
+      "kind": "idle",
+      "row": 0,
+      "rise_ns": 10,
+      "fall_ns": 20,
+      "start_ns": 4.5,
+      "end_ns": 24.5,
+      "control_start_ns": 7,
+      "operation": "idle",
+      "initial_contents": [
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "cycle": 1,
+      "kind": "write",
+      "row": 0,
+      "rise_ns": 30,
+      "fall_ns": 40,
+      "start_ns": 24.5,
+      "end_ns": 44.5,
+      "control_start_ns": 25,
+      "operation": "write",
+      "initial_contents": [
+        null,
+        null,
+        null,
+        null
+      ],
+      "expected": 0,
+      "host_enable_ns": 26.5,
+      "host_off_ns": 44,
+      "host_payload_ns": 25.1,
+      "energy_ref": null,
+      "readback_cycle": 6
+    },
+    {
+      "cycle": 2,
+      "kind": "write",
+      "row": 1,
+      "rise_ns": 50,
+      "fall_ns": 60,
+      "start_ns": 44.5,
+      "end_ns": 64.5,
+      "control_start_ns": 45,
+      "operation": "write",
+      "initial_contents": [
+        0,
+        null,
+        null,
+        null
+      ],
+      "expected": 255,
+      "host_enable_ns": 46.5,
+      "host_off_ns": 64,
+      "host_payload_ns": 45.1,
+      "energy_ref": null,
+      "readback_cycle": 13
+    },
+    {
+      "cycle": 3,
+      "kind": "write",
+      "row": 2,
+      "rise_ns": 70,
+      "fall_ns": 80,
+      "start_ns": 64.5,
+      "end_ns": 84.5,
+      "control_start_ns": 65,
+      "operation": "write",
+      "initial_contents": [
+        0,
+        255,
+        null,
+        null
+      ],
+      "expected": 255,
+      "host_enable_ns": 66.5,
+      "host_off_ns": 84,
+      "host_payload_ns": 65.1,
+      "energy_ref": null,
+      "readback_cycle": 11
+    },
+    {
+      "cycle": 4,
+      "kind": "write",
+      "row": 3,
+      "rise_ns": 90,
+      "fall_ns": 100,
+      "start_ns": 84.5,
+      "end_ns": 104.5,
+      "control_start_ns": 85,
+      "operation": "write",
+      "initial_contents": [
+        0,
+        255,
+        255,
+        null
+      ],
+      "expected": 0,
+      "host_enable_ns": 86.5,
+      "host_off_ns": 104,
+      "host_payload_ns": 85.1,
+      "energy_ref": null,
+      "readback_cycle": 10
+    },
+    {
+      "cycle": 5,
+      "kind": "prime",
+      "row": 1,
+      "rise_ns": 110,
+      "fall_ns": 120,
+      "start_ns": 104.5,
+      "end_ns": 124.5,
+      "control_start_ns": 107,
+      "operation": "read",
+      "initial_contents": [
+        0,
+        255,
+        255,
+        0
+      ],
+      "expected": 255,
+      "calibration": {
+        "weak_on_ns": 125
+      }
+    },
+    {
+      "cycle": 6,
+      "kind": "read",
+      "row": 0,
+      "rise_ns": 130,
+      "fall_ns": 140,
+      "start_ns": 124.5,
+      "end_ns": 144.5,
+      "control_start_ns": 127,
+      "operation": "read",
+      "initial_contents": [
+        0,
+        255,
+        255,
+        0
+      ],
+      "expected": 0,
+      "calibration": {
+        "weak_on_ns": 145
+      },
+      "previous_word": 255,
+      "write_cycle": 1,
+      "energy_ref": null
+    },
+    {
+      "cycle": 7,
+      "kind": "write",
+      "row": 0,
+      "rise_ns": 150,
+      "fall_ns": 160,
+      "start_ns": 144.5,
+      "end_ns": 164.5,
+      "control_start_ns": 145,
+      "operation": "write",
+      "initial_contents": [
+        0,
+        255,
+        255,
+        0
+      ],
+      "expected": 255,
+      "host_enable_ns": 146.5,
+      "host_off_ns": 164,
+      "host_payload_ns": 145.1,
+      "energy_ref": null,
+      "readback_cycle": 9
+    },
+    {
+      "cycle": 8,
+      "kind": "prime",
+      "row": 3,
+      "rise_ns": 170,
+      "fall_ns": 180,
+      "start_ns": 164.5,
+      "end_ns": 184.5,
+      "control_start_ns": 167,
+      "operation": "read",
+      "initial_contents": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "expected": 0,
+      "calibration": {
+        "weak_on_ns": 185
+      }
+    },
+    {
+      "cycle": 9,
+      "kind": "read",
+      "row": 0,
+      "rise_ns": 190,
+      "fall_ns": 200,
+      "start_ns": 184.5,
+      "end_ns": 204.5,
+      "control_start_ns": 187,
+      "operation": "read",
+      "initial_contents": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "expected": 255,
+      "calibration": {
+        "weak_on_ns": 205
+      },
+      "previous_word": 0,
+      "write_cycle": 7,
+      "energy_ref": null
+    },
+    {
+      "cycle": 10,
+      "kind": "read",
+      "row": 3,
+      "rise_ns": 210,
+      "fall_ns": 220,
+      "start_ns": 204.5,
+      "end_ns": 224.5,
+      "control_start_ns": 207,
+      "operation": "read",
+      "initial_contents": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "expected": 0,
+      "calibration": {
+        "weak_on_ns": 225
+      },
+      "previous_word": 255,
+      "write_cycle": 4,
+      "energy_ref": null
+    },
+    {
+      "cycle": 11,
+      "kind": "read",
+      "row": 2,
+      "rise_ns": 230,
+      "fall_ns": 240,
+      "start_ns": 224.5,
+      "end_ns": 244.5,
+      "control_start_ns": 227,
+      "operation": "read",
+      "initial_contents": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "expected": 255,
+      "calibration": {
+        "weak_on_ns": 245
+      },
+      "previous_word": 0,
+      "write_cycle": 3,
+      "energy_ref": null
+    },
+    {
+      "cycle": 12,
+      "kind": "read",
+      "row": 3,
+      "rise_ns": 250,
+      "fall_ns": 260,
+      "start_ns": 244.5,
+      "end_ns": 264.5,
+      "control_start_ns": 247,
+      "operation": "read",
+      "initial_contents": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "expected": 0,
+      "calibration": {
+        "weak_on_ns": 265
+      },
+      "previous_word": 255,
+      "write_cycle": 4,
+      "energy_ref": null
+    },
+    {
+      "cycle": 13,
+      "kind": "read",
+      "row": 1,
+      "rise_ns": 270,
+      "fall_ns": 280,
+      "start_ns": 264.5,
+      "end_ns": 284.5,
+      "control_start_ns": 267,
+      "operation": "read",
+      "initial_contents": [
+        255,
+        255,
+        255,
+        0
+      ],
+      "expected": 255,
+      "calibration": {
+        "weak_on_ns": 285
+      },
+      "previous_word": 0,
+      "write_cycle": 2,
+      "energy_ref": null
+    },
+    {
+      "cycle": 14,
+      "kind": "idle",
+      "row": 1,
+      "rise_ns": 290,
+      "fall_ns": 300,
+      "start_ns": 284.5,
+      "end_ns": 304.5,
+      "control_start_ns": 287,
+      "operation": "idle",
+      "initial_contents": [
+        255,
+        255,
+        255,
+        0
+      ]
+    }
+  ],
+  "stop_ns": 305.5,
+  "conditions": {
+    "vdd_v": 1.8,
+    "temp_c": 27,
+    "period_ns": 20,
+    "duty_cycle": 0.5,
+    "slew_ps": 50,
+    "load_ff": 10
+  },
+  "clock_slew_ps": 50,
+  "target_cycle": 7,
+  "target_bit": 0,
+  "expected_target_word": 255,
+  "previous_target_word": 0,
+  "timing_reference": "Measured public DATA0 50% crossing relative to public CLK rising 50%; source offset is only programmed stimulus.",
+  "programmed_host0_offset_ps": -4000,
+  "required_witnesses": [
+    "public DATA0/CLK 50% crossings and 20/80% slew",
+    "previous row0=0 readback",
+    "target row0=255 readback",
+    "other three rows unchanged",
+    "selected WL and mode/address",
+    "DIN versus WE20 and retention",
+    "host and SRAM ownership",
+    "read capture and recovery"
+  ]
+}
