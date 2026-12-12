@@ -1,0 +1,91 @@
+--- solver.c
++++ solver.c
+@@ -11,6 +11,7 @@
+     int n, nnz;
+     int *ap, *ai, *row, *col, *map;
+     double *values, *row_scale, *scaled_rhs;
++    long double *residual, *denominator;
+     int *drow, *dcol;
+     double *dvalues, *db, *dx;
+     cudssHandle_t handle;
+@@ -33,7 +34,7 @@
+     if (state.config) cudssConfigDestroy(state.config);
+     if (state.handle) cudssDestroy(state.handle);
+     cudaFree(state.drow); cudaFree(state.dcol); cudaFree(state.dvalues); cudaFree(state.db); cudaFree(state.dx);
+-    free(state.ap); free(state.ai); free(state.row); free(state.col); free(state.map); free(state.values); free(state.row_scale); free(state.scaled_rhs);
++    free(state.ap); free(state.ai); free(state.row); free(state.col); free(state.map); free(state.values); free(state.row_scale); free(state.scaled_rhs); free(state.residual); free(state.denominator);
+     memset(&state, 0, sizeof(state));
+ }
+ 
+@@ -46,8 +47,10 @@
+     state.row = calloc(n + 1, sizeof(int)); state.col = malloc(nnz * sizeof(int));
+     state.map = malloc(nnz * sizeof(int)); state.values = malloc(nnz * sizeof(double));
+     state.row_scale = malloc(n * sizeof(double)); state.scaled_rhs = malloc(n * sizeof(double));
++    state.residual = malloc(n * sizeof(long double));
++    state.denominator = malloc(n * sizeof(long double));
+     cursor = malloc(n * sizeof(int));
+-    if (!state.ap || !state.ai || !state.row || !state.col || !state.map || !state.values || !state.row_scale || !state.scaled_rhs || !cursor) goto fail;
++    if (!state.ap || !state.ai || !state.row || !state.col || !state.map || !state.values || !state.row_scale || !state.scaled_rhs || !state.residual || !state.denominator || !cursor) goto fail;
+     memcpy(state.ap, ap, (n + 1) * sizeof(int)); memcpy(state.ai, ai, nnz * sizeof(int));
+     for (int k = 0; k < nnz; ++k) {
+         if (ai[k] < 0 || ai[k] >= n) goto fail;
+@@ -96,6 +99,36 @@
+     return 0;
+ fail:
+     free(cursor); release(); return 1;
++}
++
++/* Evaluate the unscaled original equation in extended precision.
++ * ngspice independently enforces the same acceptance limit. */
++static long double backward_error(int n, const int *ap, const int *ai,
++                                  const double *ax, const double *b, const double *x) {
++    for (int i = 0; i < n; ++i) {
++        if (!isfinite(x[i]) || !isfinite(b[i])) return INFINITY;
++        state.residual[i] = -(long double)b[i];
++        state.denominator[i] = fabsl((long double)b[i]);
++    }
++    for (int j = 0; j < n; ++j) {
++        for (int k = ap[j]; k < ap[j+1]; ++k) {
++            long double product = (long double)ax[k] * (long double)x[j];
++            state.residual[ai[k]] += product;
++            state.denominator[ai[k]] += fabsl(product);
++        }
++    }
++    long double worst = 0;
++    for (int i = 0; i < n; ++i) {
++        long double r = fabsl(state.residual[i]);
++        long double d = state.denominator[i];
++        if (!isfinite(r) || !isfinite(d)) return INFINITY;
++        if (d == 0) {
++            if (r != 0) return INFINITY;
++        } else {
++            worst = fmaxl(worst, r / d);
++        }
++    }
++    return worst;
+ }
+ 
+ static int solve(int n, const int *ap, const int *ai, const double *ax, const double *b, double *x, int force_factor) {
+@@ -135,8 +168,20 @@
+     DSS(cudssDataGet(state.handle, state.data, CUDSS_DATA_INFO, &info, sizeof(info), &written));
+     if (info) { fprintf(stderr, "SRAM_CUDSS factorization info=%d\n", info); goto fail; }
+     clock_gettime(CLOCK_MONOTONIC, &factored);
+-    DSS(cudssExecute(state.handle, CUDSS_PHASE_SOLVE, state.config, state.data, state.A, state.X, state.B));
+-    CUDA(cudaMemcpy(x, state.dx, n*sizeof(double), cudaMemcpyDeviceToHost));
++    /* Start with one refinement step; escalate on the same factors.
++     * A forced factorization starts at the more conservative IR=4. */
++    const int refinements[] = {1, 2, 4};
++    int first = force_factor ? 2 : 0;
++    for (int step = first; step < 3; ++step) {
++        int refinement = refinements[step];
++        DSS(cudssConfigSet(state.config, CUDSS_CONFIG_IR_N_STEPS, &refinement, sizeof(refinement)));
++        DSS(cudssExecute(state.handle, CUDSS_PHASE_SOLVE, state.config, state.data, state.A, state.X, state.B));
++        CUDA(cudaMemcpy(x, state.dx, n*sizeof(double), cudaMemcpyDeviceToHost));
++        long double error = backward_error(n, ap, ai, ax, b, x);
++        fprintf(stderr, "ADAPTIVE solve=%lu force=%d IR=%d error=%.17Lg\n",
++                state.solves, force_factor, refinement, error);
++        if (error <= 1e-10L) break;
++    }
+     clock_gettime(CLOCK_MONOTONIC, &downloaded);
+     fprintf(stderr, "PROFILE solve=%lu phase=%d prepare_s=%.9f factor_s=%.9f solve_copy_s=%.9f\n", state.solves, (int)phase, (uploaded.tv_sec-start.tv_sec)+(uploaded.tv_nsec-start.tv_nsec)*1e-9, (factored.tv_sec-uploaded.tv_sec)+(factored.tv_nsec-uploaded.tv_nsec)*1e-9, (downloaded.tv_sec-factored.tv_sec)+(downloaded.tv_nsec-factored.tv_nsec)*1e-9);
+     for (int i=0; i<n; ++i) if (!isfinite(x[i])) goto fail;
