@@ -17,6 +17,7 @@ import phase3_worker2_v7_queue as v7
 import phase3_worker2_v7_a1_reproduction_queue as a1_reproduction
 import phase3_worker2_v7_a2_ff_queue as a2_ff
 import phase3_worker2_v7_a2_ff_bracket500_queue as a2_ff_mid
+import phase3_worker2_v7_a2_ff_bracket250_queue as a2_ff_mid250
 
 ROOT=worker.ROOT
 BASE=ROOT/'build/phase3'
@@ -77,7 +78,7 @@ def snapshot(state, detail=None):
         addr_status = {'revised_pending_eligible': 0}
         addr_gate_error = str(error)
     diagnostics={job:(worker.read_json(worker.EXCHANGE/family/job/'receipt.json')['status'] if (worker.EXCHANGE/family/job/'receipt.json').exists() else 'PENDING') for _,family,jobs in QUEUES for job in jobs}
-    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'data_pending_eligible':data_pending,'data_gate_error':data_gate_error,'addr_revision':addr_status,'addr_gate_error':addr_gate_error,'diagnostics':diagnostics,'v7_tt':v7.status() if v7.BUNDLE.exists() else {},'v7_a1_reproduction':a1_reproduction.status() if a1_reproduction.BUNDLE.exists() else {},'v7_a2_ff':a2_ff.status() if a2_ff.BUNDLE.exists() else {},'v7_a2_ff_bracket500':a2_ff_mid.status() if a2_ff_mid.BUNDLE.exists() else {},'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
+    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'data_pending_eligible':data_pending,'data_gate_error':data_gate_error,'addr_revision':addr_status,'addr_gate_error':addr_gate_error,'diagnostics':diagnostics,'v7_tt':v7.status() if v7.BUNDLE.exists() else {},'v7_a1_reproduction':a1_reproduction.status() if a1_reproduction.BUNDLE.exists() else {},'v7_a2_ff':a2_ff.status() if a2_ff.BUNDLE.exists() else {},'v7_a2_ff_bracket500':a2_ff_mid.status() if a2_ff_mid.BUNDLE.exists() else {},'v7_a2_ff_bracket250':a2_ff_mid250.status() if a2_ff_mid250.BUNDLE.exists() else {},'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
 
 
 def publish(state,detail=None):
@@ -142,6 +143,10 @@ def tick():
                     publish('RUNNING_V7_A2_FF_BRACKET500', 'DATA0 rise setup FF midpoint +500 ps')
                     run(sys.executable, 'tools/phase3_worker2_v7_a2_ff_bracket500_queue.py', 'run')
                     publish('V7_A2_FF_BRACKET500_COMPLETE')
+                elif a2_ff_mid250.BUNDLE.exists() and any(state == 'PENDING' for state in a2_ff_mid250.status().values()):
+                    publish('RUNNING_V7_A2_FF_BRACKET250', 'DATA0 rise setup FF midpoint +250 ps')
+                    run(sys.executable, 'tools/phase3_worker2_v7_a2_ff_bracket250_queue.py', 'run')
+                    publish('V7_A2_FF_BRACKET250_COMPLETE')
                 elif a2_ff.BUNDLE.exists():
                     publish('V7_A2_FF_COMPLETE', 'Awaiting audited next allocation')
                 else:
