@@ -2,17 +2,1254 @@
 
 **Objetivo ativo:** concluir integralmente a Fase 3 da SRAM 4×8, com duas máquinas físicas trabalhando em paralelo. A expansão 8×8/16×8/32×8 fica preservada para a etapa seguinte; o fechamento 4×8 não encerra automaticamente o Marco 3 geral da proposta.
 
-**Última rodada:** 2026-12-06T22:29:39-04:00 (Manaus). P5 `PROVISIONAL`, P10 `INCOMPLETE`, `electrical_qualification=NOT_CHARACTERIZED`, `signoff_achieved=false`.
+**Última rodada em Manaus** — 2026-12-12T17:37:14-04:00. Consolidação dos resultados v7 e despacho CPU M1, CPU M2 e GPU M1. P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`.
+
+## Despacho dos três workers até o aceite — 12/12/2026
+
+Os três workers compartilham **dois hosts**. Cada CPU conduz uma fila elétrica independente. Um ensaio SPICE na RTX 3060 da M1 ocupa o mesmo lock da CPU M1. O paralelismo útil na M1 ocorre quando a GPU analisa dados já selados e há memória e I/O disponíveis. O plano abaixo define o trabalho a preparar e os critérios para admiti-lo. Os timers atuais só executam lotes que os respectivos supervisores reconhecem.
+
+| Worker | Estado observado em Manaus | Próximo lote e condição de saída |
+|---|---|---|
+| CPU M1, `DESKTOP-FQDJ09B`, HEAD `59657c9f` | 17:35, A3 SS 10/10 ns PASS; 8/10 em execução (PID 900092, ~33,8% do horizonte SPICE). A2 hold SS DATA0/fall largura 31 ps, setup TT/SS 32/31 ps. | Auditar 8/10; após PASS, 10/8 e 8/8 ns. Expandir A2/A3/A4/A6 conforme matriz de cobertura. |
+| CPU M2, `DESKTOP-P4UHIV5`, HEAD `8a841ea7` | Heartbeat 17:32:47: `V7_A2_FF_COMPLETE`, EDA livre; +125 PASS e +250 FAIL reauditorados na M1. | Preparar +187 ps (proposto, ainda não alocado) e refinar até ≤50 ps; depois lotes disjuntos de timing. |
+| GPU RTX 3060 Laptop na M1 | 17:35, utilização 0%, 0/6144 MiB. CPU/GPU = 0,809×, equivalência inconclusiva; peso elétrico oficial zero. | Pós-processamento FP64 opcional de ondas seladas: comparar cruzamentos, vereditos, transição ausente e `ALREADY_VALID` com CPU; registrar hashes, erro e tempo incluindo transferências. Usar CPU até validar equivalência e ganho. |
+
+**Hold SS revisado e delimitado.** O observador revisado distingue violações elétricas válidas de fixture inconclusiva. DATA0/fall +31 ps FAIL e +62 ps PASS delimitam 31,000054 ps; preservar +2000/+250 ps PASS. Expandir pinos/bordas/corners e validar interação setup/hold. Em FF, usar setup efetivamente medido e interromper em caso inconclusivo ou não monotônico.
+
+### Sequência de execução e transferência de evidências
+
+| Etapa | CPU M1 | CPU M2 | GPU / evidência para avançar |
+|---|---|---|---|
+| 1. Congelar domínio e identidade (G0/A0) | Danilo e André vinculam GDS, DRC/LVS, PEX, binding, lógica e regressão funcional v7. Equipe registra pinos, bordas, V/T, slews, cargas, modos e critérios da seção 2. | Reconferir heartbeat, SHA, pausa/locks e identidade do pacote ao admitir o próximo FF. | Qualificar pós-processamento sobre ondas existentes. Diagnósticos dos dois CPUs podem avançar antes da decisão formal de domínio. |
+| 2. Fechar timing (A1–A4/A6) | Após piloto de hold, gerar inventário por arco e condição. Cobrir hold/setup disjuntos, período, pulsos, turnaround e primeiro acesso conforme contrato. Reaproveitar 27/27 de A1. | Após FF, receber lotes nominados de A2 por pino/borda/corner; em seguida A3 ou A6 preparados. Cada caso tem um único dono no manifesto. | Se o replay passar, produzir conferência derivada de cruzamentos e cobertura por bit. Divergência retorna ao observador CPU. Saída da etapa é a matriz exigida com limites, incertezas e recibos. |
+| 3. Fechar potência e SNM (A5/S1/S2, em paralelo à etapa 2 quando houver slot) | Aprovar estabilidade da janela estática, energia por operação e capacitância efetiva por pino. Ícaro/André validam método Hold/Read, população e seeds. | Com método aceito, executar partição disjunta de seeds ou lotes de capacitância. Preservar tentativas inválidas no denominador pertinente e conferir duplicatas na coleta. | Histograma/estatística derivados das amostras seladas se o cálculo for validado contra CPU. Saída é o relatório por modo e população com N≥200 conforme escopo, distribuições, inválidas e hashes. |
+| 4. Agregar e validar (B/L) | Leonardo e Danilo reconciliam requisitos e recibos, geram .lib por corner, inspecionam arcos, unidades e condições em OpenSTA. | Executar pontos SPICE independentes de tabela/interpolação. Classificar divergências contra tolerâncias congeladas em G0. | Fechar auditoria derivada. Falta de métrica, identidade divergente ou arco obrigatório ausente devolve o lote ao dono. |
+| 5. Reproduzir e aceitar (P10) | Montar pacote, relatório e índice por requisito/dimensão/corner. Submeter timing, potência, SNM/MC e Liberty a revisão e aceite. | Outro integrante restaura o pacote em checkout limpo, reproduz vistas, análises e amostras acordadas, registra SHA, comandos e resultado. | Arquivar versões e hashes dos resultados derivados usados. Encerrar após reprodução e aceite datado da equipe. |
+
+**Ciclo por lote.** Na M1 consultar `python3 tools/phase3_4x8_supervisor.py status`, `lslocks` e o marcador de pausa. Para a M2 consultar `git fetch origin integration/phase3-4x8-worker2-status` e `git show FETCH_HEAD:status.json`; no host, confirmar `systemctl --user status sram4x8-worker2.timer` e `ps -C ngspice -o pid,etime,pcpu,args`. Registrar manifesto e proprietário, validar entradas, controles negativos e destino livre, admitir no supervisor do host, acompanhar tentativa e código de saída, conferir hashes e reproduzir o observador. Em interrupção, arquivar a tentativa e corrigir a causa em revisão nova antes de reabrir o caso. Se o heartbeat envelhecer, manter a reserva da M2 e avançar trabalho disjunto na M1. Atualizar os seis documentos a cada rodada. Para a GPU, novo ensaio pesado exige hipótese de correção, comparação CPU pareada e slot exclusivo livre na M1.
+
+**Evidência conferida em 12/12.** Mantidos os 40 hashes da revisão anterior dos dez casos hold/setup/estática, A1 e SNM da seção 3.2. Nesta consolidação, reconferidos os quatro hashes A3 SS 10/10 e as observações FF +125/+250 vinculadas aos recibos independentes; hold SS bracket, manifesto/admissão A3 e recibos abaixo identificados. Estática estendida mantém deriva 4,954% TT, 6,235% SS e 1,025% FF, sem tolerância formal aprovada.
+
+## Consolidação vigente — 12/12/2026, 17h35 Manaus
+
+- Identidade: `candidate_480_v7`, PEX SHA256 `ecafcaf4c4d48e28811e95988f4ba6e9638e6c3c9340f49c01963336b2b481e9`. V6 arquivada; 368 casos não executados cancelados para agendamento. OMP8 M1 qualificado (1,184×).
+- M1 (`DESKTOP-FQDJ09B`, `59657c9f`): A1 consolidada 27/27 condições, 7.884 medidas. A2 DATA0/rise/setup TT 218 PASS/250 FAIL (32 ps), SS 281 PASS/312 FAIL (31 ps); hold SS DATA0/fall +31 FAIL/+62 PASS (31,000054 ps de largura, valores efetivos 31,027303/62,027357 ps). A revisão do observador distinguiu FAIL elétrico de caso inconclusivo e preservou +2000/+250 ps PASS. Os limites são pilotos provisórios, não tabelas de todos os pinos.
+- A3 M1: fila SS admitida com quatro combinações high/low 10/10, 8/10, 10/8 e 8/8 ns (50, 55,56, 55,56 e 62,5 MHz). 10/10 PASS em 1.401,741 s, exit 0, 319 modelos, sete gates verdadeiros (clock, ausência de IC artificial, endereço/modo/WL, protocolo, retenção, leituras e readback). Hashes de simulação, preflight, waveform e correntes reconferidos nesta consolidação. Controle negativo de clock ausente/múltiplo rejeitado; referência SS -1000 ps rejeitada por corrente DATA0 de 1.305,5 µA, sem relaxar limiares. Às 17:35, 8/10 em execução, ngspice PID 900092, supervisor PID 899879 com locks EDA/scheduler; progresso nativo ~93,23/275,5 ns (~33,8%), dois casos seguintes aguardando. Quatro timers ativos; RAM disponível ~6,8 GiB, disco 738 GiB livres; GPU 0%, 0/6144 MiB. A3 diagnóstico; Fmax/tHIGH/tLOW ainda não qualificados.
+- M2 (`DESKTOP-P4UHIV5`): heartbeat 17:32:47, coletado 17:34:38, SHA `8a841ea7cc877d4d5166484a00fdfe25dc71dbe9`, `V7_A2_FF_COMPLETE`, EDA livre no heartbeat. Setup FF DATA0/rise +250 FAIL (setup efetivo -250,036264 ps, 1.775,055 s) e +125 PASS (-125,036403 ps, 1.775,958 s), ambos coletados e reauditorados na M1; largura 124.999861 ps. Próximo ponto proposto +187 ps, ainda sem nova alocação/publicação; refinar até ≤50 ps, preservar propriedade M2, validar fixture, observador e monotonicidade. Não é necessário reiniciar os casos concluídos.
+- A5: estática estendida 270–310 ns TT/SS/FF 0,073810/0,066968/0,342318 µW, variação 4,954/6,235/1,025%; estabilidade e estados/capacitância/energia ainda sujeitos a aceite. SNM 18/18 convergentes, malha 0,5 mV, diagnóstico; população MC v7 N≥200 pendente. GPU RTX 3060 permanece opcional para pós-processamento validado; razão CPU/GPU 0,809×, equivalência inconclusiva, peso oficial zero.
+- Próxima sequência: concluir/auditar A3 SS e avançar A2/A3/A4/A6 disjuntos; M2 refinar FF e receber próximos lotes; em paralelo reconciliar G0/A0, A5 e método SNM; completar S2, B, Liberty/OpenSTA comparada com SPICE, pacote P10 reproduzido em checkout limpo e aceite formal. Marco 3 integral requer 8×8 e 32×8: 8×8 102/102 ciclos e 24/24 ownership auditados, caracterização pendente; 32×8 verificar/corrigir leitura da linha 31 (esperado 0xDC, observado 0x37) antes da caracterização. 16×8 integra vistas do M4.
+- P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`. Marcos 14/12 e 19/12 em risco técnico, sem ETA integral validada. Consolidação documental local; não inicia EDA adicional nem publica alocação.
+
+## Rodada 2026-12-11T16:35:11-04:00 — piloto Hold v7 SS 2/2 PASS diagnóstico
+
+- M1 `DESKTOP-FQDJ09B`, `integration/phase3-danilo-ss`, HEAD `59657c9f1ca35710e45bb9aa64d598a7d41b5e63`. Casos `SS-DATA0-fall-hold-+2000ps` e `+250ps` concluídos com ngspice returncode 0, 319 modelos por caso, horizonte 305,5 ns e auditoria `PASS`. Hold efetivo 2000,027613 ps e 250,027419 ps; preflight/recibo/onda conferidos. Observações SHA256 `9b9c867eb18e2b9e4a4247f2b06f038ae779e697608cf844e1e339cd2e464b59` e `10053482abbf0fa87cb2ec5dbfb1bb907e85854ae1e20db87841af4be886807a`. Recibos em `build/phase3/v7_a2_data0_hold_ss_20261211/`.
+- Acompanhador executou +250 ps apenas após PASS da âncora +2000 ps; `followup-status.json` registra `FOLLOWUP_EXIT` retorno 0. Às 16:34 Manaus sem ngspice nem lock EDA ocupado. Os dois PASS provam somente esses estímulos diagnósticos; nenhum FAIL válido foi observado, então limite de hold está censurado e tH_DIN público permanece `NOT_CHARACTERIZED`. Próximo: revisar observador e controles negativos, preparar pontos mais próximos da borda com busca limitada e definir resolução/critério; expandir bits/pinos/corners conforme G0.
+- M2 último heartbeat 04:03:07, antigo; estado vivo não confirmado. P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`. Evidência local, sem commit/push.
+
+## Rodada 2026-12-11T15:34:40-04:00 — piloto Hold v7 SS admitido e em execução
+
+- M1 `DESKTOP-FQDJ09B`, branch `integration/phase3-danilo-ss`, HEAD `59657c9f1ca35710e45bb9aa64d598a7d41b5e63`; sem pausa, EDA livre antes da admissão. Novo piloto isolado `tools/phase3_4x8_v7_hold_pilot.py`, observador `tools/phase3_4x8_v7_hold_observer.py` e fila `tools/phase3_4x8_v7_hold_queue.py`. Manifesto `build/phase3/v7_a2_data0_hold_ss_20261211/manifest.json` SHA256 `c941a9157da56152e17e5f9aaa93179d3c58e5e61e695f6db007dc77e214d483`; admissão SHA256 `5b26bdf850769b6c5c091ca9644bf2868b5fa6f25ce342b7baba45cfea954421`. Dois decks (+2000/+250 ps) preparados com PEX v7, fonte SS 50 ps/10 fF e 319 modelos verificados por caso; regressão de referência PASS.
+- Caso seguro `SS-DATA0-fall-hold-+2000ps` iniciado serialmente às 15:34 Manaus; runner PID 396413, ngspice PID 396480 e lock `build/phase3/.eco_simulator.lock` observado. A fila preserva tentativa e exige auditoria PASS no ponto seguro antes de +250 ps. Não há resultado elétrico ainda. Este piloto é diagnóstico; não caracteriza sozinho tH_DIN nem demais bits/pinos/corners. Continuar acompanhando até recibo e, se PASS, executar +250 ps sob o mesmo lock exclusivo após confirmar fila livre.
+- Acompanhador `build/phase3/v7_a2_data0_hold_ss_20261211/followup.py` iniciado em sessão persistente: aguarda a auditoria do ponto seguro; só executa +250 ps se receber `PASS`, se não houver pausa e se a tentativa ainda não tiver começado. Estado/log em `followup-status.json` e `followup.log`. Uma EDA pesada por host permanece obrigatória.
+- A5 estendida TT/SS/FF 3/3 `MEASURED` permanece diagnóstica. M2 sem estado vivo confirmado. P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`; alterações locais sem commit/push.
+
+## Rodada 2026-12-11T14:41:23-04:00 — A5 estendida 3/3 auditada
+
+- M1 `DESKTOP-FQDJ09B`, `integration/phase3-danilo-ss` em `59657c9f`: TT/SS/FF v7 A5 estendida concluídos com returncode 0, 319 modelos verificados por caso e auditoria `MEASURED`; cinco gates por corner verdadeiros. Médias 270–310 ns: TT 0,073809891 µW, SS 0,066968431 µW, FF 0,342317917 µW. Diferença relativa entre meias janelas: TT 4,954%, SS 6,235%, FF 1,025%. Recibos em `build/phase3/v7_a5_static_power_extended_20261211/{TT,SS,FF}/static-audit.json`.
+- Às 14:41 Manaus não havia ngspice/Magic nem lock EDA ocupado; supervisor `NO_ELIGIBLE_JOB_OR_REVIEW_REQUIRED`, sem erro. A5 estendida é diagnóstico e não leakage final: avaliar critério de estabilidade, janela e domínio; TT/SS ainda derivam. M2 último heartbeat 04:03:07, estado vivo não confirmado. Próximo trabalho elegível requer preparar/admitir piloto Hold e demais filas v7. P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`. Alterações locais, sem commit/push.
+
+## Rodada 2026-12-11T12:14:50-04:00 — A5 estendida TT/SS concluídas; FF em execução
+
+- M1 `DESKTOP-FQDJ09B`, `integration/phase3-danilo-ss` em `59657c9f`: TT e SS da A5 estendida concluídas com returncode 0, 319 modelos verificados, auditoria `MEASURED`, cinco gates por corner verdadeiros. Médias 270–310 ns: TT 0,073809891 µW e SS 0,066968431 µW. Diferença relativa das médias de 20 ns: TT 4,954% e SS 6,235%. Ainda há deriva; não promover a leakage final sem critério de estabilização aceito.
+- FF iniciada serialmente pelo runner isolado `tools/phase3_4x8_v7_static_power_extended.py`; ngspice PID 342434 observado às 12:14:38 Manaus, lock EDA retido pelo runner PID 342318. Aguardar recibo e auditoria; não duplicar EDA. M2 último heartbeat recebido 04:03:07, antigo; estado vivo não confirmado. P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`.
+
+## Rodada 2026-12-11T11:02:20-04:00 — A5 v7 estendida em execução
+
+- Host M1 `DESKTOP-FQDJ09B`, branch `integration/phase3-danilo-ss`, HEAD `59657c9f1ca35710e45bb9aa64d598a7d41b5e63`. Novo runner isolado `tools/phase3_4x8_v7_static_power_extended.py`, sem alterar a campanha A5 anterior. Três decks preparados e validados; manifesto `build/phase3/v7_a5_static_power_extended_20261211/manifest.json`, SHA256 `68f12c29bfed8d5da3633ec05bbb800ffc7987ea9ca6446eea260f4bb035f2bb`.
+- Janela estática 270–310 ns, clock baixo, controles inativos, readback deslocado para 330–410 ns, horizonte 425,5 ns. PEX v7 e 319 modelos pinados; preflight por caso e mesmo observador. TT iniciada sob `build/phase3/.eco_simulator.lock`: runner PID 322481, ngspice PID 322550 observado às 11:02 Manaus. Sem segundo EDA no host. SS/FF ainda PREPARED; executar serialmente após recibo TT auditado.
+- Esta rodada resolve a ausência de simulação ativa e investiga o transiente de potência. A janela estendida permanece diagnóstica até provar estabilidade e receber aceite. Hold/A3/MC e demais gates do plano continuam pendentes. M2 sem confirmação viva nesta rodada. P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`. Não houve commit/push.
+
+## Rodada 2026-12-11T10:44:33-04:00 — verificação de A5 e fila v7
+
+- M1 `DESKTOP-FQDJ09B`, `integration/phase3-danilo-ss` em `59657c9f`: sem ngspice/Magic, lock EDA livre, sem pausa; supervisor `NO_ELIGIBLE_JOB_OR_REVIEW_REQUIRED`. A fila instalada conhece A1/A2 setup DATA0, SNM piloto e A5 existentes, mas ainda não admite Hold, A3 ou MC. Preparar/validar esses lotes antes de EDA; não repetir trabalhos encerrados.
+- Análise offline nova de A5 a partir de `build/phase3/v7_a5_static_power_pilot_20261210/{TT,SS,FF}/currents.dat`, hashes conferidos. Médias em quatro sub-janelas consecutivas de 10 ns diminuem monotonicamente: TT 0,1563→0,1153 µW (−26,2%), SS 0,1668→0,1159 µW (−30,5%), FF 0,4203→0,3818 µW (−9,1%). Recibo derivado `build/phase3/closure_plan_review_20261211/static_window_trend.json`. Janela 150–190 ns ainda apresenta transiente de relaxação; exigir extensão de repouso e estabilidade aprovada antes de usar `P_STATIC` como leakage final. A causa física específica ainda não foi isolada.
+- M2: ref/status remotos sem nova publicação observada; acesso direto ao host ainda indisponível. GPU peso oficial zero. Nenhuma simulação iniciada nesta rodada. Próxima ação elegível: implementar piloto Hold isolado com testes de fixture/observador e admiti-lo no supervisor; em paralelo preparar extensão estática. P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`.
+
+## Revisão de fechamento — 2026-12-11T10:17:59-04:00 (Manaus)
+
+Análise solicitada pelo usuário concluída com inspeção local, refs remotas e auditoria offline. **As seções 1–7 abaixo são a fila vigente v7**; substituem instruções operacionais antigas v6, preservadas em arquivo histórico. A1 27/27 e 7.884 medidas reconfirmadas, SNM piloto 18/18 convergente, estática 3/3 medida com estabilização ainda a demonstrar. M1 ociosa sem job elegível; hold/A3 ainda exigem preparação. M2 FF setup pendente de refinamento e estado vivo não confirmado (falha DNS SSH; último heartbeat 04:03). Faltam domínio/aceite, cobertura A2, A3/A6 conforme escopo, A4/A5 finais, MC v7, agregador B, Liberty/STA e P10. Sem novas simulações, alocação, commit ou push nesta revisão.
+
+## 1. Identidade e responsabilidades — base atualizada em 12/12/2026
+
+O despacho de 12/12 no início do plano atualiza as observações de disponibilidade e as prioridades desta tabela.
+
+Esta revisão substitui as antigas filas M1-01…10/M2-00…05 e seu caminho crítico. As seções operacionais anteriores foram preservadas integralmente no [histórico das filas v6](phase3_4x8_filas_historicas_20261211.md). Comandos v6 e referências a 384 casos nesse histórico não são instruções de execução atuais. Os checkpoints anteriores descrevem o estado na respectiva data.
+
+| Item | M1 | M2 |
+|---|---|---|
+| Host / checkout | `DESKTOP-FQDJ09B`, `~/projetos/ueletronica/projeto-sram` | `DESKTOP-P4UHIV5`, `~/projetos/ueletronica/projeto-sram-worker2`, conforme heartbeat |
+| Branch / SHA | `integration/phase3-danilo-ss`, `59657c9f1ca35710e45bb9aa64d598a7d41b5e63` | `integration/phase3-4x8-worker2`, heartbeat e coleta `8a841ea7cc877d4d5166484a00fdfe25dc71dbe9` |
+| Observação desta revisão | A3 SS 8/10 ns ativo às 17:35, locks EDA/scheduler ocupados pelo supervisor; quatro timers ativos | Heartbeat 12/12 17:32:47: `V7_A2_FF_COMPLETE`, EDA livre no instante reportado, aguardando alocação |
+| Próxima responsabilidade | Concluir A3 SS, ampliar A2 e consolidar domínio, A4/A5/SNM e entrega | Preparar +187 ps FF DATA0/rise/setup; após bracket ≤50 ps, receber lote disjunto |
+| Recursos observados | 16 threads, ~6,8 GiB RAM disponível, 738 GiB livres em disco às 17:35 | Heartbeat 17:32:47: 8 threads, 16.593.540 KiB RAM disponível |
+
+Refs consultadas em 11/12 são históricas (M2 `278ba24f`, status `64889e6a`; SSH falhou por DNS). A coleta local de 12/12 17:34:38 registra M2 `8a841ea7` e heartbeat 17:32:47; disponibilidade é aquela observada no heartbeat. Timers M1 tick/status/fetch/collect ativos; evitar concorrência EDA. Alterações locais preexistentes exigem hashes dos scripts efetivos no pacote final.
+
+**Candidata única: `candidate_480_v7`.** GDS `feb1f466b128ccefe9cb36052ae5694029cea550499299645c20f453786e778f`; PEX `ecafcaf4c4d48e28811e95988f4ba6e9638e6c3c9340f49c01963336b2b481e9`; 480 × 270 µm, 1845 MOS, 13329 R, 12314 C conforme inventário da candidata. Imagem `isaiassh/unic-cass-tools@sha256:921d95e8cd03b8fbe5cec683ea14add4c1b6e0db1d5d05187fac7deb16b5e0f8`, 319 modelos pinados por caso. Reconciliar GDS/PEX/binding/LEF/Verilog e recibos físicos v7 no gate A0; não usar o fechamento físico v6 como aprovação v7.
+
+V6 encerrada: 6 PASS, 8 FAIL, 2 INCONCLUSIVE preservados; **368 não executados cancelados para agendamento**. O campo legado `PENDING=368` no heartbeat não representa backlog v7. Os bloqueios de pilotos v6 não impedem preparar pilotos v7 independentes e não devem ser liberados para reativar v6.
+
+## 2. Retomada, domínio e regras de evidência
+
+1. Ler `AGENTS.md`, este plano e os cinco documentos da seção 9. Confirmar host, branch, alterações locais, processos, recursos, locks e pausa antes de qualquer execução.
+2. Consultar `python3 tools/phase3_4x8_supervisor.py status` e recibos; distinguir execução viva, resultado publicado, importação e reauditoria. Um `PREPARED` numa grade substituída não exige repetir um caso já coberto por outra revisão aceita.
+3. Manter uma EDA pesada por host e propriedade explícita por caso. Preparar novo lote em diretório próprio com manifesto, entradas/modelos pinados, observador, limites, recuperação de falhas e coleta independente. Admitir no supervisor somente após preflight e testes relevantes.
+4. Retomar apenas trabalhos da seção 4/5 com dependências satisfeitas. Para os próximos lotes vale o despacho de 12/12, incluindo a fila auxiliar da GPU e as condições de admissão por host.
+5. Atualizar plano e cinco históricos a cada rodada; preservar recibos originais, arquivos de outros projetos e fases 1/2. Transferência de propriedade requer confirmação do estado do host anterior e registro da nova alocação.
+
+**Gate G0 — contrato de fechamento:** registrar decisão datada da equipe/orientador sobre revisão física, escopo 4×8, domínio e limites. A evidência A1 cobre TT/SS/FF a **1,8 V e 27 °C**, 20 ns/50%, fontes de slew 25/50/100 ps e cargas 5/10/20 fF por bit. Isso não cobre uma faixa de tensão/temperatura. Rampas programadas e slew medido 20–80% não são a mesma grandeza; registrar ambos e usar os índices corretos na Liberty.
+
+Definir antes da expansão: operações/arcos aplicáveis por pino e borda, convenção de sinais setup/hold, slew de entrada e CLK independentes, domínio de carga, resolução de busca, degradação de atraso aceitável, tolerâncias SPICE×Liberty, critério de estabilidade de potência, população SNM e escopo de startup. A resolução piloto de 50 ps não é especificação pública aprovada. É possível preparar infraestrutura e diagnósticos enquanto o aceite está pendente; promoção final exige o registro formal. Não reduzir escopo nem inventar limites para atender calendário.
+
+## 3. Matriz de fechamento v7 — evidência, lacuna e saída
+
+| ID / entrega | Evidência atual | Necessário para encerrar / responsável proposto |
+|---|---|---|
+| G0 — domínio e aceite | Domínio experimental conhecido; qualificação B pendente | Equipe/orientador aprovam domínio e critérios numéricos; Danilo consolida matriz requisito→evidência→decisão. |
+| A0 — identidade física e função | Pacotes v7 restaurados e reauditorias disponíveis; fechamento v6 histórico não transfere | Danilo/André vinculam GDS, DRC zero, LVS único com parâmetros, PEX, binding e vistas à mesma v7; reconciliam regressão completa TT/SS/FF, quatro linhas, leitura/escrita/retenção, ordenação interna, ownership e suplementos. Aceite P3 e reprodução P1 seguem explícitos. |
+| A1 — acesso, CLK→DATA, slew | **27/27 condições, 7.884 medidas** no consolidado; reprodução offline desta revisão exit 0, recibo inalterado | Reaproveitar dados. Mapear bits/polaridades e arcos exigidos; separar timing público/interno e `ALREADY_VALID`. Completar somente lacunas do domínio aprovado. 27/27 não significa P5 completo. Danilo/André. |
+| A2 — setup/hold | DATA0/rise/setup TT 218 PASS/250 FAIL (32 ps); SS 281 PASS/312 FAIL (31 ps); FF +125 PASS/+250 FAIL (124,999861 ps, ambos reauditorados); SS DATA0/fall/hold +31 FAIL/+62 PASS (31,000054 ps). Pilotos provisórios. | M2 refina FF ≤50 ps; M1 expande DATA[7:0], ADDR[1:0], CSb/OEb/WEb, bordas, modos, corners e slews aplicáveis. Registrar limites, degradação, cobertura e incerteza; Danilo/André. |
+| A3 — período e pulsos | Piloto SS 10/10 ns PASS (50 MHz); 8/10 em execução; 10/8 e 8/8 pendentes. Quatro casos admitidos, 319 modelos por caso; diagnóstico. | Auditar sequência e preparar buscas independentes de período, high e low, corners e domínio. Validar captura, escrita, pré-carga, recuperação e leituras consecutivas; sem Fmax publicado antes de fronteira/margem aceitas. |
+| A4 — tri-state e turnaround | 1.296 tDATA_ENABLE + 1.296 tDATA_DISABLE em A1, três controles, dois estados do pad, oito bits, 27 condições | Aprovar impedância/sonda, ausência de oposição, guardas e condições de enable capturado/vivo. Verificar read→write/write→read com palavra nova e anterior distintas. Não confundir tEN com dado novo disponível. Reusar ondas válidas; simular apenas lacunas. André/Danilo. |
+| A5 — energia, potência, capacitância | A1: 1.620 medidas energia/potência; estática estendida TT/SS/FF 0,073810/0,066968/0,342318 µW, `MEASURED`, `DIAGNOSTIC_ONLY` | Validar comparabilidade das janelas e estados; demonstrar estabilização da estática, cobrir estados necessários e medir capacitância efetiva de CLK/ADDR/controles/DATA de entrada. Conservar potência bruta/incremental separadas; excluir host/sonda. Danilo. |
+| S1 — método SNM | 18/18 casos convergentes em malha 0,5 mV; nominal e dois seeds mismatch por corner/modo; `DIAGNOSTIC_ONLY` | Ícaro/André aprovam Hold/Read, recorte clamped e representatividade na v7; revisar VTCs, estabilidade, algoritmo e tolerância de convergência. Não promover convergência numérica a qualificação da macro. |
+| S2 — Monte Carlo | Sem campanha v7 de produção comprovada; 240 Hold + 240 Read históricos usam biblioteca diferente | Preparar população v7 com N≥200 conforme requisito e domínio aprovado, seeds únicos, tentativas/falhas preservadas, estatísticas e distribuições. Não contar os 18 pilotos nem transplantar resultados v6 automaticamente. Ícaro; execução distribuída após alocação. |
+| A6 — startup | Procedimento histórico; ensaio GPU de 2 ns não qualifica startup v7 | Verificar rampas/espera/condicionamento v7, controles inativos, ausência de reset/IC artificial e primeiro acesso legal. Delimitar procedimento demonstrado; tSTARTUP mínimo exige busca própria se prometido. André/Danilo. |
+| B — agregação de qualificação | `NOT_CHARACTERIZED`, `signoff_achieved=false`; métricas observadas não bastam | Leonardo/Danilo implementam ou completam agregação por identidade, função, controles, ownership, cobertura e medidas. Regressões devem rejeitar fonte alterada, corner trocado, métrica ausente e cobertura incompleta; não basta trocar flag. |
+| L — Liberty e STA | Pilotos experimentais, `liberty_eligible=false` | Leonardo gera tabelas aceitas v7; revisão de pinos, unidades, corners, `when`, bidirecional/tri-state, captura em bordas opostas, constraints, potência/capacitância e clock. OpenSTA deve carregar e expor os arcos esperados; comparar com SPICE pontos de tabela e interpolação independente nas tolerâncias prévias. |
+| P10 — entrega e reprodução | Inventário histórico de 22 requisitos/140 fontes; pacote final não aprovado | Atualizar inventário para v7; empacotar código efetivo, vistas, dados/recibos, contratos, comandos, ambiente e hashes; restaurar em checkout limpo por outro integrante e reproduzir análises e amostras elétricas acordadas. Revisão cruzada e aceite explícito. Leonardo/equipe. |
+
+### 3.1. Pendências técnicas que mudam a próxima execução
+
+**A2 FF:** +125 ps PASS e +250 ps FAIL, setup efetivo -125,036403/-250,036264 ps, largura 124,999861 ps. Ambos já coletados e reproduzidos pela M1. Próximo midpoint inteiro proposto +187 ps, ainda sem alocação publicada; M2 refina até ≤50 ps. Conservar convenção de sinais, validar observador v3, estímulo, readback/retenção, monotonicidade e degradação CLK→DATA. Falha de fixture permanece INCONCLUSIVE/ERROR. Hold SS piloto já delimitado; ampliar após validação da cobertura.
+
+**A5 estática, janela inicial de 150–190 ns (extensão de 270–310 ns já medida, ver despacho de 12/12).** A diferença absoluta entre as médias das duas metades, dividida pela média total, é **20,21% TT, 24,14% SS e 6,36% FF**. Esses valores foram recalculados dos recibos, com 12/12 hashes de simulação/preflight/ondas/correntes conferidos. Isso exige avaliação de assentamento antes de chamar a medida de leakage final; não estabelece sozinho FAIL sem tolerância aprovada. Próximo: examinar tendência das ondas existentes, definir repouso/janela/tolerância e, se necessário, preparar retenção mais longa em destino novo, mantendo clock parado, host desconectado e readback de 32 bits. Capacitância geométrica somada do PEX não substitui capacitância efetiva medida por carga/corrente em condições declaradas.
+
+**Domínio e SNM:** TT/SS/FF no mesmo V/T não são uma matriz completa de variação de tensão e temperatura. Se G0 exigir outras condições, orçar e preparar novos pontos; se aceitar domínio nominal, declará-lo claramente na entrega. Igualdade de topologia das bitcells não neutraliza a mudança da biblioteca histórica de 18 arquivos para a closure v7 de 319 arquivos. As 18 convergências do piloto não satisfazem N≥200 de produção nem demonstram yield da macro.
+
+### 3.2. Evidências verificadas nesta revisão
+
+| Evidência | Caminho / SHA256 / limite |
+|---|---|
+| A1 consolidado | `build/phase3/v7_a1_reuse_20261210/receipt.json`, `e9f62e69287cfad8a20a878e1fa1a0e073864a4cf40944c9c63efe0a70481b94`; reexecução offline do consolidador exit 0, 27 condições e 7.884 medidas, sem ngspice |
+| SNM refinado | `build/phase3/v7_snm_fine_20261210/receipt.json`, `375b59fdc1cf96f6cded9bafebbc92461864ec6df2d7324a906237bcc0646ccf`; 18 hashes de resultados conferidos, sem repetir simulações/VTCs |
+| Estática TT | `build/phase3/v7_a5_static_power_pilot_20261210/TT/static-audit.json`, `db17b7051f5544e68f543aa95d79fd46ed1aff6a0bd04b9d0179e5eebd870a34` |
+| Estática SS | Mesmo diretório, `SS/static-audit.json`, `4c87d0c90a258b10608f7ebf1cd896c7470c34a43402fb0c3d90a86145466cc5` |
+| Estática FF | Mesmo diretório, `FF/static-audit.json`, `0ba27178886dd976dff8c5139839347b75448be2235b1ffe0e05a3ec7bfb74ba` |
+| Inspeção desta rodada | `build/phase3/closure_plan_review_20261211/status_snapshot.json` e `evidence_checks.json`; snapshot local e integridade, não recibo de nova qualificação |
+| A2 hold SS bracket | `build/phase3/v7_a2_data0_hold_ss_bracket_20261212/bracket-receipt.json`, `729515999c67be2e6a82bd3f2684c0dae521f13abc6cb5f0ef2c79302abc57ac`; largura 31,000054 ps, provisório |
+| A2 FF +125 PASS | `build/phase3/v7_a2_data0_setup_ff_m2_bracket125_20261212/FF-DATA0-rise-setup-+125ps/FF/m1-independent-receipt.json`, `2eda88f08a2bba137b82d7f33f53f8e092b69bf99aa806352d17438b55234d78` |
+| A2 FF +250 FAIL | `build/phase3/v7_a2_data0_setup_ff_m2_bracket250_20261212/FF-DATA0-rise-setup-+250ps/FF/m1-independent-receipt.json`, `6e21894c8fcef79b56775de49bbc7d43cf8e181d539f3b1802195a882b90375f` |
+| A3 SS piloto | `build/phase3/v7_a3_clock_pilot_admitted_20261212/manifest.json`, `3c4968f1a6decf2cef9f602811e943862b70920933a3be425670c98204625e7b`; admissão `02d4a4f5820b766680e98e5e369d4f37c51f82ce9de88cacc27633760ebeb572` |
+| A3 SS 10/10 PASS | `build/phase3/v7_a3_clock_pilot_admitted_20261212/SS-high10ns-low10ns/SS/a3-observation.json`, `c9287429a145e9c46cc13be42ccd1a1b60fe12d5fe42cf5d1094a16ddd661f55`; simulation `7b2a9d22f81c7604ddfcac0de7cb8cf8fc0c4144b4f49e846fe5c0205280c084`; diagnóstico |
+
+## 4. Fila M1 — trabalho restante e dependências
+
+| Ordem / ID | Ação concreta | Dependência / saída |
+|---|---|---|
+| 1 / V7-M1-01 | Hold SS DATA0/fall delimitado; concluir fila A3 SS 8/10, 10/8, 8/8 ns | Aguardar/auditar cada tentativa antes de avançar; sem duplicar EDA. Se inconclusivo, corrigir observador/fixture preservando ondas. |
+| 2 / V7-M1-02 | Expandir A2 a pinos/bordas/modos/corners; próxima polaridade rise do hold e inventário por arco | Pilotos válidos e G0 para promoção; lotes disjuntos de FF M2, fronteiras e cobertura explícitas. |
+| 3 / V7-M1-03 | Expandir A3 período/tHIGH/tLOW e A6 startup conforme contrato | Após piloto SS, preparar buscas e corners, manifestos, critérios e controles; ordenar sob lock conforme caminho crítico. |
+| Paralelo offline / V7-M1-04 | Fechar matriz A0/A1/A4, revisar janelas A5 e aprovar domínio/método SNM | Reusar recibos atuais. Preparar complemento estática/capacitância e S2 antes de alocar execução. Não bloquear documentação/método por falta de acesso M2. |
+| Após dados aceitos / V7-M1-05 | Agregador B, tabelas finais, Liberty/STA, comparação SPICE e P10 | Gates da seção 3, pacote íntegro e reprodução independente; aceite explícito. |
+
+OMP8 está qualificado no benchmark v7 M1: equivalência controlada e ganho 1,184× (limiar 1,15). Não repetir benchmark ou grade já auditados. Novos tipos de bancada devem preservar a validação necessária; não transferir automaticamente esse ganho à M2. GPU continua experimento opcional, peso oficial zero, fora do caminho crítico: startup v7 CPU 162,69 s versus GPU 201,09 s, equivalência nativa inconclusiva. Não reservar EDA para aceleração sem justificativa de ganho e equivalência; CPU permanece referência.
+
+## 5. Fila M2 — retomada e nova alocação v7
+
+| Ordem / ID | Ação | Critério de saída |
+|---|---|---|
+| 1 / V7-M2-00 | Atualizar heartbeat Git recuperado em 12/12 e confirmar host/branch/HEAD, processos, locks, timers, recursos e checkout antes de cada alocação | Heartbeat fresco ou terminal do host; publicação Git antiga não basta. Não editar checkout/pull durante fila ativa. |
+| 2 / V7-M2-01 | +125 PASS e +250 FAIL reauditorados; preparar próximo refinamento FF +187 ps | Largura 124,999861 ps; publicar nova alocação somente após manifesto/preflight e validação de propriedade. Refinar ≤50 ps; FF permanece M2. |
+| 3 / V7-M2-02 | Executar lote A2 v7 disjunto ou S2/capacitância já preparados, conforme duração/caminho crítico | Transferência explícita, gerador validado, manifesto por caso e gate do piloto v7 da família. Publicar recibos e coletar/reauditar na M1. |
+| 4 / V7-M2-03 | Reproduzir pacote final em ambiente independente | Pacote P10 completo, hashes e comandos portáveis; registrar quais análises/simulações foram reproduzidas e quais somente arquivadas. |
+
+Não retomar `phase3_worker2.py run` nem antigas filas ADDR/DATA/controles v6 por causa do contador 368. Não é necessário corrigir os pilotos v6 para encerrar v7. O mecanismo de publicação/coleta pode ser reutilizado com identidade e gate v7 próprios. M2 permanece parte do plano, mas capacidade futura só pode ser contada após confirmação operacional. Sem acesso M2, a M1 continua preparação e lotes próprios; não duplica FF nem assume disponibilidade remota.
+
+## 6. Validação, implementação e condições de aceite
+
+- **Preparação:** manifestos imutáveis com PEX/GDS/binding/modelos/imagem, scripts efetivos, pin/borda/modo/condições, proprietário e critérios. Rejeitar entrada adulterada, corner incompatível e destino já selado.
+- **Bancada/observador:** confirmar que cada parâmetro modifica o estímulo correto, medição no pino público, transição real, palavra nova, leitura das quatro linhas, retenção, isolamento e corrente. Controles negativos devem falhar sem relaxar limiares. Preservar evidência bruta e revisão derivada.
+- **Busca:** âncoras PASS/FAIL com fixture válida, monotonicidade ou tratamento explícito de não monotonicidade, limite de busca, resolução e incerteza. Ausência de FAIL é limite censurado, não fronteira medida. Setup/hold público não vem de tabela do FF isolado.
+- **Cobertura:** listar arcos aplicáveis e não aplicáveis com justificativa. Separar pino, sentido, modo, corner, V/T, slew de dado/CLK e carga. Estado estável não é atraso zero; `ALREADY_VALID` não preenche tabela de propagação. Não misturar fontes com histórias/janelas de energia incompatíveis.
+- **Integração:** testes direcionados ao agregador, geradores e auditores alterados; confirmar retomada idempotente, locks e coleta que rejeita hashes divergentes. PASS de software não equivale a PASS elétrico.
+- **Entrega:** vistas v7 coerentes, Liberty gerada de dados aceitos, OpenSTA com arcos efetivamente exercitados, pontos SPICE independentes e tolerância prévia. Reprodutor sem paths absolutos quebrados, manifesto de arquivos ignorados pelo Git e evidência de restauração. Não publicar PDK proprietário/externo junto indiscriminadamente; fixar dependências conforme contrato existente.
+
+## 7. Caminho crítico, capacidade e definição de fim
+
+**Caminho crítico atual:** G0/A0 → cobertura A2 (brackets TT/SS e hold piloto delimitados, FF refinando) e A3 (SS ativo) → A4/A6 e A5/S1/S2 → B/tabelas → Liberty/STA/SPICE independente → P10/reprodução/aceite. Os lotes podem avançar em paralelo com propriedade disjunta; todos os gates aplicáveis permanecem exigidos.
+
+Não há percentual único confiável: 27/27 é A1, 18/18 é um piloto SNM, 3/3 é potência estática diagnóstica. Nenhum desses denominadores representa a fase inteira. Não há ETA validada enquanto domínio, número de arcos e alocações v7 não forem fechados.
+
+Para estimar após G0, contar pontos por família, multiplicar pela mediana/p90 do próprio host e incluir preparação, auditoria, retries e revisão. A3 SS 10/10 levou 23,36 min; os dois últimos FF M2 ~29,6 min cada. A rodada A3 tem 1/4 PASS e 1/4 em execução; qualquer projeção depende dos resultados das variantes seguintes e não estabelece prazo da Fase 3. A2 M1 recente ~20–25 min/ponto; GPU contribui zero à capacidade oficial.
+
+Marcos existentes: M4 em **14/12/2026**, entrega em **19/12/2026**. Na revisão de 12/12, ambos permanecem **em risco técnico e sem previsão validada**: falta implementação/cobertura e aceite, e os lotes seguintes ainda precisam de admissão. Após inventário v7, registrar estimativa por lote e confrontar com esses marcos; eventual redução de escopo requer decisão formal, sem rotular resultado parcial como concluído.
+
+**Encerramento 4×8:** todos os itens aplicáveis da seção 3 com evidência aceita, nenhuma lacuna obrigatória, vistas da mesma identidade, pacote reproduzido, revisão cruzada e aceite explícito das quatro entregas P5 (timing, potência/energia, SNM/MC e Liberty). Até lá: P5 `PROVISIONAL`, P10 `INCOMPLETE`, `electrical_qualification=NOT_CHARACTERIZED`, `signoff_achieved=false`.
+
+### Após o aceite da 4×8 — fechamento dimensional do Marco 3
+
+As atividades 14–17 da proposta pedem extração, varreduras de acesso, setup/hold e potência TT/SS/FF, Monte Carlo de SNM, relatório e Liberty gerada automaticamente. O critério dimensional da proposta exige resultados de tempo de acesso, potência e SNM com N≥200 pelo menos para **8×8 e 32×8**. A 16×8 integra o conjunto de vistas do compilador no Marco 4. Registrar no G0 qualquer alteração de escopo e sua aprovação. [Proposta oficial, Fase 3 e critérios de sucesso](../../Proposta_Adaptada_Memory_Compiler_OpenSource_09092026.pdf)
+
+| Lote posterior | Trabalho atribuído depois de liberar e conferir os slots | Evidência de saída |
+|---|---|---|
+| 8×8 coordenada · CPU M1 | Vincular GDS/PEX/DRC/LVS e a regressão já reauditada à identidade escolhida (102/102 ciclos, 24/24 verificações de ownership). Reconciliar arcos ausentes, completar timing, potência e SNM/MC próprios. | Função e barramento TT/SS/FF, tabelas rastreáveis, método SNM aceito e .lib da mesma geometria. [Reauditoria 8×8](phase3_leonardo_reaudit_20261208.md) |
+| 32×8 · CPU M2 | Selecionar a revisão física e comparar com o replay TT histórico da linha 31: escrita `0xDC`, leitura `0x37`. Se a revisão corrente reproduzir a falha, localizar a primeira divergência na seleção, BL, sense ou captura, corrigir e repetir DRC/LVS/PEX e regressão. A cobertura elétrica da macro depende da passagem funcional na revisão escolhida. | Prova de correção no caso discriminante, leitura/escrita/ownership TT/SS/FF, caracterização e Liberty com hashes próprios. [Recibo histórico 32×8](../build/phase3/phase3_followup_recovery_20261202/public_32tt_reaudit.json) |
+| Ambas · GPU na M1 e revisão cruzada | Aplicar o pós-processamento aprovado às ondas de cada dimensão. Liberada uma CPU, atribuir-lhe validação SPICE independente ou reprodução do pacote da outra. | Matriz por dimensão/corner, testes OpenSTA, comparação SPICE, distribuição e restauração por outro integrante. |
+
+O inventário da 4×8 tem 22 requisitos e 140 fontes. Seu requisito 21 aparece como `OUTSIDE_4X8_SCOPE`. Na entrega geral, abrir duas linhas para esse requisito, 8×8 e 32×8, cada qual com revisão, cobertura, recibos, lacunas e decisão. Registrar separadamente a reprodução (P1), os suplementos de ownership (P2), o aceite de arquitetura (P3), o fechamento físico da v7 (P4), a caracterização (P5), as dimensões (P6/D1) e a entrega (P10). A equipe encerra o Marco 3 ao aceitar o relatório e as bibliotecas reproduzidas no escopo dimensional acordado. Uma entrega parcial ou contingência aprovada deve identificar as dimensões, corners e medições que seguem pendentes. [Inventário 4×8](../build/phase3/phase3_4x8_delivery_inventory_20261205_0131.json) · [Critérios de aceite](phase3_plan_to_20261123.md)
+
+## Histórico de execução e implantação
+
+Os registros abaixo preservam decisões e estados anteriores; a fila atual está nas seções 1–7 acima.
+
+### Checkpoint histórico de retomada — 2026-12-11 09:06 Manaus
+
+- M1 `DESKTOP-FQDJ09B`, branch `integration/phase3-danilo-ss`, HEAD `59657c9f1ca35710e45bb9aa64d598a7d41b5e63`; supervisor consultado às 09:05:45, sem processo EDA ativo, sem lock EDA ocupado, erros ativos zero; último tick `NO_ELIGIBLE_JOB_OR_REVIEW_REQUIRED`. Não há marcador `m1-pause.json`.
+- O supervisor agenda A1/A2/SNM/A5 já preparados; não tem fila de hold nem A3 (Fmax/pulsos mínimos) implementada nesta árvore. Não iniciou simulação manual sem manifesto, decks e critérios auditáveis. Próximo trabalho M1: preparar fila isolada de hold com propriedade, corner, pino/borda, offsets, testemunhas de ownership e auditoria antes de executar; depois preparar A3 conforme contrato temporal.
+- M2: último heartbeat publicado `2026-12-11T04:03:07-04:00`, checkout reportado `278ba24f207d58bf31d7f48b6a636cde43dd19e1`, estado `V7_A2_FF_COMPLETE`, EDA livre no heartbeat e ponto FF +500 ps `FAIL`. SSH read-only falhou: `Could not resolve hostname worker2`; processo atual e timers M2 não confirmados. Contagem reportada 6 PASS / 8 FAIL / 2 INCONCLUSIVE / 368 PENDING; gate oficial continua bloqueado por pilotos.
+- A5 estática 3/3 e SNM refinado 18/18 constam nos recibos locais como `MEASURED`/`DIAGNOSTIC_ONLY`; sem aceite formal. GPU startup v7 segue `INCONCLUSIVE_OR_FAILED_STARTUP_EQUIVALENCE`, peso oficial zero. Nenhuma simulação, alocação, coleta remota, commit ou push nesta rodada.
+- Próxima sequência: (1) recuperar comunicação M2 e confirmar host/branch/processos/locks antes de alocar; +250 ps FF não é candidato automático após +500 ps FAIL, atualizar bracket conforme critério documentado; (2) preparar e auditar matriz hold M1; (3) preparar A3; (4) desbloquear gate de pilotos, depois MC, Liberty/STA e P10. Preservar P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`.
 
 Este é o ponto de entrada operacional para toda nova sessão SRAM. A versão canônica é mantida na branch principal. O histórico detalhado e critérios originais permanecem nos cinco documentos abaixo. A parte da segunda máquina é complementada pelo ledger `exchange/phase3-4x8-worker2/progress.md` na branch worker2, que acompanha os recibos publicados por caso. A cópia deste plano no worktree worker2 é um snapshot operacional atualizado nesta rodada; consultar a versão canônica mais recente e os ledgers antes de retomar. As alterações documentais desta rodada ainda são locais.
 
-## Automação persistente dos três workers
+**Política vigente desde 09/12/2026:** v7 é a única campanha elétrica ativa da SRAM 4×8. V6 encerrada nas duas máquinas, resultados preservados como histórico. M2 concluiu e publicou o último caso v6, reauditoria M1 confirmada e sete TT v7 ativados em 09/12 às 01h13; 368 casos v6 não executados cancelados para agendamento. M1 mantém SS/FF v7. GPU v6 encerrada; comparador CPU/cuDSS startup v7 preparado, integrado ao supervisor após decisão do benchmark OMP8, peso oficial zero. Sem promoção automática de evidência v6 para v7.
 
-- M1 CPU: `sram4x8-tick.timer` executa a próxima atividade elegível (15 PVT, 6 cargas, 6 slews), audita e registra cada rodada. Intervalo de 60 s após terminar. A fila preserva tentativas incompletas para revisão. GPU RTX 3060: mesmo supervisor alterna diagnósticos GPU/CPU, usando o lock exclusivo `build/phase3/.eco_simulator.lock`. A campanha oficial mantém peso GPU 0 até equivalência elétrica e ganho repetível; preflights CSb SS 166,95 ns preparados com 319 modelos, ambiente controlado e auditoria de 16 bits. Uma comparação isolada não basta para qualificação.
+## Pausa operacional M1 — 07/12/2026
+
+**Estado histórico: PAUSED_BY_USER (encerrado em 08/12/2026 por autorização explícita).** A M1 foi liberada para outro projeto. Na pausa, CPU, GPU, fetch e status automáticos ficaram parados. Em 08/12 foram reativados; a M2 mantém seu próprio supervisor. O registro histórico permanece preservado no arquivo da tentativa interrompida. Não iniciar EDA, remover o marcador ou reativar os timers M1 sem autorização explícita do usuário.
+
+Retomada autorizada: verificar host/branch, recursos, locks e recibos; consultar `build/phase3/supervisor_4x8/m1-pause.json` e conferir hashes da tentativa TT/25ps. Como o ngspice em lote não gravou checkpoint de estado elétrico, o caso deverá recomeçar do zero. Preservar os arquivos `attempt.json`, `ngspice.log` e `simulation.json` em um diretório de arquivo único fora do diretório do caso (por exemplo `build/phase3/supervisor_4x8/interrupted_attempts/TT_25ps_20261207T121902`), verificar hashes antes e depois e manter os inputs originais. Não mover recibos completos nem remover os locks. Validar novamente o preflight e os 319 modelos; conferir a fila M2 e o bloqueio do pull antes de reativar. Somente após essa revisão e autorização explícita, arquivar o marcador de pausa e reabilitar com `systemctl --user enable --now sram4x8-fetch.timer sram4x8-status.timer sram4x8-tick.timer`. O primeiro caso M1 elegível continua TT slew 25 ps; as outras cinco condições de slew permanecem pendentes. Não repetir os 21 casos já auditados. A GPU continua diagnóstica, peso oficial zero.
+
+## Automação instalada — histórico de implantação
+
+O estado atual, prioridades e filas v7 estão nas seções 1–7. As instruções e prioridades de implantação abaixo são históricas; não repetir instalação, benchmark concluído ou campanhas v6.
+
+- M1 CPU: `sram4x8-tick.timer` seleciona exclusivamente v7 SS/FF, benchmark OpenMP8 revisado e fallback OMP1 v7. A grade TT está reservada à M2. GPU RTX 3060: diagnósticos v6 encerrados; par CPU/cuDSS startup v7 preparado e agendável após resolução do benchmark OMP8, peso oficial 0. Lock exclusivo `build/phase3/.eco_simulator.lock` mantém uma EDA pesada por host. Intervalo de 60 s após término.
 - M1 status: `sram4x8-status.timer` atualiza `build/phase3/supervisor_4x8/status.html`, `status.md` e `status.json` a cada 30 s. HTML recarrega sozinho. `sram4x8-fetch.timer` consulta o ramo de evidências e o ramo independente `integration/phase3-4x8-worker2-status` a cada 300 s. A coleta reaudita somente mudanças nas árvores de evidência, quando o lock EDA está livre. Heartbeat ausente ou antigo não confirma atividade remota. O supervisor atualiza este plano e os cinco documentos de continuidade após auditorias/coletas concluídas.
 - M2 CPU: supervisor publicado na branch `integration/phase3-4x8-worker2` (commit `cfd13628`). Na máquina física M2, instalar uma única vez com `cd ~/projetos/ueletronica/projeto-sram-worker2 && git pull --ff-only origin integration/phase3-4x8-worker2 && bash tools/phase3_worker2_install_supervisor.sh`. `sram4x8-worker2.timer` retoma atividades elegíveis a cada 60 s após término; `sram4x8-worker2-monitor.timer` publica heartbeat a cada 300 s, inclusive durante a EDA. Instalação na M2 confirmada pelo terminal do usuário em 06/12/2026 às 22h13:12 (dois timers habilitados, Linger=yes, serviços disparados). Autenticação inicial falhou em 22h13:13 (git push exit 128). M2 configurou GCM 2.8.0 e validou push não interativo; primeiro heartbeat publicado às 22h22:31 no SHA dde1e140e4514fba32ab43ff89303eaf7a6a0348, recebido pela M1 às 22h23:09. Monitoramento operacional. M2 apresentou BLOCKED_OPERATIONAL por FETCH_HEAD não rastreado na raiz. Usuário moveu o arquivo para backup ignorado em build/phase3/supervisor_4x8, confirmou checkout limpo e solicitou início do serviço às 22h26. Novo heartbeat pós-correção publicado às 22h27:36 e recebido pela M1 às 22h28:03; estado BLOCKED_PILOT_GATE, sem bloqueio operacional de checkout/autenticação. M2 ociosa com 8 threads e 15.972.484 KiB de RAM disponível. Gate original bloqueia 378 casos; revisão versionada dos pilotos ainda necessária. Não liberar por diagnóstico.
 - Operação: manter WSL e Docker disponíveis nas duas máquinas. M1 com linger habilitado; M2 instalador tenta habilitar linger. Verificar com `systemctl --user list-timers 'sram4x8*' --no-pager`; logs `journalctl --user -u sram4x8-tick.service -n 50 --no-pager` (M1) e `journalctl --user -u sram4x8-worker2.service -n 50 --no-pager` (M2). Não executar filas manualmente enquanto supervisor ativo. Uma EDA pesada por host; status/heartbeat não iniciam EDA.
 
+
+## Checkpoint — 2026-12-12T17:27:10-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 8a841ea7cc877d4d5166484a00fdfe25dc71dbe9; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T17:22:49-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS-high10ns-low10ns: PASS; recibo c9287429a145e9c46cc13be42ccd1a1b60fe12d5fe42cf5d1094a16ddd661f55. Piloto diagnóstico, sem limite Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T16:59:07-04:00 — supervisor SRAM 4×8
+
+- Às 16h58 Manaus, M1 A3 SS high/low 10/10 ns iniciou ngspice PID 892086, locks scheduler/EDA ocupados pelo supervisor 891328; três variantes 8/10, 10/8 e 8/8 ns aguardam execução sequencial após PASS auditado. M2 heartbeat 16h57:03 confirmou adoção 4b320cdb e RUNNING_V7_A2_FF_BRACKET125; resultado pendente. Após +125 ps, coletar/reproduzir e preparar próximo midpoint FF se necessário até largura <=50 ps. Nenhum resultado A3 promovido.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T16:58:17-04:00 — supervisor SRAM 4×8
+
+- M1 A2 hold SS DATA0/fall: fronteira 31.000 ps (+31 FAIL / +62 PASS), setup TT 32 ps e SS 31 ps; A3 quatro pulsos SS 10/10, 8/10, 10/8, 8/8 ns admitidos com 319 modelos por caso, replay SS -4000 ps e quatro relógios sintéticos PASS, detecção de bordas ausentes/duplicadas, monitor OMP8 qualificado. Manifesto 3c4968f1a6decf2cef9f602811e943862b70920933a3be425670c98204625e7b; admissão 02d4a4f5820b766680e98e5e369d4f37c51f82ce9de88cacc27633760ebeb572. Fonte preservada; janela de leitura limitada antes do próximo controle. Replay -1000 ps rejeitado como referência por corrente transitória de DATA0. Supervisor executa em ordem, uma EDA por host, exige revisão se inconclusivo. M2 FF +125 ps publicado em 4b320cdb, após +250 FAIL auditado; adoção ainda não confirmada. A1 27/27, 7884 medidas, provisório; demais arcos e A3/A4/A5/A6/SNM/MC/Liberty/STA/reprodução/aceite e 8x8/32x8 pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T08:48:58-04:00 — supervisor SRAM 4×8
+
+- A2 SS DATA0 hold: fronteira 31.000 ps; recibo 729515999c67be2e6a82bd3f2684c0dae521f13abc6cb5f0ef2c79302abc57ac. Outros arcos e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T08:47:26-04:00 — supervisor SRAM 4×8
+
+- M1 hold SS DATA0 +31 ps: FAIL; hold 31.027303 ps; largura 31.000 ps; recibo 065f9ae69f9b2670b28e026a82ef889bf7c4990eda47d4fed3b6c120794ca46e.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T08:22:51-04:00 — supervisor SRAM 4×8
+
+- M1 hold SS DATA0 +62 ps: PASS; hold 62.027357 ps; largura 62.000 ps; recibo 34cbf80935f8ca0ea5e0552c52309cd1c3b093d6cd84140eb1f0c43c4fa11f19.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T08:17:30-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA b2834c99087a438b961397318384000bd46a9cbf; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T07:57:28-04:00 — supervisor SRAM 4×8
+
+- M1 hold SS DATA0 +125 ps: PASS; hold 125.027240 ps; largura 125.000 ps; recibo ab6b859e75614dab7b7213b9c999944e36f8e0781b7bc5f398430df8ee2a3abd.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T07:39:57-04:00 — supervisor SRAM 4×8
+
+- M1: bisseção hold SS DATA0 +125 ps admitida (a303a44057dca62d9cb98016f9430338a487c004c4fdc476a5b5ac4a5d913cc0), ngspice PID 665136 em execução desde 07:33 sob lock exclusivo. M2: lote FF setup +250 ps publicado fast-forward e ref confirmada e851f458621bbb38bd3cf05e7c8c93b5dea7f72c; 319 modelos verificados, 272 entradas pinadas e comparação com o deck +500 ps confirma alteração única do PWL HOST0 de 150,500/150,550 para 150,250/150,300 ns. Push padrão falhou por ausência de credencial HTTPS; recuperado pelo helper Git Credential Manager do supervisor. Única ocorrência de whitespace herdada em cópia selada, byte idêntico à anterior (17fa65fbebea25ec4715609c7a4e131872afce6770e93b3a15f3774075936be6), preservada. A3: gerador isolado tools/phase3_4x8_v7_a3_pilot.py, quatro bancadas SS high/low 10/10, 8/10, 10/8, 8/8 ns, manifest aca38ea182f073b81c7d02ef0669693d3ba5f6f3abcc9e5f30dcd0967a2325f8. Duas preparações idênticas, relógio e janelas checados; host release fall+1 ns para separar ownership. Diagnóstico sem admissão: requer observador de período variável, replay e preflight de modelos antes de EDA. Sem alterar evidências anteriores ou iniciar EDA concorrente. Acompanhar heartbeat M2 para confirmar adoção; ref publicada não prova execução. Próximo: observar hold/FF e refinar, implementar observador A3 com janelas dependentes de clock.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T07:33:08-04:00 — supervisor SRAM 4×8
+
+- M1 hold SS DATA0: FAIL elétrico +0 ps (0,027326 ps) e PASS +250 ps (250,027419 ps), hashes conferidos. Implementada bisseção automática isolada até 50 ps, com replay dos anchors e validação de hashes a cada ponto. M2 coletor preparado para FF +250 ps.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T01:16:36-04:00 — supervisor SRAM 4×8
+
+- M1 hold SS DATA0 v2: nova observação produzida; conferir recibo e fronteira antes do próximo offset.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T00:52:21-04:00 — supervisor SRAM 4×8
+
+- Prioridade CPU M1 solicitada pelo usuário. Hold SS DATA0/fall v2 +0 ps admitido, manifesto 45f11777070b7d0dcdb6dc23b3aa2d9ea5912c1f645add8cb5c7d1b3ddcf9ad4, admissão acc5d81d9afc23cf8ee574b116acf80e8318f4b945480eb900d9ece78feb46ca; 319 modelos; replay dos dois PASS +2000/+250 ps e regressão do observador aprovado. Novo teste na M1 via supervisor com lock exclusivo; preservar propriedade FF setup da M2 (heartbeat 00:50, ociosa), pacote +250 ps ainda não publicado. Não duplicar EDA.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-11T12:33:56-04:00 — supervisor SRAM 4×8
+
+- A5 v7 potência estática FF: MEASURED, 0.342318 µW; gates {'deselected_clock_low': True, 'controls_high': True, 'host_disconnected': True, 'retention_32_bits': True, 'post_hold_readback': True}; recibo ae8459d36947a1d33c855254e9ca978bfd9e1bb0196549296cd014a0cebccd05. Capacitância efetiva e domínio pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-11T12:08:36-04:00 — supervisor SRAM 4×8
+
+- A5 v7 potência estática SS: MEASURED, 0.066968 µW; gates {'deselected_clock_low': True, 'controls_high': True, 'host_disconnected': True, 'retention_32_bits': True, 'post_hold_readback': True}; recibo 046c9ece09a2a5b8828ecefe004172d652c2e629e8cbb60e97e951e174fb56e0. Capacitância efetiva e domínio pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-11T11:23:30-04:00 — supervisor SRAM 4×8
+
+- A5 v7 potência estática TT: MEASURED, 0.073810 µW; gates {'deselected_clock_low': True, 'controls_high': True, 'host_disconnected': True, 'retention_32_bits': True, 'post_hold_readback': True}; recibo 187bbb0b548e15ceee86817f86696373d1cb4f4f6d6347422627a4f8450784ef. Capacitância efetiva e domínio pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T23:51:13-04:00 — supervisor SRAM 4×8
+
+- SNM v7 convergência 0,5 mV: {'CONVERGED': 18, 'REFINEMENT_REQUIRED': 0, 'ERROR': 0}; recibo 375b59fdc1cf96f6cded9bafebbc92461864ec6df2d7324a906237bcc0646ccf; aceite de domínio e MC pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T23:49:50-04:00 — supervisor SRAM 4×8
+
+- SNM v7 malha 0,5 mV FF: {'status': 'DIAGNOSTIC_ONLY', 'cases': {'tt-hold-1001': 'CONVERGED', 'tt_mm-hold-20001': 'CONVERGED', 'tt_mm-hold-20002': 'CONVERGED', 'tt-read-1001': 'CONVERGED', 'tt_mm-read-20001': 'CONVERGED', 'tt_mm-read-20002': 'CONVERGED', 'ss-hold-1001': 'CONVERGED', 'ss_mm-hold-20001': 'CONVERGED', 'ss_mm-hold-20002': 'CONVERGED', 'ss-read-1001': 'CONVERGED', 'ss_mm-read-20001': 'CONVERGED', 'ss_mm-read-20002': 'CONVERGED', 'ff-hold-1001': 'CONVERGED', 'ff_mm-hold-20001': 'CONVERGED', 'ff_mm-hold-20002': 'CONVERGED', 'ff-read-1001': 'CONVERGED', 'ff_mm-read-20001': 'CONVERGED', 'ff_mm-read-20002': 'CONVERGED'}, 'receipt_sha256': None}; convergência diagnóstica, aceite pendente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T23:47:45-04:00 — supervisor SRAM 4×8
+
+- SNM v7 malha 0,5 mV SS: {'status': 'DIAGNOSTIC_ONLY', 'cases': {'tt-hold-1001': 'CONVERGED', 'tt_mm-hold-20001': 'CONVERGED', 'tt_mm-hold-20002': 'CONVERGED', 'tt-read-1001': 'CONVERGED', 'tt_mm-read-20001': 'CONVERGED', 'tt_mm-read-20002': 'CONVERGED', 'ss-hold-1001': 'CONVERGED', 'ss_mm-hold-20001': 'CONVERGED', 'ss_mm-hold-20002': 'CONVERGED', 'ss-read-1001': 'CONVERGED', 'ss_mm-read-20001': 'CONVERGED', 'ss_mm-read-20002': 'CONVERGED', 'ff-hold-1001': 'PREPARED', 'ff_mm-hold-20001': 'PREPARED', 'ff_mm-hold-20002': 'PREPARED', 'ff-read-1001': 'PREPARED', 'ff_mm-read-20001': 'PREPARED', 'ff_mm-read-20002': 'PREPARED'}, 'receipt_sha256': None}; convergência diagnóstica, aceite pendente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T23:45:40-04:00 — supervisor SRAM 4×8
+
+- SNM v7 malha 0,5 mV TT: {'status': 'DIAGNOSTIC_ONLY', 'cases': {'tt-hold-1001': 'CONVERGED', 'tt_mm-hold-20001': 'CONVERGED', 'tt_mm-hold-20002': 'CONVERGED', 'tt-read-1001': 'CONVERGED', 'tt_mm-read-20001': 'CONVERGED', 'tt_mm-read-20002': 'CONVERGED', 'ss-hold-1001': 'PREPARED', 'ss_mm-hold-20001': 'PREPARED', 'ss_mm-hold-20002': 'PREPARED', 'ss-read-1001': 'PREPARED', 'ss_mm-read-20001': 'PREPARED', 'ss_mm-read-20002': 'PREPARED', 'ff-hold-1001': 'PREPARED', 'ff_mm-hold-20001': 'PREPARED', 'ff_mm-hold-20002': 'PREPARED', 'ff-read-1001': 'PREPARED', 'ff_mm-read-20001': 'PREPARED', 'ff_mm-read-20002': 'PREPARED'}, 'receipt_sha256': None}; convergência diagnóstica, aceite pendente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T23:43:33-04:00 — supervisor SRAM 4×8
+
+- A5 v7 potência estática FF: MEASURED, 0.399227 µW; gates {'deselected_clock_low': True, 'controls_high': True, 'host_disconnected': True, 'retention_32_bits': True, 'post_hold_readback': True}; recibo 0ba27178886dd976dff8c5139839347b75448be2235b1ffe0e05a3ec7bfb74ba. Capacitância efetiva e domínio pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T23:25:15-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 278ba24f207d58bf31d7f48b6a636cde43dd19e1; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T23:22:26-04:00 — supervisor SRAM 4×8
+
+- A5 v7 potência estática SS: MEASURED, 0.138776 µW; gates {'deselected_clock_low': True, 'controls_high': True, 'host_disconnected': True, 'retention_32_bits': True, 'post_hold_readback': True}; recibo 4c87d0c90a258b10608f7ebf1cd896c7470c34a43402fb0c3d90a86145466cc5. Capacitância efetiva e domínio pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T23:03:44-04:00 — supervisor SRAM 4×8
+
+- A5 v7 potência estática TT: MEASURED, 0.133828 µW; gates {'deselected_clock_low': True, 'controls_high': True, 'host_disconnected': True, 'retention_32_bits': True, 'post_hold_readback': True}; recibo db17b7051f5544e68f543aa95d79fd46ed1aff6a0bd04b9d0179e5eebd870a34. Capacitância efetiva e domínio pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T22:54:28-04:00 — supervisor SRAM 4×8
+
+- GPU v7: revalidados hashes do par startup SS; CPU 162.69 s, GPU 201.09 s, 878 solves. Perfil prepare 2.954 s, factor 16.843 s, solve_copy 11.362 s (soma 31.159 s). Erro normalizado máximo interpolado V/I 0,000396346/0,000001326994, grade nativa diferente. A economia idealizada de todo o tempo perfilado ainda não cobre a diferença de 38.40 s; investigar custo fora dessas etapas e equivalência funcional completa antes de novo benchmark. GPU peso zero, lock M1 ocupado pelo A5.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T22:53:15-04:00 — supervisor SRAM 4×8
+
+- M2 retomada confirmada por heartbeat 22:50:01 Manaus, checkout 31fcffd2ca59d90f4151be140418143c3a02b9fe, RUNNING_V7_A2_FF_BRACKET500, ngspice PID 303147, 99,7% CPU; ponto +500 ps pendente de recibo. M1 A5 TT continua sob lock; nenhuma duplicação.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T22:52:47-04:00 — supervisor SRAM 4×8
+
+- SNM v7: preparados e validados 18 decks de convergência em 0,5 mV, mesmos modelos/PEX/seeds e topologia do piloto selado; manifesto c5dc45ebdb70a792af1377eed5531c1f0135c36803f09fff95b75f6168845fb0. Fila M1 após A5 sob lock EDA, reanálise independente; diferença de até 1 mV como critério diagnóstico proposto, sujeito a aceite do domínio. Sem interrupção do A5 TT.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T22:51:11-04:00 — supervisor SRAM 4×8
+
+- SNM v7: replay offline independente dos 18 VTCs selados, 11 resultados anteriores reproduzidos e sete recuperados por interseções lineares e pontos fixos R(L(x))=x; três raízes coincidentes em cada caso, sem novos decks ou alteração do recibo original. Recibo 9bf0cc2bc659f579b09efe753da9bce9d87be24a99d7fe074e2a332ab28e3abd DIAGNOSTIC_ONLY_REPLAY_18_OF_18. Convergência em malha fina, aceite de domínio e Monte Carlo de produção pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T22:47:01-04:00 — supervisor SRAM 4×8
+
+- M1: A5 TT potência estática iniciada com PID ngspice 63321, locks scheduler/EDA mantidos; SS/FF preparados. Git fsck --no-reflogs --no-dangling sem erros após recuperação dos objetos vazios. M2: quatro pilotos FF reauditorados no SHA b0f85e78, 3 PASS/1 FAIL (fronteira 0 a +1000 ps); alocação isolada +500 ps publicada na branch worker2, handoff SHA256 ae9af74e4844b28353ed6e084402d8ec63199f7ebe07f073e732803455837758, 319 modelos verificados. Aguardando heartbeat de execução. Status M1 inclui A5; coleta inclui família nova. Diff check da cópia selada indica um espaço final histórico em analyze_ss.py; mantida identidade byte a byte, scripts novos passam diff check.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T22:40:57-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA b0f85e78e91b032f902707ee34b5548a9e60181f; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T07:31:38-04:00 — supervisor SRAM 4×8
+
+- SNM v7 piloto 11/18 medidas; recibo SHA256 6151a3062b98b3e7240fe7b720f2ceb6d1e06afc6ff672521b020807514efc02. MC de produção e aprovação do domínio pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T07:30:23-04:00 — supervisor SRAM 4×8
+
+- SNM v7 piloto FF: {'status': 'PILOT', 'cases': {'tt-hold-1001': 'MEASURED', 'tt_mm-hold-20001': 'MEASURED', 'tt_mm-hold-20002': 'MEASURED', 'tt-read-1001': 'MEASURED', 'tt_mm-read-20001': 'ERROR', 'tt_mm-read-20002': 'MEASURED', 'ss-hold-1001': 'MEASURED', 'ss_mm-hold-20001': 'MEASURED', 'ss_mm-hold-20002': 'MEASURED', 'ss-read-1001': 'ERROR', 'ss_mm-read-20001': 'ERROR', 'ss_mm-read-20002': 'ERROR', 'ff-hold-1001': 'ERROR', 'ff_mm-hold-20001': 'ERROR', 'ff_mm-hold-20002': 'ERROR', 'ff-read-1001': 'MEASURED', 'ff_mm-read-20001': 'MEASURED', 'ff_mm-read-20002': 'MEASURED'}, 'receipt_sha256': None}; domínio 1,8 V/27 °C; 319 modelos; terminais clamped.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T07:28:34-04:00 — supervisor SRAM 4×8
+
+- SNM v7 piloto SS: {'status': 'PILOT', 'cases': {'tt-hold-1001': 'MEASURED', 'tt_mm-hold-20001': 'MEASURED', 'tt_mm-hold-20002': 'MEASURED', 'tt-read-1001': 'MEASURED', 'tt_mm-read-20001': 'ERROR', 'tt_mm-read-20002': 'MEASURED', 'ss-hold-1001': 'MEASURED', 'ss_mm-hold-20001': 'MEASURED', 'ss_mm-hold-20002': 'MEASURED', 'ss-read-1001': 'ERROR', 'ss_mm-read-20001': 'ERROR', 'ss_mm-read-20002': 'ERROR', 'ff-hold-1001': 'PREPARED', 'ff_mm-hold-20001': 'PREPARED', 'ff_mm-hold-20002': 'PREPARED', 'ff-read-1001': 'PREPARED', 'ff_mm-read-20001': 'PREPARED', 'ff_mm-read-20002': 'PREPARED'}, 'receipt_sha256': None}; domínio 1,8 V/27 °C; 319 modelos; terminais clamped.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T07:26:39-04:00 — supervisor SRAM 4×8
+
+- SNM v7 piloto TT: {'status': 'PILOT', 'cases': {'tt-hold-1001': 'MEASURED', 'tt_mm-hold-20001': 'MEASURED', 'tt_mm-hold-20002': 'MEASURED', 'tt-read-1001': 'MEASURED', 'tt_mm-read-20001': 'ERROR', 'tt_mm-read-20002': 'MEASURED', 'ss-hold-1001': 'PREPARED', 'ss_mm-hold-20001': 'PREPARED', 'ss_mm-hold-20002': 'PREPARED', 'ss-read-1001': 'PREPARED', 'ss_mm-read-20001': 'PREPARED', 'ss_mm-read-20002': 'PREPARED', 'ff-hold-1001': 'PREPARED', 'ff_mm-hold-20001': 'PREPARED', 'ff_mm-hold-20002': 'PREPARED', 'ff-read-1001': 'PREPARED', 'ff_mm-read-20001': 'PREPARED', 'ff_mm-read-20002': 'PREPARED'}, 'receipt_sha256': None}; domínio 1,8 V/27 °C; 319 modelos; terminais clamped.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T07:25:41-04:00 — supervisor SRAM 4×8
+
+- M1 setup SS DATA0 rise 50 ps/10 fF: PASS offset +281 ps, FAIL +312 ps (setup efetivo -281,035469/-312,035476 ps), intervalo 31,000008 ps. M2 último heartbeat 04:05:13, três FF PASS (-4000/-1000/0 ps), +1000 pendente na última publicação; estado atual remoto não confirmado. SNM 0/18 por erro de execução 127 (ngspice ausente do PATH); preservado recibo 0811f8915675eec0af09c4cc475704e7d44f69752afda54976bd894d580df8dd. Binário da imagem confirmado /opt/ngspice/ngspice-44.2/bin/ngspice, 18 decks retry validados, manifesto fe5c9c0f36383f2743af859174738fcbae8b508f38de8ea6b6a82b0859ed9593; retry integrado ao supervisor. A5 potência estática 3 decks preparados, manifesto a025c5891d25265424d32045bc2f4f447c171173870278c008ef91a2118dc916, aguardam regressão offline e admissão. GPU peso zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T04:44:55-04:00 — supervisor SRAM 4×8
+
+- A2 DATA0 SS rise setup: BRACKET_OBSERVED; recibo SHA256 a0c558b62b32a3f617b999d5737cc0edd8623f5d8d26644171da07a7bcaa8399. Demais pinos, bordas e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T04:43:38-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup-+281ps: PASS, setup efetivo -281.03546874469345 ps, duração 1200.74 s, observação SHA256 17e0e04744d4fd0f285827fee9e9999b7ad03e2deadc4847cee28c14f6c76900, simulação SHA256 0486ed4c580102693a1b8a3159cadfd82398cbffa2715eeb56459b2e2b86d8fd.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T04:22:40-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup-+312ps: FAIL, setup efetivo -312.03547631458264 ps, duração 1222.26 s, observação SHA256 b84ec0f0d847cb0d1c69cb921100417a515252ce7be15d4cdb399c4019c4fb37, simulação SHA256 e970ce231ea3a0619e4fb571fb95cce13ab0bb948ef5222853f07410fff7d002.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T04:01:20-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup-+375ps: FAIL, setup efetivo -375.03581120104116 ps, duração 1237.93 s, observação SHA256 b989fec7f7ba185152394f07e8a2e8cd820105e41ba93d9f02ed4bc372d1184c, simulação SHA256 cfc19ce84c2a425a3e1b287f1d492bb19405b0c47a6f55dafba2700a3fddcc8d.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T03:52:23-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 3072c2d4e89834f8a77e55696a9a2e27b2d346c7; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T03:39:48-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup-+250ps: PASS, setup efetivo -250.0358282164943 ps, duração 1224.05 s, observação SHA256 82e890d07cf459635a59386b6f521ffac111895c667663f84f0f64006cf61b65, simulação SHA256 e4d9761d67398837f6c6ba03a4f88031c338d9dee393cfabccaab3d2d24df9b0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T03:22:00-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 503577f4b8bb51d98575bcf5a9905996bc4ee85b; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T03:18:27-04:00 — supervisor SRAM 4×8
+
+- SNM v7 piloto 0/18 medidas; recibo SHA256 0811f8915675eec0af09c4cc475704e7d44f69752afda54976bd894d580df8dd. MC de produção e aprovação do domínio pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T03:17:11-04:00 — supervisor SRAM 4×8
+
+- SNM v7 piloto FF: {'status': 'PILOT', 'cases': {'tt-hold-1001': 'ERROR', 'tt_mm-hold-20001': 'ERROR', 'tt_mm-hold-20002': 'ERROR', 'tt-read-1001': 'ERROR', 'tt_mm-read-20001': 'ERROR', 'tt_mm-read-20002': 'ERROR', 'ss-hold-1001': 'ERROR', 'ss_mm-hold-20001': 'ERROR', 'ss_mm-hold-20002': 'ERROR', 'ss-read-1001': 'ERROR', 'ss_mm-read-20001': 'ERROR', 'ss_mm-read-20002': 'ERROR', 'ff-hold-1001': 'ERROR', 'ff_mm-hold-20001': 'ERROR', 'ff_mm-hold-20002': 'ERROR', 'ff-read-1001': 'ERROR', 'ff_mm-read-20001': 'ERROR', 'ff_mm-read-20002': 'ERROR'}, 'receipt_sha256': None}; domínio 1,8 V/27 °C; 319 modelos; terminais clamped.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T03:15:55-04:00 — supervisor SRAM 4×8
+
+- SNM v7 piloto SS: {'status': 'PILOT', 'cases': {'tt-hold-1001': 'ERROR', 'tt_mm-hold-20001': 'ERROR', 'tt_mm-hold-20002': 'ERROR', 'tt-read-1001': 'ERROR', 'tt_mm-read-20001': 'ERROR', 'tt_mm-read-20002': 'ERROR', 'ss-hold-1001': 'ERROR', 'ss_mm-hold-20001': 'ERROR', 'ss_mm-hold-20002': 'ERROR', 'ss-read-1001': 'ERROR', 'ss_mm-read-20001': 'ERROR', 'ss_mm-read-20002': 'ERROR', 'ff-hold-1001': 'PREPARED', 'ff_mm-hold-20001': 'PREPARED', 'ff_mm-hold-20002': 'PREPARED', 'ff-read-1001': 'PREPARED', 'ff_mm-read-20001': 'PREPARED', 'ff_mm-read-20002': 'PREPARED'}, 'receipt_sha256': None}; domínio 1,8 V/27 °C; 319 modelos; terminais clamped.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T03:14:38-04:00 — supervisor SRAM 4×8
+
+- SNM v7 piloto TT: {'status': 'PILOT', 'cases': {'tt-hold-1001': 'ERROR', 'tt_mm-hold-20001': 'ERROR', 'tt_mm-hold-20002': 'ERROR', 'tt-read-1001': 'ERROR', 'tt_mm-read-20001': 'ERROR', 'tt_mm-read-20002': 'ERROR', 'ss-hold-1001': 'PREPARED', 'ss_mm-hold-20001': 'PREPARED', 'ss_mm-hold-20002': 'PREPARED', 'ss-read-1001': 'PREPARED', 'ss_mm-read-20001': 'PREPARED', 'ss_mm-read-20002': 'PREPARED', 'ff-hold-1001': 'PREPARED', 'ff_mm-hold-20001': 'PREPARED', 'ff_mm-hold-20002': 'PREPARED', 'ff-read-1001': 'PREPARED', 'ff_mm-read-20001': 'PREPARED', 'ff_mm-read-20002': 'PREPARED'}, 'receipt_sha256': None}; domínio 1,8 V/27 °C; 319 modelos; terminais clamped.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T03:13:21-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup-+500ps: FAIL, setup efetivo -500.0358190045004 ps, duração 1503.92 s, observação SHA256 6e646bd92025273a94aed169ea2389618ea4e1f5c3f137af40e4b6a3aafac9ba, simulação SHA256 b5005d1598cf10a7d8b475f55b1810727c70c4cec28073aa83b035f16840dc94.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T02:51:26-04:00 — supervisor SRAM 4×8
+
+- S1/S2 v7: reextração 32/32 bitcells (192 MOS únicos) com igualdade de topologia, papéis e parâmetros em relação ao recorte v6 clamped; reauditoria de 480 VTCs mismatch (240 Hold/240 Read) e 6 nominais por hashes/replay. Biblioteca histórica combined/continuous 18 arquivos difere da v7 ngspice 319 arquivos, portanto sem promoção automática das medidas. Piloto v7 18 decks (6 nominal + 12 mismatch TT/SS/FF) 1,8 V/27 °C, linha0/bit0, modelo pinado 319/319 e seis seções verificadas, manifesto b00dd0f9bc99c396ff328644b0112da1ff0339b753946dc55cf13b7bb06004ba, auditoria histórica 987dc78e25fbb9f4b697393524e4654a4363697308b231777398b1130174cb60; agendado em três rodadas por corner entre os jobs A2 SS, sem interromper caso ativo. Corrigida incompatibilidade hashlib.file_digest do Python 3.10 da imagem durante preparação, reutilizados inputs parcialmente preparados conferidos. MC de produção e domínio/aceite pendentes. Piloto SS A2 3 PASS e +1000ps FAIL; bisseção automática iniciada. GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T02:48:33-04:00 — supervisor SRAM 4×8
+
+- A2 DATA0 SS: decisão de refinamento SHA256 7de3787cd5f8124ec72d53f3e3dbc28f06e927e9136c42073aa5f348c08d0535; busca até largura de 50 ps com observações verificadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T02:48:01-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA fc806b7617aad56c81a3d3a1bcfe0ece98994412; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T02:47:19-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup-+1000ps: FAIL, setup efetivo -1000.035718762212 ps, duração 1551.07 s, observação SHA256 ec40a5e62d87bfbd71a90d3b1d0b471433dd3980f54410ada91b693c5fa13185, simulação SHA256 d782af903dd4bfe7f0f282461b67f40f8af077790ef85200e5c7233ce24d0e97.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T02:38:34-04:00 — supervisor SRAM 4×8
+
+- A1 v7 reaproveitamento offline A4/A5: 27/27 condições, 7884 medidas observadas (25 compactas e dois nominais TT/FF), recibo SHA256 e9f62e69287cfad8a20a878e1fa1a0e073864a4cf40944c9c63efe0a70481b94; tDATA_ENABLE e tDATA_DISABLE 1296 cada, 3 controles x 2 estados x 8 bits x 27 condições; energia/potência 1620 medidas, timing acesso/CLK/slew 3672. Candidato e recibos conferidos, 319 modelos por caso, sem nova simulação. Domínio 1,8 V/27 C/50 MHz e grade slew/carga; A4 requer aceite de critérios, A5 potência estática com CLK parado e capacitância efetiva pendentes, A3 Fmax/pulsos não comprovados. NOT_CHARACTERIZED, signoff_achieved=false.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T02:36:24-04:00 — supervisor SRAM 4×8
+
+- M1 SS piloto: três PASS revalidados com hashes de waveform, currents, preflight e simulação; +1000 ps ainda em execução PID 1150054. M2 FF piloto confirmado pelo heartbeat 02:33:42 Manaus, checkout 7b85278e037d72f49e5e3dc2b28a45f68371015e, PID 233547, primeiro caso -4000 ps em execução. Refinamento SS automatizado no próximo tick após piloto, script SHA256 ba5f1e6fba8b7b35c9b7edddcb4daf7d75e03886d4d95ff841561bb723509d2c; testes offline de bisseção, expansão limitada +2000/+4000 ps, monotonicidade e encerramento sem FAIL observado aprovados; admissão de cada caso exige 319 modelos e recibo próprio. Nenhum job interrompido. P5 PROVISIONAL; P10 INCOMPLETE; GPU peso 0; NOT_CHARACTERIZED; signoff_achieved=false.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T02:20:33-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup-+0ps: PASS, setup efetivo -0.03569246666082029 ps, duração 1545.51 s, observação SHA256 d3a3ee0571bd81e2d00121d3fbc09d2d58d1078e081289c62a0373f22b2d6591, simulação SHA256 e9a7e69afbe288a7200749bc5090a7bdc1e83b2396339e3e273e322056f6aaca.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T02:13:09-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA0 rise setup FF: alocação de quatro pontos 50ps/10fF à M2 serial publicada em 7b85278e; handoff SHA256 1749eaa58ab4db75a6021e307d03494ba52fce7c06d83405d5fb934f5c13c3a6; manifesto 4dca0a5cdc29c0f24022646c1debe2972239e0516bc1968ad1442e9455946ef6. Check de 319 modelos por caso PASS na imagem fixada; replay independente do observer v3 reproduziu exatamente SS -4000ps PASS. Supervisor M2 e coletor M1 integrados; aguardando heartbeat de ativação remota. A1 27/27; TT bracket 32 ps; GPU peso 0. Processo SS M1 preservado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T01:53:57-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup--1000ps: PASS, setup efetivo 999.9642786937688 ps, duração 1277.51 s, observação SHA256 6bd8f46bd2c934b1747bc789c6d4c34a2df65d91eca9749688ef58050ee3e603, simulação SHA256 acdf3a7430aa89dd53b6fd9a824f966b97ceca9b595f42a1d6193979fceedcdb.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T01:31:48-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA0-rise-setup--4000ps: PASS, setup efetivo 3497.2145324802777 ps, duração 1305.82 s, observação SHA256 82e2a6d402b507e35e73c4dd8b3143c64094486b7a4b27287bffc99afab41054, simulação SHA256 d29ab684d90081343b1ffdfd74d250f7241ff73e13088e12c6f2e66b895c18e6.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T01:09:56-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA0 rise setup piloto SS 50ps/10fF, 4 casos preparados, admissão M1 SHA256 5dcd5a7f723de2a691406a3759dbc8bf216728b87b99cbf68425354119252d59; manifesto 04541e5c8b73c1c220a0062b498dfb0f001479bf8438d54c184b1621af44ac18; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 27/27 auditados; A2 TT nominal bracket 32 ps; GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T01:01:03-04:00 — supervisor SRAM 4×8
+
+- A2 DATA0 TT rise setup: bracket observado -250.035955 a -218.035926 ps, largura 32.000029 ps; recibo SHA256 1126a6f388fc31d3ce29ac4256682900f29d01a650de78c62f7a41440b7a9694. Demais pinos, bordas e corners pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T00:59:46-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup-+218ps: PASS, setup efetivo -218.03592564591986 ps, duração 1295.28 s, observação SHA256 b5ed891f388bb93c8e24b5f8809485d7c59d32184fdb2787dae239905856457a, simulação SHA256 783abf5ea76d0d281c5a0d414bdc9e17ab633afdeff561b8fe88bc2f81ab26b2.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T00:37:36-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 8f72a5ddf7eb0c43c6179d8617a9a02576a0d375; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T00:37:02-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup-+187ps: PASS, setup efetivo -187.0359868827669 ps, duração 1278.73 s, observação SHA256 15f76bbb2d307edbbc05fc2a63572924623378a5ef388b33698d3a887ed417b5, simulação SHA256 ee9976ec6fa39d7ec4c096802ac18b38d79910d88e235efd2d5e610130c49c61.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-10T00:14:35-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup-+125ps: PASS, setup efetivo -125.03609501415501 ps, duração 1322.57 s, observação SHA256 37ffd141eb5945068a307323782f7f45b0d21394dc3185fda28bc1c6a8173cd6, simulação SHA256 8651e4d22c2d9fca322ae04a06385db6ccf6332f80c389bc65d23061653b385e.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T23:51:11-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup-+250ps: FAIL, setup efetivo -250.0359549928155 ps, duração 1232.40 s, observação SHA256 9c242fa0a8c7dc804bf709afcd04242b0a50963c5fb7a8b6b87555d1135f46d7, simulação SHA256 bb1ea8865baccba6620a15d9c097471eaac576f7122baab9631c15dabcf5b220.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T23:29:10-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup-+500ps: FAIL, setup efetivo -500.036128784778 ps, duração 1366.62 s, observação SHA256 c68a09935a64b4c48d46bf2c51378677a361c485c858a18b588a5af23725813d, simulação SHA256 a747c36b6368b5b995f48329a8367e9fe9ba6ec8b6dd0775107c1b4798125bc5.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T23:14:59-04:00 — supervisor SRAM 4×8
+
+- M2: heartbeat 2026-12-09T23:14:21-04:00 confirmou execução TT-25ps-5ff no SHA 3fb6084697efbf66d5e5aa76ba8f3767f82af316, PID 192248, elapsed 04:32, CPU 99,7%, EDA ocupado. M1: A2 DATA0 rise setup +500 ps PID 883167, 8 threads, transiente 54,2615/305,5 ns, locks exclusivos. A1 26/27 observado; reprodução pendente de recibo. GPU peso zero. P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T23:11:46-04:00 — supervisor SRAM 4×8
+
+- M2: publicada alocação exclusiva para reproduzir TT-25ps-5ff (recibo externo ausente, deck original verificado), SHA remoto 3fb6084697efbf66d5e5aa76ba8f3767f82af316, alocação SHA256 0b35ddbb951a5099836162b2f9148ef3fea66fa99be7ddccfd477428fd6a7544, preflight SHA256 fa02ede4f1f51486b3fd18dbe0d0748cf23d0131fcfb12ceef2d53ba6c1331c3. Sete TT prévios preservados; supervisor atualizado, coleta independente preparada. Confirmação de execução depende do heartbeat M2. M1 iniciou refinamento A2 +500ps com 319 modelos verificados; GPU peso zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T23:05:59-04:00 — supervisor SRAM 4×8
+
+- A2 DATA0 TT: reauditoria v3 preservou 3 PASS e resolveu INCONCLUSIVE como FAIL com recuperação do estado anterior verificada. Limites efetivos -1000.036166 a -0.036140 ps; decisão SHA256 2d724cff7e89bf7127a05e1a076210d4f6d47953a60e9561219d52e325c32dd0; busca por bisseção até 50 ps.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T20:30:25-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup-+1000ps: INCONCLUSIVE, setup efetivo -1000.0361659989699 ps, duração 1174.57 s, observação SHA256 dd3ec95060e5a320ea3f28a0cd3c71f0c502abae7131da1fafc7105d3fb5433d, simulação SHA256 44845b5a4593e277bd2fb760a09b2ed4b4d0cf2f7f16b6a052ae1bcf7f261eaf.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T20:09:30-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup-+0ps: PASS, setup efetivo -0.03613952874455698 ps, duração 1180.87 s, observação SHA256 3952cbdbcac78a076f4125e289a8ca84644434160c78140441d4e11630b73001, simulação SHA256 78b3c4bb02b8a25d06fbc0635fadb25488a946d7346aecd803ee5b5ad59af5fb.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T19:48:34-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup--1000ps: PASS, setup efetivo 999.9638888776393 ps, duração 1193.15 s, observação SHA256 1b6f24410f4ecfb9c75ced8b668a10379f182cb666a9098442f71e753f3ad20e, simulação SHA256 350806925af9350873968fb31ca8856412967b59e0f25a3abbea0979da22998d.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T19:27:21-04:00 — supervisor SRAM 4×8
+
+- A2 v7 TT-DATA0-rise-setup--4000ps: PASS, setup efetivo 3497.2145260595034 ps, duração 1246.63 s, observação SHA256 453b21f0594b1e887d731fe1d0b02209a5c820e0f6a6990839db42003002103d, simulação SHA256 4ca9de95c09c506224900817de0c6530db0120cbbf1a1284a6dcb5257c482c48.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T19:06:06-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA0 rise setup piloto TT, 4 casos preparados, admissão M1 SHA256 f3dbc14f50af6198ab8d2417a1ea9919039d062f2cef57bcd42d9534f5842cce; manifesto 3434131f5a5e7f13c7d2f14f02005c5538577941de2fb73b22d59ea3fafd5f8e; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 26/27, TT-25ps-5ff externo pendente; M2 7/7 TT coletados. GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T18:17:11-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 023b00f864a5848b68174b4547b6e270a3ae3b6b; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T16:51:31-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 9ef5c51d9918ca2e45c3f31f85aed0a8400dcb9e; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T16:06:42-04:00 — supervisor SRAM 4×8
+
+- M1 v7 FF-100ps-20ff: OBSERVED, exit 0, tempo 3148.01 s; recibo SHA256 267cdd981dc6be15a529516faa8113c1a70d012bcbdd76f3bdb4709bb4ae6cdc, ZIP SHA256 40352a998b717ef9f9587898d3ef96f50d726441e3dc1e62a623bdef74487566; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T15:29:51-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA b4c789e85980ca0eee5193c5ba9f070834c673da; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T15:11:50-04:00 — supervisor SRAM 4×8
+
+- M1 v7 FF-100ps-10ff: OBSERVED, exit 0, tempo 3274.31 s; recibo SHA256 17add6d4babdd231dd1f77bc3b69677fdf1e64c157908f9a815d517e3930ede6, ZIP SHA256 0686c4ffae99e7221a05b1130a6bfef3345ef6c678378c2df1183c16f72f8e0c; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T14:14:59-04:00 — supervisor SRAM 4×8
+
+- M1 v7 FF-100ps-5ff: OBSERVED, exit 0, tempo 3133.01 s; recibo SHA256 527938ecc53c2ba1d9f1c8f82d9b02dd138fb93d4da1075d82daef1e240b48ee, ZIP SHA256 528b279ddff44a9c3fa072b1e96e6e34893b387426b3a1954d9a32898b73a8d6; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T14:02:05-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA dba67cd48f5a8efe0f63fa4cdf6832534db21ac1; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T13:20:37-04:00 — supervisor SRAM 4×8
+
+- M1 v7 FF-50ps-20ff: OBSERVED, exit 0, tempo 3356.93 s; recibo SHA256 99df459bf2b0f40e623e06214e9d940a5ac245963c9d631bbf5550497e3d5fe6, ZIP SHA256 c8a1c49666e077dc95a6ff0b1485b684e19e70ef77a7df2b80f11a23b8493dfb; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T12:46:00-04:00 — supervisor SRAM 4×8
+
+- Rodada 09/12 12h42–12h46: M2 TT-50ps-5ff coletado no SHA 7d88820fa0f5d7512281b1685d17f8f247408052; review OBSERVED 516 PASS/32 ALREADY_VALID, 53188 amostras, receipt 134f4c8b12327533729738f749fffcaef00f704a5ee0dd0957c6a0e94689b159, onda 2cb4d4f628ac7867e0d1398342a861ea59579e1954b51a3ce6b15a08cf149b51. Heartbeat 12:35:17, 3/7 TT alocados, PID 47021 em TT-50ps-20ff, quatro pendentes incluindo ativo. M1 FF-50ps-20ff PID 4136606, 8 threads, 18m26s às 12:42:10, SS 9/9. Auditoria offline startup v7 CPU/GPU: 319 modelos e todos hashes dos recibos verificados; 132 amostras por modo, delta máximo da grade 3.5693e-13 ns, erros escalados bidirecionais máximos 3.9635e-4 tensão/multivetor e 1.327e-6 corrente, abaixo de 1 sob tolerâncias rel=1e-4, abs V=1e-8/I=1e-12. Recibo separado offline-grid-audit.json SHA 20a924aa5581e9c1549bcba6217b19e663005dba7cba36da53d0308c91c96cf4, replay determinístico. 878 perfis: prepare 2.954s, factor 16.843s, solve/copy 11.362s; grupos de timing sobrepostos. CPU 162.69s, GPU 201.09s (0.809x), equivalência nativa continua inconclusiva; peso oficial 0. Nenhuma EDA adicional iniciada. A2/A3 preparação a partir dos inputs v7; recibo TT-25ps-5ff externo ainda ausente nos ZIPs locais.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T12:36:37-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 7d88820fa0f5d7512281b1685d17f8f247408052; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T12:22:35-04:00 — supervisor SRAM 4×8
+
+- M1 v7 FF-50ps-5ff: OBSERVED, exit 0, tempo 3265.09 s; recibo SHA256 9aea4d87a89319431472f18f283324cd4599e12937ed66e4fc5a369e7816896e, ZIP SHA256 d68b385d5635685f3143af1ab301c1fed0daa3a2f65af7a8554ac44774371dd1; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T11:25:37-04:00 — supervisor SRAM 4×8
+
+- M1 v7 FF-25ps-20ff: OBSERVED, exit 0, tempo 3233.53 s; recibo SHA256 35aa083a7793e91768a41c60a9c99cc633b7a12caedcb5125b579d7d3adc16a4, ZIP SHA256 6741b54370e59a20af7296a03d5bf84b89434dc5e620d2eb90e0432d4594fabd; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T11:11:17-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA f06ad69842ad249971d91fcdc14f32c7d472575c; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T10:35:15-04:00 — supervisor SRAM 4×8
+
+- M2 retomada confirmada por heartbeat remoto 2026-12-09T10:28:00-04:00 (PID 12706, 99,2% CPU, TT-25ps-20ff em execução; 1/7 TT alocados publicado e reauditado). M1 SS 9/9 revisados concluídos; FF-25ps-10ff concluído e reauditado às 10h29, FF-25ps-20ff em execução OpenMP8 (PID 3984607 às 10h35). GPU v7 segue inconclusiva, peso oficial zero. Sem erros no supervisor M1; manter filas v7.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T10:29:24-04:00 — supervisor SRAM 4×8
+
+- M1 v7 FF-25ps-10ff: OBSERVED, exit 0, tempo 3154.56 s; recibo SHA256 2865a919175022a3a20431570da393b4dd382d3bc84bf924a656d4170241ae36, ZIP SHA256 016813cc03379367dbfc7537f9bfbdd5d87b1bd635961aa653e6b371b3b7e0fa; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T09:39:26-04:00 — supervisor SRAM 4×8
+
+- M2 recuperada conforme terminal do usuário de 09h38:27: tentativa TT-25ps-20ff interrompida arquivada com SHA256SUMS, imagem pinada e sete preflights com 319 modelos conferidos; timer reativado, supervisor PID 12002, runner 12069, container 12650, ngspice PID 12706 (96% CPU, 1 thread), nova execução TT-25ps-20ff iniciada às 09h38. Heartbeat coletado na M1 ainda anterior à recuperação (09h31:56); aguardar publicação automática e reauditar novo recibo. M1 grade OMP8: {'SS-25ps-10ff': 'OBSERVED', 'SS-25ps-20ff': 'OBSERVED', 'SS-50ps-5ff': 'OBSERVED', 'SS-50ps-20ff': 'OBSERVED', 'SS-100ps-5ff': 'OBSERVED', 'SS-100ps-10ff': 'OBSERVED', 'SS-100ps-20ff': 'OBSERVED', 'FF-25ps-5ff': 'OBSERVED', 'FF-25ps-10ff': 'ATTEMPT', 'FF-25ps-20ff': 'PREPARED', 'FF-50ps-5ff': 'PREPARED', 'FF-50ps-20ff': 'PREPARED', 'FF-100ps-5ff': 'PREPARED', 'FF-100ps-10ff': 'PREPARED', 'FF-100ps-20ff': 'PREPARED'}. GPU peso oficial zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T09:37:30-04:00 — supervisor SRAM 4×8
+
+- M2: terminal fornecido pelo usuário confirma pull bem-sucedido da imagem v7 pelo digest pinado e preflight dos sete casos com 319 modelos SKY130A verificados. Timer worker2 pausado; nenhum ngspice observado. TT-25ps-20ff interrompido às 04h10, com simulation.json e currents.dat vazios, waveform.dat 40 MiB, ngspice.log 875 KiB e attempt/progress presentes. Preservar os seis arquivos de saída em diretório de recuperação com SHA256; manter entradas seladas, revalidar preflight e retomar pelo supervisor após arquivamento. Recuperação elétrica e execução M2 ainda não confirmadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T09:34:28-04:00 — supervisor SRAM 4×8
+
+- M1 v7 FF-25ps-5ff: OBSERVED, exit 0, tempo 3141.35 s; recibo SHA256 ee6a52c9989462abad9abd36bafd72194787d9713dd14daf8f6b540d5db7151e, ZIP SHA256 1be46aa7d9394c2418180ae6c2cefce4de984458e0202ad8bad5a5cefbf69042; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T09:00:33-04:00 — supervisor SRAM 4×8
+
+- M2 DESKTOP-P4UHIV5: terminal fornecido pelo usuário às 08h52:57 confirma dois novos boots, heartbeat recuperado às 08h51:44 (commit f2d01caab01b836eadb3b97fd732f1b3b393ff87), checkout 5fa7caf5 e serviço worker2 exit 1 às 08h52:42 por Docker image inspect: No such image, digest sha256:921d95e8cd03b8fbe5cec683ea14add4c1b6e0db1d5d05187fac7deb16b5e0f8. Sem ngspice no snapshot; 16 GiB RAM disponível, 860 GiB livres; TT 1/7 OBSERVED, seis PENDING. Recuperação indicada no host M2: verificar contexto Docker, restaurar imagem pelo digest, checar preflight e preservar eventual tentativa interrompida TT-25ps-20ff antes da repetição; reativar timer e confirmar processo/heartbeat. Causa da ausência da imagem e recuperação ainda não verificadas. M1 às 08h59: nove SS revisados concluídos, FF-25ps-5ff em execução OpenMP8 (PID 3838958), manter supervisor; GPU peso zero. V6 encerrada. Não redistribuir TT sem conciliar a M2.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T08:39:56-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-100ps-20ff: OBSERVED, exit 0, tempo 2885.26 s; recibo SHA256 4243a7398e2db53c38513cf4190142e8caad75f9f7bc3c8e11bf29b5ac98e655, ZIP SHA256 13321408ff70b831976add3ad1b3a404e4e27679b32f2c0ea7917dcb0877d569; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T07:50:12-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-100ps-10ff: OBSERVED, exit 0, tempo 3025.43 s; recibo SHA256 c7f607b7b36c959432c5bb96bd742a159afd770e6f5018b67e797d90be1e98b7, ZIP SHA256 f91165cc6641b50e19c1e52d37722ab3b6ee49f2a9bb18a73ac9377120fd63fb; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T06:57:55-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-100ps-5ff: OBSERVED, exit 0, tempo 2830.51 s; recibo SHA256 0d052457bc298160434527c3162ddeb80d07831e4d7f81fb278c3c6deedb3414, ZIP SHA256 6fd8cb28295d0d73a3471ebc03ba95db361e0ec8b4fe8a77ab8677080cd090ce; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T06:08:19-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-50ps-20ff: OBSERVED, exit 0, tempo 2777.99 s; recibo SHA256 8f726006c792cda3153281684a67cd057fe851aa08a22933a786474b754ce181, ZIP SHA256 7521b0cd19fd203fe44890ec6555bae52c9a83f56999d53b460e7ffd8db11d8a; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T05:19:31-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-50ps-5ff: OBSERVED, exit 0, tempo 2732.41 s; recibo SHA256 7c3c0b57e9ab37b635ef5594179461db2e25d507e1e0f14d5c54f3bca564d560, ZIP SHA256 600e8923ce0a5e23d21072e2c9166f19b517fcc7131efcb1db381f05f10695c8; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T04:31:34-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-25ps-20ff: OBSERVED, exit 0, tempo 2826.62 s; recibo SHA256 fb18fc9a9484f39ef8ec89122c90e0fd10e4d70d7c487ebb49f621dd0f039d84, ZIP SHA256 055c077f917e473f1f7b3013cc4c4c96b594d09c6dfc85382af9a42aa410d279; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T03:41:48-04:00 — supervisor SRAM 4×8
+
+- GPU v7 startup CPU/cuDSS: INCONCLUSIVE_OR_FAILED_STARTUP_EQUIVALENCE; recibo SHA256 5a4549cbc435c0fed49292906a82f4cecafcb8d196d171a0539e18f6d4a07e3c; peso oficial zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T03:34:36-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-25ps-10ff: OBSERVED, exit 0, tempo 2891.32 s; recibo SHA256 9a3b450dbe6474a3d54017e36e494ea2f65dd48e31dcf98dfde063adb2741cc1, ZIP SHA256 e8061a03f84eaef5f279d7a08c34784b11e09e3bcb054771a26a3004ef36c39b; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T02:50:23-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 5fa7caf5e82c9a9bf5fa7814023ec04bb9a001b9; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T02:44:36-04:00 — supervisor SRAM 4×8
+
+- Grade SS/FF OMP8 versionada e liberada após equivalência integral e ganho: manifesto 81202e812beb0fae0080d676d400a307808828bffa3311472357d3000f001d56.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T02:44:36-04:00 — supervisor SRAM 4×8
+
+- V7 OpenMP benchmark: {'status': 'QUALIFIED_OMP8', 'controlled_electrical_equivalence': True, 'speedup': 1.1838083035885267, 'minimum_speedup': 1.15, 'baseline_wall_s': 3397.60856310901, 'benchmark_wall_s': 2870.0665072289994, 'baseline_receipt_sha256': 'd5fbc60ba20507315971e101fe82a8b274a6dcbc7cd38256f1231494457cdb1d', 'benchmark_receipt_sha256': '02bced3e79f349d71d3a49a79b64d5315d704de6e544614683b9993e0f35c10c', 'baseline_review_sha256': '4a2769526a4ee06006846eb1db3cc8c545862926db366d02c5d23f1063c11794', 'benchmark_review_sha256': 'c856852c6acf8934f9d21c7b10e68454613bf7fac5e6869d244d953ce10016d4'}; recibo SHA256 a11610ca4cd5e95394f079c45c1e6678054a8f6e0884f66782a96fd350bf7783.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T02:43:28-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-50ps-10ff: OBSERVED, exit 0, tempo 2870.07 s; recibo SHA256 02bced3e79f349d71d3a49a79b64d5315d704de6e544614683b9993e0f35c10c, ZIP SHA256 b46a60ba22087effe578878c8a9b4067f4779459811ce6335fdb7a2ab01567d1; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T01:53:00-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-25ps-5ff: OBSERVED, exit 0, tempo 3482.96 s; recibo SHA256 3ff2db21afd0a138929d52e4d3169b022fae85d29488df2009f29f368d740c7f, ZIP SHA256 af22db345de701c567bb4aa32bdc16ea2ae76bd5fa00315d7a7951fa3a4eb6d9; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T01:18:18-04:00 — supervisor SRAM 4×8
+
+- M2 migração v7 confirmada: último recibo v6 TT/DATA1_fall_setup_-1000ps FAIL SHA256 ac7c1e7c0bf940d4587d58e6745d2928b23d31adf91be748c1ba9c88aad96889, commit db84e39083120bd8df10c16dae20ec08a6aaff46, reauditoria e ack 01:13:04; 6 PASS, 8 FAIL, 2 INCONCLUSIVE preservados, 368/384 cancelados para agendamento. Handoff 6a15ca0768da3c2ffd638df7191d78f697877bcb, alocação SHA256 b67c20b59960cab5cc5546a7f61fc36baa5211e9967848602854d001f0a021e9, heartbeat 01:13:43 RUNNING_V7_TT, PID 19893, sete TT alocados; coleta confirmou árvores históricas no novo SHA às 01:17:18. M1 SS-25ps-5ff revisado OMP1 PID 3159962 às 01:17:41, 24m16s, CPU 99,5%, RSS 1721752 KiB, lock EDA e scheduler mantidos. GPU v7: integração do comparador startup ao supervisor concluída nesta rodada, py_compile e 3/3 testes de elegibilidade/despacho sem EDA/duplicidade PASS. Preflight SHA256 37f72632d7d2d2a5f5bd2143974dde4209a36d2fd5e9617964be3d6378d03b2f, ambiente f03aec579d170a632d8c1bcd32ee7cdad84458ca84c86090638fb0b7f7b8d64b, 319 modelos. Após decisão OMP8, um par diagnóstico 2 ns pode ser selecionado sob lock exclusivo; não houve execução GPU nesta rodada, peso zero. Próximos: selar SS atual, benchmark OMP8, continuar grade SS/FF e coletar TT M2; diagnóstico GPU após benchmark, sem promoção. Sem commit/push das alterações M1.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T01:13:04-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA db84e39083120bd8df10c16dae20ec08a6aaff46; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T01:08:18-04:00 — supervisor SRAM 4×8
+
+- Política v7 exclusiva reiterada pelo usuário: cancelar todos os casos v6 ainda pendentes após drenar o único caso M2 ativo, sem apagar evidências nem alterar os recibos históricos. M2 heartbeat 2026-12-09T01:03:33-04:00 RUNNING_DATA_QUEUE, SHA 6696dabf98d84cd5cdd0f5a549615155b1ebfeed; última contagem v6 auditada {'PASS': 6, 'FAIL': 7, 'INCONCLUSIVE': 2, 'PENDING': 369}, cancelamento final após fronteira e confirmação da migração. Comparador diagnóstico v7 SS-50ps-10ff preparado: dois decks idênticos derivados do piloto selado, somente horizonte reduzido a 2 ns; KLU e cuDSS no mesmo binário e imagem, 319 modelos conferidos no container, dependências verificadas, preflight 37f72632d7d2d2a5f5bd2143974dde4209a36d2fd5e9617964be3d6378d03b2f, ambiente f03aec579d170a632d8c1bcd32ee7cdad84458ca84c86090638fb0b7f7b8d64b. Peso oficial GPU 0; comparação ainda não executada. Integração automática ao supervisor não executada: chamada bloqueada pela plataforma; CPU v7 permanece ativa e coleta M2 automática.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T01:05:11-04:00 — supervisor SRAM 4×8
+
+- Encerramento v6 autorizado pelo usuário: novos jobs CPU/GPU v6 desativados no supervisor M1, preservando runners, 27 auditorias locais e evidências M2 ({'PASS': 6, 'FAIL': 7, 'INCONCLUSIVE': 2, 'PENDING': 369}, SHA 6696dabf98d84cd5cdd0f5a549615155b1ebfeed). Campanha exclusiva v7 PEX ecafcaf4c4d48e28811e95988f4ba6e9638e6c3c9340f49c01963336b2b481e9; M1 SS revisado ativo, sem interromper PID 3159962; M2 aguarda fronteira/ack automático (heartbeat 2026-12-09T00:58:28-04:00 RUNNING_DATA_QUEUE, SHA 6696dabf98d84cd5cdd0f5a549615155b1ebfeed); sete TT reservados no handoff, nenhuma duplicidade. GPU v6 retirada, comparador v7 pendente, peso 0. Supervisor verificado por py_compile e 3/3 checks offline de seleção e bloqueio de fallback.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T00:54:40-04:00 — supervisor SRAM 4×8
+
+- OMP8 inicial falhou antes de iniciar ngspice: IndexError em Path(__file__).resolve().parents[1], monitor montado em /phase3_omp.py, exit 1. Fallback iniciou SS-25ps-5ff OMP1 PID 3159962; preservar execução. Retry versionado com mount /opt/phase3_omp.py, manifesto 5847841925b977b8cc994f87637037bcfab9664cfbb629ff05ace8c2490439e0, monitor a88eafaba02e43d03c18eeceb2726ec51f85c2368c155bb7d8d5fd613aa16a64. Importação CLI no container pinado exit 0, py_compile e identidade verificados. Após conclusão OMP1, supervisor prioriza replay OMP8; se qualificado, grade inclui somente casos ainda não executados, com recibos OMP1 conferidos. Erro e manifesto iniciais preservados; equivalência/ganho ainda pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T00:52:52-04:00 — supervisor SRAM 4×8
+
+- Benchmark OMP8 indisponível: Command '['docker', 'run', '--rm', '--pull', 'never', '--network', 'none', '--mount', 'type=bind,source=/home/danilo_cunha/projetos/ueletronica/projeto-sram/build/phase3/leonardo_v7_execution_20261208,target=/work', '-w', '/work', '--user', '1000:1000', '--mount', 'type=bind,source=/home/danilo_cunha/projetos/ueletronica/projeto-sram/tools/phase3_4x8_v7_openmp.py,target=/phase3_omp.py,readonly', '--init', '--cpus', '8', '--memory', '3g', '--memory-swap', '3584m', '--entrypoint', 'python3', 'isaiassh/unic-cass-tools@sha256:921d95e8cd03b8fbe5cec683ea14add4c1b6e0db1d5d05187fac7deb16b5e0f8', '-B', '/phase3_omp.py', 'monitor', '/work/build/phase3/compact_sweep_v7_omp8_benchmark_20261208/SS-50ps-10ff/SS']' returned non-zero exit status 1.; manter grade CPU1, preservar tentativa.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T00:52:46-04:00 — supervisor SRAM 4×8
+
+- Piloto SS revisado v7 aprovado: 3397.61 s, exit 0, 49/49 verificações, 516 PASS + 32 ALREADY_VALID, 24/24 tDATA_ENABLE recuperadas, gate grade=True, reauditoria SHA256 4a2769526a4ee06006846eb1db3cc8c545862926db366d02c5d23f1063c11794, recibo SHA256 d5fbc60ba20507315971e101fe82a8b274a6dcbc7cd38256f1231494457cdb1d, ZIP SHA256 7659c078f7dc73df20fd79bd4e968952d179e452b00cf7e4b2b3cf670277465c. Próximo benchmark OMP8 automático (ganho mínimo 1,15 e equivalência integral); fallback OMP1. M2 usuário confirmou download da imagem pinada e pausa do timer na fronteira v6; heartbeat 2026-12-09T00:48:17-04:00 RUNNING_DATA_QUEUE, SHA 6696dabf98d84cd5cdd0f5a549615155b1ebfeed, aguardando publicação e ativação TT. GPU peso zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-09T00:52:25-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-50ps-10ff: OBSERVED, exit 0, tempo 3397.61 s; recibo SHA256 d5fbc60ba20507315971e101fe82a8b274a6dcbc7cd38256f1231494457cdb1d, ZIP SHA256 7659c078f7dc73df20fd79bd4e968952d179e452b00cf7e4b2b3cf670277465c; reauditoria {'PASS': 516, 'ALREADY_VALID': 32}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T23:52:07-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-25ps-20ff: PARTIAL, exit 0, tempo 3668.81 s; recibo SHA256 ddd16ff39f9e1b249b5792b2a1c9c9bfa49377a40b83f378b2371be6f41dbd1f, ZIP SHA256 033d28f97e83fefe6ff9f969e6e38ee62f7fe6609113cd05b48fb68b90baff87.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T23:44:04-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 6696dabf98d84cd5cdd0f5a549615155b1ebfeed; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T23:37:56-04:00 — supervisor SRAM 4×8
+
+- OpenMP v7 preparado: piloto completo revisado SS-50ps-10ff é baseline OMP1; único replay OMP8 em bancada isolada altera somente set num_threads, afinidade e limite CPU. Manifesto 255ea0c40d0f0eacb4d4c5f8b0d204694f3790a01d90c6927ac6c128a8c20c12; monitor 728cb9e837abfe685b7f3ff8658dc23be5464802d15bf7c2c543ec4b22bb1035. Imagem ngspice44.2 KLU contém libgomp. Piloto precisa passar integralmente antes do benchmark. Decisão de aceleração: exigir waveform/currents idênticos, revisão funcional/métricas idêntica e speedup >=1,15; se aprovado gerar grade OMP8 isolada de oito SS e oito FF, senão manter OMP1. A preparação alternativa 16/16 passou preflight com 319 modelos por caso em workspace temporário; 6/6 testes de seleção/fallback passaram sem EDA. Comparação elétrica e tempo OMP8 ainda pendentes. GPU peso zero. M2 migração depende de iniciar script no host DESKTOP-P4UHIV5; a coleta e confirmação de SHA são automáticas na M1.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T23:34:00-04:00 — supervisor SRAM 4×8
+
+- Reordenação A1 v7 autorizada: M1 termina SS-25ps-20ff ativo, depois piloto SS-50ps-10ff revisado (manifesto c061782c13bccee4caa41aa0e5ffd3875cb0362d83ca14fde236f8922292e493); oito SS revisados (manifesto 6cf009281de0cc9c3bd01f42647e1b9ab0735949e936c6b65147aa00ace473b0) somente elegíveis com 49/49 checks, 24/24 tDATA_ENABLE e cobertura 548 PASS/ALREADY_VALID. Três SS anteriores reauditorados com 492 PASS, 32 ALREADY_VALID, 24 NOT_CHARACTERIZED. M2 sete TT reservados, pacote verificado 330 arquivos, SHA b67c20b59960cab5cc5546a7f61fc36baa5211e9967848602854d001f0a021e9, branch handoff 87087399 (alocação 6c2397ee); migração ainda pendente da execução local M2 na fronteira v6. Coleta M2 624020ca em 23:26:19, 14/384 recibos (5 PASS, 7 FAIL, 2 INCONCLUSIVE) e ADDR1_fall_hold_+1000ps PASS revisado. Confirmação M1 publicada em ref independente 3d63ea1138a2f71aa4c9936cc2f474c53e17fe41; timer sram4x8-collect ativo. GPU permanece peso zero; OpenMP8 exige comparação v7, a imagem possui libgomp e deck fixa num_threads=1.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T23:26:19-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 624020ca4839aa489fe749c53ee8daa81647fde0; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T22:48:24-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 2c7fc8edcb618b216fe79e631037fd845e5c7094; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T22:46:02-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-25ps-10ff: PARTIAL, exit 0, tempo 3536.25 s; recibo SHA256 3ba0874e99d88954631d566b23358ca428821a0bae9700012c26371c4cffe30f, ZIP SHA256 a861329161f5491053a9640f3a3e4ebc8665c02cbf52620357ad72792bc55e00.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T21:43:15-04:00 — supervisor SRAM 4×8
+
+- GPU refinamento de pivotamento: COMPLETE_PIVOT_REPLAY; candidatos mais rápidos com residual válido []; recibo SHA256 2e04ff4d1c557cd340671fee5a3a91707c42eae768bd8bf3c7f83ecb25a924e5; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T21:39:43-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 967702af498df11522b71014a19e09c87efe68bf; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T21:37:26-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-25ps-5ff: PARTIAL, exit 0, tempo 3555.89 s; recibo SHA256 c3fe7323868853b79b8cf772dd9b59b4a7112d97de88214e282db5f6149ea390, ZIP SHA256 15a66722d8076648846fb88cc9832b4fe06785faba7bb43daacf945a9fc29832.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T21:00:33-04:00 — supervisor SRAM 4×8
+
+- GPU: reauditoria offline das duas malhas temporais CPU/GPU (319 modelos e entradas idênticas), INTERPOLATED_TOLERANCE_EXCEEDED; desvios máximos 4,002 mV / 4,198 µA, tDIS 15,851 ps / tEN 24,392 ps; fatoração 823,665 s, solve/transfer 664,367 s, residual local 40,285 s; recibo SHA256 67350ecb7634528c284657fb47f1b0f16ed9c26d714637a7791c5b73f2f9c6f3. Nova rodada de 20 matrizes × 3 repetições × 5 modos (KLU, pivots 0,01/0,001/0,0001/0,00001) preparada, preflight SHA256 6c9097df33a2fbb3e44bc025ef46e09f81aad93f280bcbd09f38c1f7d0a1c8eb, integrada ao supervisor sob lock exclusivo; execução pendente do término da CPU ativa; GPU peso oficial zero. A recuperação SS v7 tem 46/49 checks e 492/548 métricas PASS; c15/c16/c17 falharam, 32 tREAD_INTERNAL e 24 tDATA_ENABLE NOT_CHARACTERIZED. M2 v6 permanece independente; migração v7 pendente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T20:35:19-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA d4e5735c754addc4bb75b5ecd651f7e39aa2674c; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T20:33:16-04:00 — supervisor SRAM 4×8
+
+- M1 v7 SS-50ps-10ff: PARTIAL, exit 0, tempo 3445.62 s; recibo SHA256 2e1baa0ccc1d090ca3280243f9f383fb06e97d4598a78d5093c061cdaba782a4, ZIP SHA256 b15a1de8667e4ada2b82102a4d09ff58b57d061d9b104cbad3c5a9b1c7dcffd4.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T19:32:59-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA e0bf45d8a5e728060ed9908de8583e0e6c5a43e9; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T19:30:55-04:00 — supervisor SRAM 4×8
+
+- GPU CSb SS 166,95 ns pivot 0.01: INCONCLUSIVE_OR_FAILED_FULL_EQUIVALENCE; tempo 2656.29 s; CPU/GPU 0.3205937604704306; recibo SHA256 ede3bb7665c2e493af9e31a204745e5dfc4bc1248d1a963c582f15aea1d0dc13; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T19:14:18-04:00 — supervisor SRAM 4×8
+
+- Autorização do usuário em 08/12: candidate_480_v7 de Leonardo é a referência prioritária da SRAM 4×8 (infra 8d8613dd692ed708106bc3f83695dea3468d282c, PEX ecafcaf4c4d48e28811e95988f4ba6e9638e6c3c9340f49c01963336b2b481e9). Nominal reauditado TT/FF 49/49 gates e 292/292 medidas; SS 31/49 e 205/292, replay SS c26 conjunto 8/8. Fila A1 isolada 24 casos, manifesto 482be7850936b30d6be5386a5f9970b6ef763c7f2d557883a3ae95cf26e92911; piloto TT-25ps-5ff publicado externamente, recibo ainda pendente de recuperação. Recuperação SS-50ps-10ff separada com sequência de controle 5 ns e habilitação host 3,5 ns, manifesto 1cebc0a1d78934a007099138cef0906c18cb9c02ed0d4e9b46f6a3b9c16f13c3; preflight dos 319 modelos verificado no ambiente local. Supervisor M1 seleciona recuperação SS, depois matriz v7, preservando v6. Execução exige imagem original pinada; download em curso e GPU v6 ainda ocupa lock. M2 segue v6 até coleta e transferência explícita de propriedade; nenhuma duplicação de v7. A0/A1 reauditar, A2 setup/hold, A3 Fmax/pulsos, A4 tri-state, A5 potência/capacitância, S1/S2 SNM/MC, A6 startup e Liberty; M4 14/12 e entrega 19/12. GPU peso oficial zero; qualificação de desempenho e equivalência permanece pendente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T18:19:56-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 9f536e6fb1d8f78593177782acba35b1ed4bb725; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T17:31:54-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 009412f5c8dfa2027ff126b3ba375a610df605fd; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T16:45:13-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 6888d0f82f91cd0ba6dc8a5d40bdff7fda83fd7f; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T16:29:39-04:00 — supervisor SRAM 4×8
+
+- GPU startup pivot 0.01: PASS_OPTIMIZED_STARTUP_DIAGNOSTIC; tempo 181.68 s; CPU/GPU 1.0554271246147071; recibo SHA256 1cc19617783b13cc886156d83c9e0fa0ac9f26967263186a1e0221d3495ed118; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T16:25:33-04:00 — supervisor SRAM 4×8
+
+- M1-06 captura pass_control: simulação SHA256 6b1c653d9b4b3fc25a0cd8092b18d9e06e90f119fe43f160145380c0fadd6cf5, auditoria SHA256 bbab44c7caf161330445636a62f89b3f5c4840601bc249c3f8c07ded68a1236a, exit 0; 4 ciclos, referência idêntica=True.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T15:58:20-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA dfa3f6a0434bc46a44256748ab4f07ddeafb2b35; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T15:56:26-04:00 — supervisor SRAM 4×8
+
+- M1-06 captura din: simulação SHA256 58760bfb4e682383f0893ea75fb0f4f5709cecef08195489114906f90d1400d1, auditoria SHA256 db5b25cc6884f875c535ba6d31d7b41b6b53e05140b89468f1178426efe8de2b, exit 0; 4 ciclos, referência idêntica=True.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T15:51:54-04:00 — supervisor SRAM 4×8
+
+- Reauditoria dos branches Leonardo: infra 8d8613dd692ed708106bc3f83695dea3468d282c e 8×8 0b578d1506951a0e6dc3bd198e73ec6477a2ad04. Nove ZIPs íntegros; recibo download_audit.json ca84c6c6c37a7bdf6e837607eed766e1dd7d43d167e6df92778bc1e638299831.
+- 8×8 coordenada reauditoria offline PASS_REGRESSION: 102/102 ciclos, 384/384 bitcell/polaridade/corner, 24/24 ownership, 50 MHz/1,8 V/27 °C/10 fF. tACCESS TT 10,614705–10,856443 ns, SS 10,909673–11,233431 ns, FF 10,453739–10,648052 ns. Recibo 4df4754964f6476088b2b608d1e3bbe8b9992380e8b832a6a3560bbdb9407f73. Candidato M3; replicar metodologia causal com validação individual 16×8/32×8.
+- 4×8 candidate_480_v7 é uma identidade física distinta, 480×270 µm contra v6 540×380 µm (-36,84%). Resultados publicados e diagnóstico SS c26 de controle/DATA conjunto orientam piloto v6; restauração consolidada interrompida por CONTINUIDADE.md divergente, reanálise de ondas 4×8 pendente. Restaurar em raízes separadas, manter baseline v6 e testar guardas, testemunhas e readback antes de qualificar.
+- Estado observado às 15:47 Manaus: M1 DIN v2 PID 2391098 em 273,771/370 ns; PVT 27/27 auditados com FAIL/INCONCLUSIVE, sense 3/3, mode AUDITED_DIAGNOSTIC, pass_control PREPARED. M2 heartbeat 15:40:31 PID 1967908, SHA 6d6b5135cbb95ceadb0fc6cc39342d6e8f073452, 3 PASS/4 FAIL/2 INCONCLUSIVE/375 PENDING; 187 DATA e 42 ADDR elegíveis. GPU CSb SS CPU 851,59 s vs GPU 4250,91 s, equivalência inconclusiva, peso oficial zero.
+- Próximos passos: concluir DIN/pass_control, revisar diagnóstico SS v6, continuar filas M2 sem duplicação, reauditar restante 4×8, adaptar observadores e validar 8×8/16×8/32×8. M4 14/12; entrega 19/12.
+- Relatório com hashes, tempos, limites e decisões: docs/phase3_leonardo_reaudit_20261208.md.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T15:22:39-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 6d6b5135cbb95ceadb0fc6cc39342d6e8f073452; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T15:20:47-04:00 — supervisor SRAM 4×8
+
+- M1-06 captura mode: simulação SHA256 2adf5e3e4ce9dfb6d59611ce076c4d726c196100e313398e80c5e8afd1808cad, auditoria SHA256 fc1c393db77bdfa751a8d06838b64d06a918f6262c3775f45e5105347718f764, exit 0; 4 ciclos, referência idêntica=True.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T14:57:37-04:00 — supervisor SRAM 4×8
+
+- M1-06 captura v2: três preflights preparados e verificados com 319 modelos e 240 vetores por caso. Às 14:56:55, mode ativo PID 2353138, CPU 104%, RSS 1585356 KiB, locks EDA e supervisor mantidos; din e pass_control preparados. O deck liga DATA0..7 aos pinos físicos DUT_DATA0..7 por oito fontes ideais de 0 V (V_DUT0..7); os 16 valores no ponto operacional do log v1 coincidem por par. v2 observa o lado externo, eletricamente vinculado pela fonte ideal; preservar execução ativa e exigir auditoria do resultado antes de concluir diagnóstico, com observação direta dos pinos em revisão futura se necessária. M2 heartbeat 14:49:38 RUNNING_ADDR_REVISION, PID 1958089, 3 PASS/4 FAIL/2 INCONCLUSIVE/375 PENDING, SHA 4a4daeb02d0d3f279c73eec54558a06551311831; sem observação direta do host. GPU ociosa com peso oficial zero, aguardando janela exclusiva; pivot 0.01 permanece mais lento que KLU. Sem alteração nos decks ativos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T14:54:30-04:00 — supervisor SRAM 4×8
+
+- M1-06 captura v1 mode INCONCLUSIVE: erro de exportação ngspice no such vector xdut.DATA0 após 1425,896 s, exit 0 sem waveform.dat; recibo SHA256 0612c9fc8b35d719b85c46dfbcee19bef4fe9c8f769b0f10fed036ae71352c38. Tentativa e scripts originais preservados. Revisão v2 usa v(DATA0..7) públicos e mantém os demais nós PEX, estímulos, binding e 319 modelos. Preflights mode=a3ad0930abaa6d352013c3cd911141920bf80694ac8e1b11779ebdafff41fdd1, din=ee8f6da1e5f349df3784b35848b24d9c1d3375d10f2c5f2441adcb0d840bd4ac, pass_control=14152f52260f95e17dfa8468b0eb624a73a4ba9a3131ab3b53b664dc57289d34. Supervisor apontado para v2, sem repetir os diagnósticos de corrente concluídos. Replays elétricos v2 pendentes. M2 3 PASS, 4 FAIL, 2 INCONCLUSIVE, 375 PENDING; ADDR revisão 1 PASS e 43 elegíveis; GPU peso zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T14:35:02-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 4a4daeb02d0d3f279c73eec54558a06551311831; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T14:07:41-04:00 — supervisor SRAM 4×8
+
+- M1-06 sense current SS: diagnóstico auditado, simulação SHA256 00fb03e9a7e7b7ed54724049fb176792bd8e05482b08cedd20a990512adef14a, auditoria SHA256 e95ec27f9f2df97ef39b5f49d27178d9e20a82e86a1ee24f4981020c69a7836c, exit 0; 72 lanes. Preservar qualificação provisória.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T13:38:50-04:00 — supervisor SRAM 4×8
+
+- GPU replay de pivotamento: COMPLETE_PIVOT_REPLAY; recibo SHA256 2aee326f2e2d691bf4631bcc20ae47faa608d2fbc999b95a4159f0878c256cc0; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T13:35:33-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 7b57aa82acbb3703cb92c84630538f1221ce1b01; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T13:33:36-04:00 — supervisor SRAM 4×8
+
+- M1-06 sense current TT: diagnóstico auditado, simulação SHA256 cb2a2f0d49796659836b7d5428a56133fe15c084c6ac6c9415bcdfd815676fd6, auditoria SHA256 81fd4d1e6fa02856080d4c5c49f3e78a8641419662e612e17ee9dc853ba3013c, exit 0; 72 lanes. Preservar qualificação provisória.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T13:30:59-04:00 — supervisor SRAM 4×8
+
+- M1-06 captura de modo/DIN: PEX v6 e binding pareados por identidade e terminais de 30839 componentes, bijeção de 8870 nós; aliases físicos comprovados no .ext. Mapa SHA256 370d988ccfdca4755d2daf3dc6b18d337a237c1747b77724e6aa1389255d54f0; 43 grupos, 240 vetores selecionados, 231 ausentes das ondas anteriores. Replays diagnósticos PREPARED, sem alterar o circuito/estímulos: mode=032f2e865db0abfbc7c75fa9eb4cac9148c2dfd44055243f9a76d24bf5792375, din=a96fee8d42eff4e24a2b24432d67baebf849a5f86ecb5a38dcc7129ddc4c337c, pass_control=d161de8e593a1ea0102e0ccea7d40048ee1a34dd4092fb111f98286445392dc3. Todos os 319 modelos validados em prepare/check; runner SHA256 5bbd36d437d468bc9c3eaa046906f1e7e6b13bb80b31bdd041ddef2676e4637f, auditor SHA256 20f5f78ca41675cfb1943c6f3b67efe676cee54ca88082e7a02cabf466041d9a. Supervisor CPU integra fila após diagnóstico de corrente SS, com auditoria de D/Q, CLK local e seleção do mux nos ciclos 2/3/8/10 e comparação das ondas comuns. Auditoria de replay ainda não executada. TT 330.76599999999996/370 ns; GPU pivot PREPARED peso oficial zero; M2 heartbeat 2026-12-08T13:28:06-04:00 RUNNING_ADDR_REVISION, remoto 0bb2e8669b32b08d02d9cfd1db5de57d97452c34, oficiais {'PASS': 2, 'FAIL': 4, 'INCONCLUSIVE': 2, 'PENDING': 376}. Sem erro operacional no snapshot. Preservada exclusão mútua EDA.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T13:05:14-04:00 — supervisor SRAM 4×8
+
+- Corrigida a chamada da auditoria sense-current no supervisor M1 para executar via tools/sram-eda com caminho /work, mantendo o auditor e referência selados. FF 72/72 lanes com corrente, waveform idêntica à referência nominal, nove BL diferenciais negativos no tail20 (c15–c17), aproximadamente −12,86 a −3,33 mV; eventos tail20 entre −107,562 e −101,255 ps em relação a WL80, sem inferir limiar de regeneração ou aceitação B. Recibo FF 7f02b293035cc62ccbf15e5516f3d1439613cfe1a33098129d539f740faba598. TT iniciado 13:02:31 sob lock exclusivo, PID 2197494; SS preparado. GPU: replay de pivotamento ALG1, thresholds 1/0,1/0,01 e KLU refactor, 20 matrizes congeladas × 3 repetições, resíduo independente ≤1e-10, mesmos 319 modelos; runner SHA256 aeb4c4a5493760e1476302a4d2613528a49f8feb67f875e16c0b002d5425947e, preflight 7ae7e0e263c879c7ebd962c7afab2d71ce98134b508bd2e2de4b1fb83085fd45, preflight reproduzido, py_compile/bash -n PASS, integrado à próxima rodada GPU sem execução concorrente. M2 último heartbeat 12:57:34 RUNNING_ADDR_REVISION, SHA 0bb2e8669b32b08d02d9cfd1db5de57d97452c34, 2 PASS/4 FAIL/2 INCONCLUSIVE/376 pendentes; supervisores M1 ativos e sem erros às 13:04:52. Peso oficial GPU zero; diagnóstico de captura de modo/DIN e qualificação final ainda pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T13:02:09-04:00 — supervisor SRAM 4×8
+
+- M1-06 sense current FF: diagnóstico auditado, simulação SHA256 a51dc4af7fa45b8e7e22d40c9f11777cba4c5037e3a90aefe4f6e28d21dfe641, auditoria SHA256 7f02b293035cc62ccbf15e5516f3d1439613cfe1a33098129d539f740faba598, exit 0; 72 lanes. Preservar qualificação provisória.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T12:47:37-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 0bb2e8669b32b08d02d9cfd1db5de57d97452c34; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T12:17:32-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA f3c07a5c43a951fa62ede12c83b0c82cfdf93959; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T11:50:27-04:00 — supervisor SRAM 4×8
+
+- M1-06 consolidou os 27 casos PVT/carga/slew existentes, verificando SHA256 dos recibos, preflights e auditorias vinculadas; ondas nativas referenciadas por hashes já auditados. Relatório build/phase3/p5_m1_06_consolidated_diagnostic_20261208/report.md SHA256 4c42bb571a5ad418b007738f95060b1be102b4e33a3432690e66a13510710aad, JSON detalhado SHA256 cff4d9689d234d53f7cdd127cd162d4887cd6b29ecca4d15587d721a61860f3b. PVT 15: 1 PASS interno/ownership/público, 6 FAIL internos/públicos, 8 INCONCLUSIVE internos com 9/9 leituras públicas. Carga/slew: 5 PASS, 7 INCONCLUSIVO. SS 1,62 V a +27/−40 °C falha seleção WL c2/c8/c10; SS 1,62 V a +125 °C, SS 1,8 V a −40 °C e TT 1,62 V a −40 °C exibem falhas de armazenamento em escritas com seleção válida e DIN sem testemunho válido. FF 1,62 V −40 °C c16 bit0 mantém célula correta, mas D/Q/pad incorretos e alias SCLK20−WL80 = −146,557 ps. Continuar sondas físicas sampler/tail, captura DIN e WE. FF nominal corrente em execução 60.312/370 ns, TT/SS preparados. Heartbeat M2 2026-12-08T11:46:13-04:00: Command '('git', 'pull', '--ff-only', 'origin', 'integration/phase3-4x8-worker2')' returned non-zero exit status 128.; SHA local 9a55e3516013efe67c44cd690d258a65f4c70f03; remoto e63c0eab7816a25e4c3df205ce67b405241f9870; recibos publicados 6/384, M2 declara 7/384. Sem acesso remoto funcional à M2, recuperação do commit local requer sessão nessa máquina. GPU ordering concluído, peso oficial zero. Dashboard agora registra progresso nominal de corrente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T11:42:14-04:00 — supervisor SRAM 4×8
+
+- M1 DESKTOP-FQDJ09B HEAD 59657c9f: GPU ordering COMPLETE_ORDERING_REPLAY exit 0, 30cf89f6 preflight e todos os 37 hashes dos artefatos verificados; recibo SHA256 d81234c062c896855f99048bfb1fed1940432f9bd4c736159df1909a03c35e81. Três repetições KLU 20/20, mediana 12,012 ms; ALG1 19/20 em cada repetição, 49,613 ms; ALG2 19/20, 84,563 ms; limite 1e-10, peso GPU 0. Próximo CPU FF M1-06. M2 heartbeat 11:36:02 BLOCKED_OPERATIONAL, pull --ff-only exit 128, checkout 9a55e351, remoto e63c0eab. DNS Windows resolveu 192.168.50.2; TCP 22/5985/5986 timeout em WSL e Windows, SMB 445 aberto mas net view retornou erro 5 acesso negado. Sem canal remoto autorizado funcional para inspecionar stderr ou recuperar Git M2. Preservar recibo não publicado; nenhuma modificação M2.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T11:41:32-04:00 — supervisor SRAM 4×8
+
+- GPU replay de ordenação: COMPLETE_ORDERING_REPLAY; recibo SHA256 d81234c062c896855f99048bfb1fed1940432f9bd4c736159df1909a03c35e81; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T11:37:35-04:00 — supervisor SRAM 4×8
+
+- M1 27/27 PVT/carga/slew auditados, incluindo resultados inconclusivos; M1-06 FF/TT/SS corrente sense e GPU replay ordenação ALG1/ALG2/KLU adicionados à fila automática com lock exclusivo. Check de três preflights CPU exit 0, 319 modelos/corner; GPU preflight 30cf89f6d89182393f80d63098e29b24cd1327d391c83df7fd181659c20dc243 preparado. M2 heartbeat 11:30:53 BLOCKED_OPERATIONAL, pull exit 128, checkout 9a55e351, remoto e63c0eab, 189 DATA elegíveis declarados; acesso direto ainda indisponível e causa específica do Git não confirmada. Próximo tick GPU, depois FF CPU; reauditar resultados e recuperar sincronização M2 sem perder recibo local.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T05:25:35-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_clock_slew_sweep_20261205/FF/100ps; recibo SHA256 bd5d75ac9d0bdd4e9cdaa84d01f3f44401706b0238ae154dc6a49427c580338e; {"integrated_verdict": "INCONCLUSIVO"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T04:57:44-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_clock_slew_sweep_20261205/FF/25ps; recibo SHA256 b5e61e6e73b1f40ca56aab6ed3aaff6e6c522bb8920171131067f6da9a922e3c; {"integrated_verdict": "INCONCLUSIVO"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T04:29:10-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_clock_slew_sweep_20261205/SS/100ps; recibo SHA256 6d121e6966d43ace1742ac13c9b1ce5a885e7ad4b67a7d8c6bf310439d243045; {"integrated_verdict": "PASS"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T04:01:08-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_clock_slew_sweep_20261205/SS/25ps; recibo SHA256 d3311bb4728825c76f668dd680fff64ae516ce2ac054329881e0248b8cbf2af9; {"integrated_verdict": "PASS"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T03:32:05-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_clock_slew_sweep_20261205/TT/100ps; recibo SHA256 bffbfcc8d1584a8349784b12b18f39c22b702e711e4de153719580a7d3375427; {"integrated_verdict": "INCONCLUSIVO"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T03:02:24-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_clock_slew_sweep_20261205/TT/25ps; recibo SHA256 15e17be992c1c4b164e54e64fb10b56deaadb5a1dce797908c9a69a0a58221d2; {"integrated_verdict": "INCONCLUSIVO"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-08T02:27:08-04:00 — supervisor SRAM 4×8
+
+- Retomada M1 autorizada em 08/12: host DESKTOP-FQDJ09B, HEAD 59657c9f, 8,1 GiB RAM disponível e 809 GiB livres, EDA/locks livres; preflight TT slew 25 ps CHECK PASS, SHA256 95ae204d9f14fc712890cba6db3f3bd7b9541062dcb3a5c599146c182ed9176c, closure 319 modelos. Tentativa interrompida (exit -15, 289,614 ns) e marcador arquivados com hashes verificados em build/phase3/supervisor_4x8/interrupted_attempts/TT_25ps_20261207T121902; inputs preservados. Próximo TT/25ps reiniciado integralmente pelo supervisor após reativação dos timers. M2 heartbeat 02:25:46 BLOCKED_OPERATIONAL, git pull --ff-only exit 128, HEAD local 9a55e351; remoto e63c0eab sem nova árvore de evidências, coleta anterior 1 PASS/3 FAIL/2 INCONCLUSIVE/378 pendentes, M2 declara 2/3/2/377 (novo PASS ainda não publicado). GPU oficial peso 0; nvidia-smi apresentou SIGSEGV nesta rodada, requer diagnóstico.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T12:20:07-04:00 — supervisor SRAM 4×8
+
+- M1 PAUSADA POR SOLICITAÇÃO DO USUÁRIO (CPU, GPU, coleta e status automáticos). Host DESKTOP-FQDJ09B, HEAD 59657c9f; 21/27 casos auditados. TT slew 25 ps interrompido por SIGTERM em 289.614/370 ns, exit -15, INCONCLUSIVE operacional, sem ondas completas; recibo SHA256 a2ede232138dbb3a3b0183d98f0721b18f0a510cf9c848a335ebd5c81275c6fc, log 5d7bcc5a3727a6a2248cc9ece9d5f3765b393b85548dcdd5eae7daeb0b797de0, preflight 95ae204d9f14fc712890cba6db3f3bd7b9541062dcb3a5c599146c182ed9176c, 319 modelos e inputs verificados. Preservar tentativa e recibo. Timers M1 desabilitados, EDA livre, marcador build/phase3/supervisor_4x8/m1-pause.json; retomada somente por autorização explícita. M2 não alterada; último heartbeat 12:12:24 BLOCKED_OPERATIONAL (git pull --ff-only exit 128), checkout 9a55e351, 2 PASS/3 FAIL/2 INCONCLUSIVE/377 pendentes declarados pela M2, 1/3/2/378 reauditorados na M1 até e63c0eab. Novo PASS ainda requer publicação/coleta; verificar causa real do pull na M2. GPU permanece peso oficial 0; preservar todos os resultados e locks históricos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T11:53:58-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_load_sweep_20261205/FF/20ff; recibo SHA256 359d216c77dfa60506fb5ab59a39d317753a437e57938bafb29491280978cd92; {"integrated_verdict": "INCONCLUSIVO"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T11:24:17-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_load_sweep_20261205/FF/5ff; recibo SHA256 0477d50b6248e195ed4dca0f0db5ed5ca9bfb6e7bc8583831fe5ec73ab92e7bd; {"integrated_verdict": "INCONCLUSIVO"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T10:54:05-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA e63c0eab7816a25e4c3df205ce67b405241f9870; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T10:52:20-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_load_sweep_20261205/SS/20ff; recibo SHA256 2ba1ccb1ce4bfa76adb34110738599b95747d2a5f52e3b5bc97e4f77791febf5; {"integrated_verdict": "PASS"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T10:45:51-04:00 — supervisor SRAM 4×8
+
+- Gate ADDR revisado publicado M2 em e63c0eab7816a25e4c3df205ce67b405241f9870 (fast-forward e922a438, worktree limpo). Gate SHA 0e244186e8c05a71427250b7038f21c4427ab77d26cdc27daf951fd94093a3d3; quatro âncoras históricas 8/8 witness reauditoradas, 44 ADDR revisados elegíveis, 72 controles de escrita e 72 de leitura ainda bloqueados. Supervisor M2 alterna DATA e ADDR por tick, um caso por vez, preservando recibos originais; resultados revisados separados em addr_fixture_revision_v1/results, pausa em inconclusivo. Coletor M1 atualizado para árvore adicional e reauditoria independente. Regeneração/hash, cinco entradas adulteradas rejeitadas, dois casos históricos rejeitados como duplicidade, próximo TT ADDR0_fall_hold_+1000ps preflight PASS, testes sintéticos archive roundtrip/chunk adulterado/inconclusivo PASS, status 190 DATA/44 ADDR elegíveis, coleta de metadados e 2328 inputs PASS, git diff --check PASS. Primeiro resultado elétrico novo e heartbeat M2 pós-atualização ainda pendentes; supervisor físico deve puxar revisão após job corrente. M1 e GPU sem interrupção; GPU peso oficial 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T10:38:00-04:00 — supervisor SRAM 4×8
+
+- Revisão independente ADDR/controle escrita: pacote candidato 120 casos, manifesto b8b99e73859d6598dcba6647d47c68c30d8dba75ec174d72eeee601ee2dd5c8e; 120/120 transformações e seis preflights TT/SS/FF válidos (recibo 2a5096956c7cadc1be64f3df0918fbaacfacefcadc93f0b3eccbd894d26cda43). Runner local phase3_p5_addr_control_revision_runner.py: seis pilotos TT preparados e validados; reauditoria de ondas históricas com inputs idênticos e witness 8/8: ADDR0/ADDR1 +1000 PASS e -1000 FAIL; CSb escrita ±1000 FAIL, +1250/+1500 FAIL e +2000 PASS diagnóstico. Bracket escrita TT (1500,2000] ps. Preservar manifesto e recibos originais; autorização de execução da revisão pendente de integração e teste da fila. M1 18/27 auditados, SS20fF ativo 220,691 ns às 10h37. M2 e922a438, heartbeat 10h29:45 RUNNING_DATA_QUEUE PID 1579195, 190 DATA elegíveis; 188 ADDR/controle pendentes bloqueados. GPU peso 0: startup otimizado 231,93 s versus CPU 191,75 s; equivalência funcional completa pendente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T10:19:28-04:00 — supervisor SRAM 4×8
+
+- M2 revisão DATA publicada em fast-forward `e922a438b87eb137d43b782d208e28ecfb5ba582` sobre `fa2ecb3e344a5a854db222d1dd0f5a2db8fd70e7`; revisão SHA256 `52df17a04ab060b878525e10ef252e7d1208d0de955104228ed45508654e20d5`. 190/192 DATA pendentes elegíveis, um caso por tick, TT/SS/FF; primeiro TT/DATA0_fall_hold_+1000ps. Âncoras seladas TT +1000 PASS e -1000 FAIL reauditoradas, fixture/ownership válidos. 36 runners selados conferidos e testes offline de falha fechada (recibo/hash/identidade/fixture/ownership/inconclusivo) PASS. ADDR/controle e recibos originais preservados, 188 pendentes dessas famílias bloqueados. Último heartbeat pré-publicação 10:14:25 M2 ociosa, checkout fa2ecb3e; execução da nova fila ainda aguardando confirmação por heartbeat. M1 SS 5 fF PASS auditado, 18/27; SS 20 fF em execução sob lock exclusivo. GPU peso oficial 0; otimizado 231,93 s versus CPU 191,75 s. Próxima atividade offline: preparar revisão versionada ADDR/controle com precharge complementar, sem alterar a campanha selada.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T10:12:12-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_load_sweep_20261205/SS/5ff; recibo SHA256 6752ee44729619e6bdd50c5d743fba1ff3cf054426aa5a528d93599fb88793a3; {"integrated_verdict": "PASS"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T09:38:50-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_load_sweep_20261205/TT/20ff; recibo SHA256 3daea4d3826b12a299d1f6eefbfe91c7440231c38d502bc74846b58fdb9163e8; {"integrated_verdict": "PASS"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T09:06:47-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_load_sweep_20261205/TT/5ff; recibo SHA256 e8c099e6a090fb2a9d476a03f6cbcd2597defacd4a2e122e4d33fafd463ea6a4; {"integrated_verdict": "INCONCLUSIVO"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T09:06:16-04:00 — supervisor SRAM 4×8
+
+- M1 TT 5 fF: simulação exit 0 e hashes verificados; auditoria parcial preservada em build/phase3/p5_audit_recovery_20261207/TT_5ff_partial_090616. Observador offline de carga/slew passa a executar no host, onde está o arquivo histórico congelado; nova auditoria pendente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T05:46:25-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/FF/1.8v_-40c_50ps_10ff; recibo SHA256 1a1d62ebc051cceb9ebafd6997ad1b4b779fdf3137da8541442c0327b375669b; {"public_reads_pass": 9, "internal": "INCONCLUSIVE", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T05:15:49-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/FF/1.8v_+125c_50ps_10ff; recibo SHA256 b081f0ef48204a370d66ff3e2d496df1d41947211bb0bd8ceb7482430c076cfb; {"public_reads_pass": 9, "internal": "INCONCLUSIVE", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T04:49:27-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/FF/1.62v_-40c_50ps_10ff; recibo SHA256 bbfc2ece5866564fe9bdb48d220c72f74ef12bc39c8f075a3c28bb8f36bd51ad; {"public_reads_pass": 8, "internal": "FAIL", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T04:16:12-04:00 — supervisor SRAM 4×8
+
+- GPU otimização startup diagnóstico: PASS_OPTIMIZED_STARTUP_DIAGNOSTIC; tempo 231.93 s; CPU/GPU 0.8267580735566765; adaptativo/otimizado 1.1513818824645368; replay SHA256 3d5531a537bbdd616f8c92609dd19d177aaf960c19c6cb727d96fd5a60b6470d; recibo SHA256 584f584a998ad525b46231f70d7d3a94cdee27b4249729b8849d8400613ba996; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T04:08:55-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA fa2ecb3e344a5a854db222d1dd0f5a2db8fd70e7; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T04:07:07-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/FF/1.62v_+27c_50ps_10ff; recibo SHA256 cbbdd5a1179fd7f655a2c0c5a590b7d27efe4bbef863b5cdaf507367a7af8e62; {"public_reads_pass": 9, "internal": "INCONCLUSIVE", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T03:49:26-04:00 — supervisor SRAM 4×8
+
+- GPU otimização de desempenho implementada em tools/phase3_4x8_gpu_optimized.patch e tools/phase3_4x8_gpu_optimized.py; patch reproduzido byte a byte, compilação C exit 0 sem warnings, py_compile e bash -n PASS. Fonte SHA256 c336cc8966e85a39cfbe1edb27f01209705df4bec058ecd6ee49791d867a6c76; biblioteca SHA256 d3ba1bb7ecf638dfef20a6c5d4015392e592d249c2e06302f090b71b5fc7b73b; patch SHA256 3d9eb0c4e1ae8a18390c0beb3b0b6e3bc69cffa2e284a8f6bd115480eb24f19f; preflight SHA256 b0b87d71a1a9ab5a121816d547a2ccdbae3b5cc599cdb7af8e4eebd80bce2409. Variante preserva FP64, escalonamento IR0→IR1→IR2→IR4 no mesmo fator, pausa de 16 solves no IR0 após rejeição (heurística experimental), recuperação forçada IR4, verificação independente original CSC <=1e-10 e fallback KLU; buffers host pinned persistentes, stream CUDA explícita e cópias assíncronas ordenadas, tempos de preparação/fatoração/solve-transferência/resíduo. Replay congelado de 20 matrizes (14.317 nós/117.217 não nulos), três repetições com ordem alternada, adaptativo aprovado IR1, otimizado IR1 (isolando transferências), otimizado IR0 e KLU refactor. Auditor independente SuperLU e residual; replay direto é diagnóstico, sem recuperação externa ngspice. Depois, startup SS 2 ns com seis inputs/319 modelos, imagem e limites congelados, grade nativa e 46 sinais contra CPU. Referências: CPU 191,75 s, GPU IR2 273,20 s, GPU adaptativa 267,04 s; ganho novo ainda não medido. Supervisor M1 integrado, optimized=PREPARED, próximo worker GPU após lock EDA; CPU M1 11/27 auditados, FF 1,62 V/+27 °C ativo, PID 222824, 130,05/370 ns às 03h48:53. M2 heartbeat 03h43:36 BLOCKED_PILOT_GATE, remoto fa2ecb3e344a5a854db222d1dd0f5a2db8fd70e7 ainda pendente de coleta reauditorada após lock; CSb escrita +2000 ps PASS_DIAGNOSTIC publicado, 378 oficiais pendentes. Não iniciar segunda EDA; peso oficial GPU zero; sem transferência M2 nem commit/push. Após replay/startup, auditar recibos, repetir comparação controlada e testar 166,95 ns se elegível; qualificação depende de equivalência funcional completa e ganho repetível.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T03:33:41-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/FF/1.62v_+125c_50ps_10ff; recibo SHA256 03a36eb0a2ec8ecfc3d591e8872e0ed723c9adbb606edca2dda28a752fa1092b; {"public_reads_pass": 9, "internal": "INCONCLUSIVE", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T03:05:36-04:00 — supervisor SRAM 4×8
+
+- GPU refinamento adaptativo startup diagnóstico: PASS_ADAPTIVE_STARTUP_DIAGNOSTIC; tempo 267.04 s; recibo SHA256 51b4b1a5bbb2e5663f3d7c027143fb1cf76caa373b54f02812d014487fa21549; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T03:01:08-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 874f7b6b674024e45f8feb3c27811ae99a2d1d32; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T02:59:14-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/SS/1.8v_-40c_50ps_10ff; recibo SHA256 55108b0ee51b7c9c6d09af7f82b76633da8213b7e997ad2adb1483fe0d2251d3; {"public_reads_pass": 3, "internal": "FAIL", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T02:50:36-04:00 — supervisor SRAM 4×8
+
+- GPU IR0 rejeitado com exit 94 após 50 soluções aceitas; índice 50 erro inicial 2.0448063813331766e-09, final 6.5898292683875998e-10 após recuperação; log SHA256 423859cf40e5a31d14d6a740ed352345063d25c94f33fa6e927c48bd32795c00. Implementado candidato isolado IR adaptativo 1→2→4, recuperação com nova fatoração IR4 e gate independente ngspice 1e-10 preservado, modelos/deck congelados. Plugin compilado exit 0; patch reproduzível; preflight startup 2 ns 1ea3a7730ef872f226d741d098a89b1cca15827494c43095505dabad285bba8e; fila automática GPU preparada para próxima liberação do lock EDA. Validação elétrica, desempenho e execução completa ainda pendentes; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T02:24:46-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA d4e45fcc43b4aeaad3633715b7eef0db2d4599ae; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T02:23:01-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/SS/1.8v_+125c_50ps_10ff; recibo SHA256 d7e0ec6cc377574ad194ee4855dfeabe31a1de854212bb1aa0795cde7ea34160; {"public_reads_pass": 9, "internal": "PASS", "ownership": "PASS"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T01:53:28-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/SS/1.62v_-40c_50ps_10ff; recibo SHA256 6908be98431a00780c89d733ece7ceb59c6fc4d2133e38e70d6de8942ef689ed; {"public_reads_pass": 3, "internal": "FAIL", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T01:27:35-04:00 — supervisor SRAM 4×8
+
+- M1 CPU 7/27 auditados; SS 1,62 V/+27 °C: público 0/9, interno 6 PASS/12 FAIL ciclos, 51 PASS/60 FAIL/9 INCONCLUSIVE lanes; recibo 3da85dc16e5bf1af53febb04ead90e9f63cb1072787d75fd053fdf471730b916. Comparação offline SS +125/+27 °C: 12/16 falhas de armazenamento em escrita, 20/28 leituras com retenção incorreta, 9/15 leituras com retenção PASS e sense válido porém D inválido no clock de captura. No +125 °C todas as nove falhas dessa classe são bits StrongARM 3,6,7 esperados zero; +27 °C inclui também lanes nativas. Causa local ainda requer sondagem de D/CLK e caminho sense→D. M2 coletor SHA ef25ba10f0faba5487a39de4d078bedaf6259e0d, auditoria 2026-12-07T01:26:33-04:00. GPU: preparado ensaio IR0 isolado de 2 ns, mesmo deck, imagem, binário, 319 modelos, CPU/IR2 de referência e resíduo 1e-10; preflight 74d5028ab6dbabf57fdc4222bcf7f81e90464439a336889df9ad8be83506665c. Runner integrado ao supervisor como diagnóstico único, próxima janela GPU sob lock; sem alteração de resultados antigos ou peso oficial.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T01:26:34-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA ef25ba10f0faba5487a39de4d078bedaf6259e0d; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T01:25:01-04:00 — supervisor SRAM 4×8
+
+- M2: recibo negativo write-csb-negative-precharge publicado em 6231315a, FAIL_DIAGNOSTIC com oito testemunhos de carga e ownership válido; reauditoria independente pendente. Fila bracket TT +1250/+1500/+2000 ps publicada em ef25ba10f0faba5487a39de4d078bedaf6259e0d, confirmado no remoto; heartbeat de adoção ainda pendente. M1 CPU 6/27 auditados, SS 1,62 V/+27 °C em 363,868/370 ns às 01h24:17. SS +125 °C ciclo 2 bit 1: armazenamento invertido apesar de DATA público 1,620 V; leitura ciclo 6 bit 1 retém estado incorreto e BL diferencial assinado −0,323 V antes de SCLK. Investigar também leitura de células com retenção válida. GPU full SS: 41000 perfis, preparação 43,053 s, fatoração 1292,162 s, solve/cópia 2042,375 s; IR0 em matriz sintética 39,417 ms vs IR2 65,876 ms, ainda acima de KLU 16,041 ms. Batch 8 também 2,532× mais lento por sistema; nenhum ganho qualificado. CPU 851,59 s e GPU 4250,91 s, equivalência inconclusiva; manter peso GPU zero, investigar IR adaptativo e caminho de captura. Nenhum job pesado adicional iniciado; preservar lock e resultados.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T01:24:52-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/SS/1.62v_+27c_50ps_10ff; recibo SHA256 3da85dc16e5bf1af53febb04ead90e9f63cb1072787d75fd053fdf471730b916; {"public_reads_pass": 0, "internal": "FAIL", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T01:07:51-04:00 — supervisor SRAM 4×8
+
+- M1 CPU: 6/27 auditados. SS 1,62 V/+125 °C: 0/9 leituras públicas, interna FAIL, ownership INCONCLUSIVE; recibo f70307ea689085b67fc8027217ca63c420fdf2a34f4a2f6a3d56c2224371c4bf. SS 1,62 V/+27 °C ativo. M2: positivo +1000 ps coletado e reauditorado em faf81127, FAIL_DIAGNOSTIC com 8 testemunhos de carga e ownership válido; negativo −1000 ps ativo no heartbeat 01h05:53. Preparados e validados três diagnósticos TT write CSb fall setup +1250/+1500/+2000 ps na imagem original (319 modelos por caso, apenas V_CSb e V_WPAY0–7 alterados), preflights write-csb-setup1250=5603b5eb92760dd2ec9248684222a743c9a5dca629718a00ac37f9bdb32cd3c6, write-csb-setup1500=c53b585d9385f10ef6682ddea091f9809892aa35c32e881166f5b6acfed4fdfb, write-csb-setup2000=d342a8aae67aeb35c0aea9e43b701e683ca5827675a9ebca80dc6450a23583fb. Fila e integração M2 preparadas no worktree ../sram4x8-worker2-bracket-20261207 (base faf81127), coletor M1 atualizado. Publicação pendente até o recibo negativo ser publicado, para evitar divergência de push durante a execução M2; nenhuma simulação nova disparada. GPU full SS: CPU 851,59 s, GPU 4250,91 s, ambos PASS_CSB_DIAGNOSTIC, equivalência inconclusiva por grade nativa distinta, peso oficial zero. Próximas ações: publicar revisão M2 após verificar novo SHA, testar bracket, localizar falhas PVT e otimizar solver GPU em janela de lock livre.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T00:56:59-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA faf8112753c1de94f2ea1b591b8e25979fea251c; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T00:55:20-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/SS/1.62v_+125c_50ps_10ff; recibo SHA256 f70307ea689085b67fc8027217ca63c420fdf2a34f4a2f6a3d56c2224371c4bf; {"public_reads_pass": 0, "internal": "FAIL", "ownership": "INCONCLUSIVE"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T00:29:44-04:00 — supervisor SRAM 4×8
+
+- Comparação GPU diagnóstica cpu: build/phase3/gpu_experiment_20261206/ngspice44-gpu/sram4x8-ss-full-recovery-cpu-20261206; recibo SHA256 d87239a3b82f88f91ddbf07e40f5d9fa36dc60203149a16a9298be1be2c6216f; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T00:15:31-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA b0472ada70f170e811d503329bc25ab8b3fa74c9; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-07T00:13:49-04:00 — supervisor SRAM 4×8
+
+- M1 CPU auditado build/phase3/p5_pvt_sweep_20261205/TT/1.8v_-40c_50ps_10ff; recibo SHA256 63d016158b4207211dadf3194cf3a3ac57039423ab73e475b0f37a993f6afe77; {"public_reads_pass": 9, "internal": "INCONCLUSIVE", "ownership": "PASS"}.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-06T23:46:09-04:00 — supervisor SRAM 4×8
+
+- Correção do gate M2 em andamento: commit worker2 b0472ada publicado em integration/phase3-4x8-worker2. Dois diagnósticos TT CSb fall setup ±1000 ps com precharge complementar 0xC3 (somente V_WPAY0–7) preparados e validados na imagem selada; 319 modelos conferidos por caso, manifesto original 4a9c942546b4713bcc22e51e7b389c67c2221bd750f3b5ba8281d1c90b9a93aa intacto. Supervisor M2 recebeu a fila versionada; execução e recibos dependem do próximo ciclo e confirmação por heartbeat; coletor M1 atualizado para reauditoria. Após os dois resultados, revisar a campanha ADDR e controles mantendo os recibos anteriores. M1 continua PVT CPU; GPU CSb SS completo PASS_DIAGNOSTIC, comparador CPU e equivalência/ganho pendentes; peso oficial GPU 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-06T23:38:44-04:00 — supervisor SRAM 4×8
+
+- Comparação GPU diagnóstica gpu: build/phase3/gpu_experiment_20261206/ngspice44-gpu/sram4x8-ss-full-recovery-gpu-20261206; recibo SHA256 543a2cbe8ca3af144db6c45559c062be225333fab3cb29eeb9df8b2f7e9e6195; peso oficial GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
 
 ## Checkpoint — 2026-12-06T22:29:39-04:00 — supervisor SRAM 4×8
 
@@ -204,193 +1441,6 @@ O startup SS de 2 ns com cuDSS refatorado e KLU de referência passou em 844 res
 - M2: remoto `dede983d6d1b6e2d1a224f48fb7399a97b43cefc`, coleta isolada em `../sram4x8-worker2-collect-dede983d`, sessão 36468 exit 0; 2328 inputs/384 casos verificados e duas auditorias independentes reproduzidas. `addr-negative-precharge`: FAIL diagnóstico a -1000 ps, witness 8/8, precharge seguro, seleção de escrita não exclusiva, readbacks row0/1 FAIL e row2/3 PASS, SHA audit `cf91753a52df27126565531c91e03a218ebc5cbdbb350a755a9047839bbdab45`, receipt `502e86944e0d93c00a95d8136f8c915ae560b34e5c99becde2e72d36865b06c8`, exit 0. `csb-setup1500`: PASS diagnóstico, quatro readbacks e ownership 8/8, SHA audit `8889de051f70a46ef53a368e29079822ae9da37bd0eb855c1be60f6faab76500`, receipt `64fc94d6fc0b8b446f842ff784f7c6b0b62d5aba7911e168df2941b6a6ae41bf`, exit 0. Evidências em `build/phase3/worker2_pilot_recovery_20261206/`. Campanha selada permanece 6/384 (1 PASS, 3 FAIL, 2 INCONCLUSIVE), 378 pendentes; revisão versionada dos pilotos e fixtures de escrita necessária antes do gate. Estado vivo M2 não verificado (hostname não resolve nesta máquina e nenhum alias SSH correspondente identificado); não duplicar seus casos.
 - GPU: RTX 3060 Laptop SM8.6, CUDA driver API 12050; smoke FP64 direto via `tools/phase3_cuda_smoke.py` PASS, 65536 elementos, erro absoluto máximo 0, 0,001355713 s sincronização, VRAM livre 5372903424/6441992192 bytes. `nvidia-smi` falhou por segfault após cabeçalho. CUSPICE ngspice27 ainda incompatível com SKY130A original: investigar expressões `.param` com operadores após fechamento de chaves e parâmetros indefinidos; BSIM4v5 sem suporte CUDA no código, v7 tem flag CUDA. Manter modelos e versões pinados, isolar correções; GPU ainda sem equivalência elétrica SRAM e sem ganho medido. CPU oficial preservada.
 - P5 PROVISIONAL, P10 INCOMPLETE, `electrical_qualification=NOT_CHARACTERIZED`, `signoff_achieved=false`; fases anteriores e artefatos selados preservados. Próximos M1-03, revisão piloto versionada M2, investigação parser em build isolado, PVT/carga/slew, revisão B, Liberty/STA e P10. Aceite externo e domínio aprovado pendentes.
-
-## 1. Identidade e responsabilidades
-
-| | Máquina 1 — principal | Máquina 2 — worker2 |
-|---|---|---|
-| Host | DESKTOP-FQDJ09B | DESKTOP-P4UHIV5 (identidade informada no terminal do usuário) |
-| Checkout | `~/projetos/ueletronica/projeto-sram` | `~/projetos/ueletronica/projeto-sram-worker2` |
-| Branch | `integration/phase3-danilo-ss` | `integration/phase3-4x8-worker2` |
-| Container EDA | `sram-xschem` | `sram-xschem-worker2`, montagem /work própria |
-| Responsabilidade | ADDR leitura, recuperação nominal SS, PVT/carga/slew, revisão elétrica, integração e fechamento | ADDR escrita, DATA escrita, constraints CSb/OEb/WEb, pilotos e refinamentos autorizados |
-| Intercâmbio | preservar worktree histórico `../sram4x8-worker2-git-0coI27` (divergente) e coleta `../sram4x8-worker2-collect-36762b87`; próxima coleta em worktree detached no SHA remoto vigente (atual `8c95d8e8`) | commits de evidência na branch worker2 |
-| Estado Git observado | HEAD `16ebe15587c7203bae37c6047e724b6b64dc13d5`; M1-01/02/03 provisoriamente concluídas; 3/15 PVT auditados, quarto ativo (25094); startup CUDA/CPU PASS diagnóstico, GPU mais lenta | Remoto `8c95d8e81eb350a8e389140878e5c3a0018a13d0`; dez diagnósticos reauditorados; 6/384 oficiais, 378 pendentes; fila de revisão concluída, estado vivo não observado |
-
-A máquina 1 coordena o plano e integra resultados. A máquina 2 é proprietária dos 384 casos selados; nunca executar o mesmo caso na principal enquanto estiver atribuído a ela. Só transferir um lote mediante checkpoint que declare a nova propriedade e confirme parada/estado do job anterior. Uma simulação EDA pesada por host, com o lock existente; os hosts independentes podem executar simultaneamente. Auditorias offline podem coexistir se os recursos permitirem.
-
-**Identidade congelada 4×8 v6:**
-- GDS SHA256 `315c2ebceb2bc4cf258fa63be2279843805db3010637d0c273aea9db12813e37`.
-- PEX SHA256 `a1e812f717b91089596a10380eb14b53991678513d6db795e28383d02912474f`.
-- Binding SHA256 `3b6f7205476b79d02754ba081a7d2eb2ef9d372670daf26067d3d0cb5745e76d`.
-- 1785 MOS, 16 portas, DRC 0 e LVS único. PEX e vistas candidatas auditadas. Preservar baseline e fases 1/2.
-- Piloto nominal TT/SS/FF, 1,8 V, 27 °C, CLK 20 ns/50%, slew 50 ps, 10 fF/bit; 50 MHz exercitado. Domínio de qualificação B, limites numéricos e Fmax ainda não aprovados/comprovados.
-- Manifesto worker2 SHA256 `4a9c942546b4713bcc22e51e7b389c67c2221bd750f3b5ba8281d1c90b9a93aa`, 2328 inputs, 780 blobs únicos, 384 casos, ngspice 44.2 e 319 modelos verificados por corner. Alterar a identidade física ou inputs pinados exige uma nova campanha versionada e nova divisão; nunca sobrescrever resultados.
-
-## 2. Retomada de toda sessão
-
-1. Identificar hostname, cwd, branch/HEAD, status, refs remotas e worktree. Ler este plano e os documentos obrigatórios listados na seção 9. Na máquina 2 usar a versão canônica via Git quando publicada; se estiver offline, usar o snapshot local e declarar a data/limitação.
-2. Conferir RAM, swap, disco, processos Docker e host, PID/runner, diretório do caso, locks, status/recibos/ondas. Usar `ps`, `lslocks`, `docker ps`, logs e artefatos; um status RUNNING histórico não prova job ativo. Não iniciar job duplicado nem parar serviços alheios.
-3. Consultar os recibos da worker2 e o último relatório da fila principal. Confirmar código de saída, identidade e hashes. Distinguir PREPARED, RUNNING observado, PASS, FAIL elétrico, INCONCLUSIVE, revisão necessária, publicado e importado/reauditado.
-4. Se houver job ativo, manter e acompanhar; aproveitar tempo para auditoria offline, preparação ou integração autorizada. Se estiver parado, identificar o primeiro item elegível da seção 4 ou 5, recuperar apenas tentativas incompletas com causa esclarecida e destino novo, e executar a próxima etapa usando os runners do repositório e locks.
-5. Ao fechar cada rodada (resultado, erro, nova fila, mudança de propriedade ou fim de sessão), atualizar este plano conforme seção 8 e os cinco históricos pertinentes. Prosseguir até o critério de encerramento ou um bloqueio concreto; registrar o bloqueio e a ação necessária. Nunca atribuir PASS a ausência de dados.
-
-Uma nova sessão aberta no repositório carrega `AGENTS.md`, que aponta para este plano. Isso orienta a retomada quando a sessão é iniciada; não cria um processo que abre sessões ou executa Codex automaticamente.
-
-## 3. O que já foi feito (evidência reaproveitável)
-
-| Frente | Resultado | Limite de aceite |
-|---|---|---|
-| P0–P4 / revisão física e função nominal | baseline v6 preservada, DRC0/LVS único/PEX, GDS/LEF/Verilog candidatos; integrado 18/18 ciclos e 72/72 lanes de leitura por corner, seis escritas | P4 tecnicamente encerrado; reprodução P1 e aceite P3 da equipe pendentes |
-| ADDR leitura legado | 42 observações históricas; seis arcos refinados e reauditorados | 6/6 BRACKETED_PROVISIONAL, resolução ≤250 ps |
-| ADDR matriz v2/v3 | 36/36 exits 0; reauditoria 18 PASS (+3000 ps), 18 FAIL (-1000 ps), 18 arcos TT/SS/FF | 18/18 brackets provisórios de 250 ps concluídos pela v4 |
-| ADDR refinamento rodada inicial | 18 PASS a +1000 ps; 56 auditorias OpenMP v4 (2 validações +1000 ps e 54 pontos de bisseção) | 18/18 brackets provisórios com largura 250 ps |
-| Controles vivos | tDIS/tEN parciais, métricas exportadas em 1315 observações, 979 valores e 336 ausências | três tEN SS nominais preparados, diagnóstico com clock baixo estendido não substitui nominal |
-| Potência nominal | P_IDLE TT/SS/FF 139,866/141,944/138,792 µW; P_STATIC 0,214/0,234/0,451 µW; energia read/write disponível | domínio e método a aprovar, cobertura de grade pendente |
-| SNM extraído | Hold TT/SS/FF 690,561/708,021/670,959 mV; Read 414,349/432,427/389,089 mV; 240 mismatch válidas por modo | recorte bitcell central clamped e escopo de variação a aprovar |
-| Qualificação B | auditores público/interno/ownership, adaptadores semânticos e inventário nominal (128 medidas por corner) | fontes/limites incompletos; INCONCLUSIVE preservado |
-| Liberty | piloto 4×8 v2 lido por OpenSTA TT/SS/FF | experimental; tabelas finais, arcos e validação independente pendentes |
-| P10 | inventário de 22 requisitos e 140 fontes verificadas; cinco arquivos físicos recuperados por hash | pacote final, reprodução e aceite pendentes |
-| Worker2 | ambiente e manifesto verificados; fila diagnóstica publicada em `c35b735f`; diagnóstico ADDR v2 preparado e validado na M2 | 6/384 publicados, importados e reauditorados; 1 PASS DATA, 1 FAIL DATA, 2 ADDR INCONCLUSIVE por ownership e 2 CSb FAIL; 378 sem recibo; 5/5 diagnósticos PASS publicados e coletados com reauditoria independente; estado vivo M2 desconhecido |
-
-Referências rastreáveis: `build/phase3/phase3_4x8_delivery_inventory_20261205_0131.json` (SHA `2006b6e4b9bd98c148adcbcbfd83310e2a3f7d458ecf8bff0e85d20d00914da7`); `build/phase3/p5_b_nominal_source_inventory_20261205_1034.json` (SHA `14bceb78f59e9bdec21b28fbe4c6a68f0cc161d4676e1dd79c81af334bdd24db`); `build/phase3/p5_coverage_snapshot_20261205_1309.json`; relatórios em `build/phase3/p5_addr_matrix_reaudit_20261205/`. Vários arquivos build são ignorados pelo Git: presença local não garante presença no outro host; transportar evidências explicitamente, com manifesto/hashes, sem adicionar locks ou toda a pasta build indiscriminadamente.
-
-## 4. Fila máquina 1 — sequência e dependências
-
-| ID | Atividade | Feito / pendente no checkpoint | Próxima ação e condição de saída |
-|---|---|---|---|
-| M1-01 | Bisseção ADDR leitura | 18/18 BRACKETED_PROVISIONAL; 56 auditorias v4, equivalência TT/SS/FF validada | concluído no escopo provisório de 250 ps; preservar evidência e integrar P5 |
-| M1-02 | Refinamento legado ADDR0 | 6/6 BRACKETED_PROVISIONAL, sessão 53565 exit 0 | concluído no escopo provisório; preservar relatório e evidência |
-| M1-03 | tEN nominal SS | CSb/OEb/WEb SS 16/16 tDIS/tEN e ownership por controle, auditadas | concluído no escopo nominal; integrar P5 |
-| M1-04 | PVT | 3/15 executados e auditados; quarto TT 1,8 V/+125 °C ativo sessão 25094; 11 adicionais pendentes | auditar quarto; investigar seis falhas de captura de escrita −40 °C e ciclos internos inconclusivos; concluir grade |
-| M1-05 | Carga e slew | 12/12 preflights revalidados às 12h55 (6 carga, 6 slew), 0 tentativas | executar e auditar grade exploratória; definir cobertura complementar do domínio aprovado |
-| M1-06 | Revisão interna e ownership | nominal interno TT 15/18, SS 18/18, FF 9/18; ownership TT 17/18, SS 18/18, FF 16/18 | 3 eventos/14 lanes reconciliados com P4; diagnóstico de 216 lanes concluído; 3 preflights de corrente sense preparados; auditor de corrente validado nas ondas históricas, replay diagnóstico e revisão B pendentes |
-| M1-07 | Integrar worker2 | 6/384 oficiais reauditorados; 10 diagnósticos reauditorados; revisão de três jobs concluída | preparar revisão versionada de pilotos e gate, preservar manifesto original |
-| M1-08 | SNM/energia/timing e gate B | dados nominais e adaptadores parciais | aprovar escopo/domínio com equipe, completar fontes de tACCESS, propagação interna, arcos, quiet power, setup/hold e grade |
-| M1-09 | Liberty e STA | piloto experimental | gerar Liberty final a partir das métricas aprovadas, reproduzir, ler em STA e confrontar SPICE em grade e interpolação independente |
-| M1-10 | P10 e fechamento | inventário parcial | pacote final, reprodução por outro integrante, aceite das quatro entregas P5, revisão dos 22 requisitos e signoff formal da 4×8 |
-
-**Registro histórico (2026-12-06T15:54:14-04:00):** M1-01 e M1-02 encerradas provisoriamente. Sessão 53565 exit 0; relatório `build/phase3/p5_addr_matrix_reaudit_20261205/legacy_refinement_1796580130816665642.json` SHA256 `cfe8d5eb9bd0ccb7580966ce484ebe70d8a63d30bb321c8b1b357630890659ac`, 42 observações legadas, 6/6 arcos BRACKETED_PROVISIONAL, resolução ≤250 ps. TT/0/rise/setup: [-437.5, -250] ps; TT/0/fall/hold: [250, 437.5] ps; SS/0/rise/setup: [-625, -437.5] ps; SS/0/fall/hold: [437.5, 625] ps; FF/0/rise/setup: [-437.5, -250] ps; FF/0/fall/hold: [250, 437.5] ps. Inspeção às 15h53 sem ngspice nem locks EDA/campanha correspondentes em lslocks; RAM disponível 7,9 GiB, swap 1,2/4 GiB. Próximo M1-03 (três tEN SS nominais, preflights preparados), seguido de M1-04 e M1-05. Revalidar CLI, hashes, processos e locks antes de iniciar.
-
-**Registro histórico M1-01/M1-02 às 11h17:** M1-01 exit 0, relatório formal `build/phase3/p5_addr_matrix_reaudit_20261205/refinement_v4_1796552097186378013.json` SHA256 `2687caef53b959a655a7a1ca9c54b49dc6688c6d9ad5b9479d39aba2619f3f86`, 18/18 brackets de 250 ps. TT/FF setup [−500,−250], hold [+250,+500]; SS ADDR1 rise setup [−750,−500], outros setup [−500,−250], holds [+500,+750] ps. M1-02 iniciada na sessão 53565, primeiro TT setup −625 ps, runner 2943382 e ngspice 2944379, locks das duas campanhas e EDA mantidos. O runner legado foi corrigido para consultar o planner v4. Relatório inicial `legacy_refinement_1796570180730102815.json` SHA256 `054bd25a3c20c53d8ee85b8bfc99810131528519c985106c7bc6e7bb8e503b8a`, seis arcos AWAITING_OBSERVATIONS.
-
-**Registro histórico às 00h50 de 06/12:** fila M1-01 v4 ativa, runner 1577249 e ngspice PID 2072510, caso SS/ADDR1_fall_setup_-500ps/openmp8_v4, 15m44s, CPU 351%, RSS 1645192 KiB, 8 threads, lock EDA mantido na inspeção anterior. RAM disponível 6,8 GiB, swap usada 1,1/4 GiB. Auditoria offline concluída às 00h48:10, exit 0, 29/29 audits com exits e hashes verificados, sem erros (15 PASS, 14 FAIL): 18 em 0 ps (9 PASS, 9 FAIL), 9 em ±500 ps (4 PASS, 5 FAIL), 2 em +1000 ps SS/FF PASS. Inventário às 00h50 ainda com 29 audits. Os 9 brackets de 500 ps e 9 de 1000 ps são inferências provisórias; o relatório formal vigente `build/phase3/p5_addr_matrix_reaudit_20261205/refinement_v4_1796524665845760189.json`, SHA256 `79d4badce884246b99ac878d52e71012a62af29698a35be76a61b1c0af364601`, registra 18 REFINEMENT_REQUIRED na rodada de 0 ps. Aguardar a próxima reauditoria formal e preservar a execução existente. Às 00h52:00, SS ADDR1 fall setup −500 ps concluído com exit 0, FAIL elétrico e hashes preflight/onda/log conferidos; audit SHA256 `7f0eeeaabd7ef316ec836cc8f0acab856a8a45a8d79e6c283e6845d1cd856eae`. Total 30/30 resultados auditados (15 PASS, 15 FAIL), 10 pontos ±500 ps (4 PASS, 6 FAIL), 10 brackets de 500 ps e 8 de 1000 ps inferidos, nenhum ≤250 ps. Novo ngspice PID 2094746 em SS/ADDR1_rise_hold_+500ps/openmp8_v4, observado com 1 thread na inicialização, CPU 97,4%, RSS 1362408 KiB; a contagem de threads no transiente ainda deve ser reconfirmada. Fila v4 mantida. Se a fila parar, inspecionar recibos, tentativas e locks e retomar com:
-
-```bash
-./tools/sram-eda python3 -u tools/phase3_p5_addr_refinement_queue_v4.py \
-  build/phase3/p5_addr_matrix_20261203_v2 \
-  build/phase3/p5_addr_refinement_20261205 \
-  build/phase3/p5_addr_matrix_reaudit_20261205 --resolution-ps 250 --timeout-s 14400
-```
-
-Executar apenas com fila e lock livres e após auditoria do estado anterior. Para M1-02 a M1-05 consultar os runners `phase3_p5_addr_legacy_refinement.py`, `phase3_p5_control_nominal_recovery.py`, `phase3_p5_control_pilot.py`, `phase3_p5_pvt_sweep.py`, `phase3_p5_load_sweep.py`, `phase3_p5_clock_slew_sweep.py` e auditores correspondentes; confirmar CLI, manifestos e destinos antes de lançar. As 27 simulações PVT/carga/slew estão preparadas, sem tentativa. Das três SS, CSb/OEb concluídas e WEb ativa. Trabalhos offline M1-06–08 podem avançar enquanto o EDA estiver ocupado, respeitando recursos.
-
-### 4.1. Aceleração OpenMP e retomada M1-01
-
-A M1 possui Ryzen 7 5800H (8 núcleos físicos/16 lógicos) e RTX 3060 Laptop de 6 GiB detectada no host. O container EDA oficial mantém ngspice 44.2/KLU/libgomp e OpenMP na CPU. CUDA foi configurado e testado em ambiente isolado (seção 4.2). A fila M1-01 já terminou; as instruções históricas de retomada só se aplicam a divergências comprovadas.
-
-- Benchmark isolado `tools/phase3_p5_addr_openmp_benchmark.py`, SHA256 `cc1ba0f92227187ca3a787999f99df8932dedefbc6814495b3c5947c25a06e2e`, em `build/phase3/p5_addr_openmp_benchmark_20261205`. TT ADDR0 fall setup +1000 ps, 8 threads, exit 0, PASS diagnóstico, horizonte 161,45 ns, 9.775 amostras e onda byte a byte idêntica à histórica. Tempo 832,050 s contra 980,339 s históricos (15,13% de redução; comparação histórica, sem ensaio contemporâneo).
-- A fila v4 validou SS/FF representativos a +1000 ps com ondas idênticas byte a byte às originais e PASS, 821,091 s e 728,025 s. A fila OpenMP de oito threads encerrou com exit 0 e 18/18 brackets de 250 ps. Preservar os resultados originais e os novos destinos `openmp8_v4`.
-- Acompanhar `build/phase3/p5_addr_refinement_20261205/.campaign.lock` e `build/phase3/.eco_simulator.lock`, PID, logs, recursos, exit e hashes. Concluir os 18 brackets com resolução ≤250 ps ou registrar fronteira inconclusiva. Usar v3 serial somente se equivalência ou ganho da v4 deixarem de ser sustentados pelas evidências, com reconciliação das tentativas e locks antes de retomar.
-- O comando histórico de verificação offline do benchmark é `./tools/sram-eda python3 tools/phase3_p5_addr_openmp_benchmark.py check`. As variantes 1/2/4 threads permanecem disponíveis se uma comparação adicional for necessária; a variante 8 já foi concluída e seu destino deve ser preservado. Não repetir o benchmark de oito threads no mesmo destino.
-
-### 4.2. Aceleração GPU — continuidade experimental
-
-- Ambiente isolado `build/phase3/gpu_experiment_20261206`, builder `sram-cuspice-experiment:cuda12.5`, CUDA 12.5.1, RTX 3060 Laptop 6 GiB SM86, WSL `/dev/dxg`. CUSPICE+5/ngspice 27 compilado e instalado; cuSPARSE modernizado para FP64 CSR SpMV. Teste direto GPU exit 0, vetor `[52, 48.5]`, erro zero. Transiente RC exit 0, 2069 amostras GPU e 2020 CPU; erro máximo saída 0,000429868 V, RMS 1,9694e-5 V após interpolação. Recibo `build/phase3/gpu_experiment_20261206/cuda12_diagnostic_receipt.json` SHA256 `eaa7887f4c7785ea0621edceffa8d7e9a633a31a0f5383920b76f95f5f3bf597`.
-- Bloqueio: inversor com PDK SKY130A TT original passa no ngspice 44.2 CPU, CUSPICE retorna exit 1 e 142 erros de parser mesmo com `-n`. BSIM4.5 é encaminhado à versão 5 sem CUDA (`has_cuda=0`); o backend existente acelera a versão 7. Exportações `listing` truncaram linhas (477 avisos). Preservar PDK e modelo originais; não forçar versão BSIM ou usar deck truncado. Startup SRAM GPU de 2 ns validado com ngspice 44.2/cuDSS ALG_1; qualificação funcional e ganho de desempenho ainda pendentes.
-- Backend moderno em funcionamento nos smokes: ngspice 44.2 + cuDSS FP64, 319 modelos congelados verificados, RC e inversores TT/SS aprovados (recibo `ngspice44-gpu/smoke-receipt.json`). Modo shadow/GPU ainda executa KLU em paralelo para comparação; GPU aplica a solução cuDSS, avaliação MOS continua CPU. Startup macro 4×8 de 2 ns com ALG_1 auditado (844 solves, 46 vetores, grade idêntica; CPU 186,88 s, GPU shadow 375,52 s). Refatoração reduziu o tempo do startup com comparação KLU para 252,02 s (sessão 56655, PASS). O modo residual encerrou na 20ª resolução (sessão 3997, exit 94). O checkpoint de 19h23 detalha o diagnóstico pendente. Caso funcional CSb SS 166,95 ns preparado. Próximos: função/timing/ownership e benchmark sem KLU redundante após validação. Manter CPU oficial e uma EDA pesada por host. Sem promoção até equivalência e ganho comprovados.
-
-## 5. Fila máquina 2 — sequência e dependências
-
-| ID | Atividade | Casos preparados | Publicados | Ação |
-|---|---|---:|---:|---|
-| M2-00 | Preflight Docker, imagem, 319 modelos/corner e inputs | 384 | 6 recibos comprovam execução | validar estado vivo e recursos quando acessível |
-| M2-01 | Pilotos TT ±1000 ps (um par por família) | 6, incluídos abaixo | 1 PASS, 3 FAIL, 2 INCONCLUSIVE | 10 diagnósticos reauditorados; ADDR1 +1000 PASS, −1000 FAIL, CSb +1250 PASS; revisão versionada pendente e gate original bloqueado |
-| M2-02 | ADDR escrita | 48 (24 arcos) | 2 INCONCLUSIVE | readbacks das 4 linhas, exclusividade WL, captura, ownership |
-| M2-03 | DATA escrita | 192 (96 arcos) | 1 PASS, 1 FAIL | todas as 8 lanes, rise/fall, setup/hold e readback das 4 linhas |
-| M2-04 | CSb/OEb/WEb constraints | 144 (72 arcos) | 2 FAIL | leitura/escrita, controles capturados/vivos, drive/release e retenção; revisar fixture de escrita após pilotos ADDR (72 decks compartilham handoff) |
-| M2-05 | Refinamentos de brackets | a dimensionar após os pares | 0 | somente com âncoras válidas; manifestos novos e escopo coordenado pela M1 |
-| M2-06 | Reprodução independente | a definir | 0 | reproduzir amostras representativas do pacote final quando M1 liberar |
-
-Total selado = 384, dos quais 6 são pilotos; os 384 representam âncoras, não caracterização final. Os dois erros históricos de Docker top foram corrigidos em `675bcbd9` (PID no cabeçalho) e `69678e80` (serviços inativos/restarting); não repetir tentativa parcial ou parar AutoBike. A publicação do último fix foi confirmada no remoto; o primeiro piloto corrigido foi publicado em 6fdf0256 e coletado; processos atuais da máquina 2 não foram observados.
-
-### 5.1. Fila diagnóstica M2 e publicação automática
-
-Código publicado na branch worker2 em `c35b735f4482468e344ed55056d0b649c722064f` (`feat(sram): automate worker2 diagnostic queue`), após `0efc1475` (precharge). Instalação e execução comprovadas pelos cinco commits automáticos ac4558a0, f0b16502, 45f8e928, dc5a1666, 36762b87. Última evidência direta do host M2 fornecida pelo usuário às 01h02:26: ngspice PID 241912, uma thread, CPU 99,9%, RSS 1641584 KiB. Sem acesso vivo posterior; os recibos provam conclusão da fila diagnóstica, não processos atuais.
-
-| Ordem | Job diagnóstico | Estado comprovado | Próxima ação |
-|---|---|---|---|
-| 1 | `addr-existing` | PASS_DIAGNOSTIC, 2636,626 s (mtime aproximado) | coletado, witness 8/8; preparar par negativo versionado |
-| 2 | `csb-setup2000` | PASS_DIAGNOSTIC, 2643,887 s | coletado; avaliar âncora positiva +2000 ps em campanha revisada |
-| 3 | `addr-omp1` | PASS_DIAGNOSTIC, 2632,663 s | referência uma thread |
-| 4 | `addr-omp4` | PASS_DIAGNOSTIC, 2539,142 s | onda/status/witness idênticos; 1,037×, redução de 3,55% |
-| 5 | `addr-omp8` | PASS_DIAGNOSTIC, 2658,687 s | onda/status/witness idênticos; 0,990×, ligeiramente mais lento |
-
-Runners `tools/phase3_worker2_queue.py` (SHA256 `053260c0ff0a8b35fe4f6ebffe7d7b0f9d8bdea5a5ca88db69f0bb00544c029d`) e `tools/phase3_worker2_diagnostic.py` (SHA256 `13170df7e0973adb67fe6cf1b750b0f6ed7a14f0ae5353001a329ca40900bfa2`). Testes locais de preparação, validação e empacotamento/coleta, rejeição de adulterações, preservação do domínio selado, escopo de commit e retry de push concluídos; closure PDK simulada nos testes offline. A execução real e os cinco recibos foram comprovados. Benchmark de quatro threads apresenta ganho modesto em uma única medição; oito threads não melhoraram o tempo. Manter referência serial até decisão de versão de campanha.
-
-Cada job concluído é reauditorado, empacotado com recibo, hashes e chunks ≤32 MiB, registrado no ledger `exchange/phase3-4x8-worker2/diagnostics`, commitado em escopo explícito e enviado automaticamente ao remoto. Falha de publicação pode ser retomada sem repetir a simulação ou duplicar commit. Manter uma EDA pesada por host e não editar, fazer pull ou commit concorrente com a fila.
-
-Na máquina 2, após confirmar que o job manual terminou e nenhum EDA/fila está ativo, atualizar e iniciar:
-
-```bash
-cd ~/projetos/ueletronica/projeto-sram-worker2
-git pull --ff-only origin integration/phase3-4x8-worker2
-python3 tools/phase3_worker2.py check
-python3 tools/phase3_worker2_queue.py run
-```
-
-Em outro terminal na M2, para acompanhamento da fila instalada:
-
-```bash
-cd ~/projetos/ueletronica/projeto-sram-worker2
-watch -n 5 python3 tools/phase3_worker2_queue.py status
-```
-
-### 5.2. Recuperação dos pilotos — resultados publicados
-
-Runners publicados em `db61fe26`; execução M2 comprovada pelo terminal enviado e pela ref remota `dede983d6d1b6e2d1a224f48fb7399a97b43cefc`. Os dois jobs terminaram e publicaram automaticamente. A fila de recuperação retornou ao prompt; confirmar processos e locks antes de nova execução.
-
-| Job | Commit | Resultado | Duração monotônica (s) | SHA256 recibo |
-|---|---|---|---:|---|
-| addr-negative-precharge | `3751179b` | FAIL_DIAGNOSTIC | 2633,781 | `502e86944e0d93c00a95d8136f8c915ae560b34e5c99becde2e72d36865b06c8` |
-| csb-setup1500 | `dede983d` | PASS_DIAGNOSTIC | 2656,741 | `64fc94d6fc0b8b446f842ff784f7c6b0b62d5aba7911e168df2941b6a6ae41bf` |
-
-Ledger `exchange/phase3-4x8-worker2/pilot_recovery_20261206/progress.md`. Coleta M1 já concluída em worktree detached `../sram4x8-worker2-collect-dede983d`; sessão 36468 exit 0, ambos recibos e auditorias independentes conferidos (checkpoint 16h29). Próxima ação: definir novo piloto/refinamento elegível, mantendo propriedade M2 e manifesto oficial. Não reexecutar os dois jobs já publicados.
-
-A fila oficial continua bloqueada até revisão dos pilotos (três âncoras positivas PASS e nenhum INCONCLUSIVE). Os diagnósticos não contam entre os 384 casos selados. Após corrigir/revalidar os pilotos em campanha autorizada e liberar o gate, retomar a fila oficial com `python3 tools/phase3_worker2.py run`, que publica cada caso em commit próprio. Preservar recibos oficiais e critérios originais.
-
-Na máquina 1, com recursos suficientes para auditoria offline, coletar evidências publicadas pelo worktree dedicado:
-
-```bash
-cd ~/projetos/ueletronica/sram4x8-worker2-git-0coI27
-git pull --ff-only origin integration/phase3-4x8-worker2
-python3 tools/phase3_worker2_queue.py collect --target ~/projetos/ueletronica/projeto-sram
-python3 tools/phase3_worker2.py collect --target ~/projetos/ueletronica/projeto-sram
-```
-
-A coleta valida entradas, recibos, partes, SHA256, arquivos esperados e reexecuta a auditoria sem ngspice. Não mergear a branch worker2 inteira na principal. Registrar separadamente diagnósticos e contagens oficiais por família. Se houver divergência de refs, preservar os recibos e resolver fast-forward sem force push. Coleta em 06/12: 5/5 diagnósticos reauditorados, exit 0, worktree detached no SHA 36762b87 para preservar o worktree histórico (ahead 1/behind 5). O primeiro collect interrompeu por SHA de preflight CSb (JSON semanticamente igual, deck idêntico); preservado preflight local SHA `b8c86a3d21c01442b5590a1199d56893cf84e52d408b3c2e9ec8b1dbafd6580e` em `build/phase3/worker2_collection_preflight_backups_20261206/csb-setup2000/`, adotado arquivo publicado SHA `4af03863864fd93a22c43a7c98c2bf0edc544552d545b4ccf9b20399e1c83eb6` após verificar arquivo/recibo e validação. Reexecução integral PASS. Nenhum novo recibo oficial. Não inferir estado vivo M2.
-
-## 6. O que precisa ser refeito ou complementado
-
-| Item | Motivo e recuperação |
-|---|---|
-| Observação ADDR v2 | janela original incompleta; 36 ondas já recuperadas pela reauditoria v3, não repetir as 36 simulações. Completar bisseções e reauditar novos pontos. |
-| tEN SS | janela nominal anterior insuficiente; executar três estímulos corrigidos com clock nominal, sem promover valores de diagnóstico. |
-| Margem WL80→SCLK20 | TT 24 e FF 72 lanes de leitura com gaps negativos no auditor suplementar (TT −51,34 a −43,75 ps; FF −107,17 a −17,71 ps). Diagnóstico tail/sampler de 216 lanes concluído; tail20 mantém 24 TT/72 FF gaps negativos e FF 9 deltas negativos; tail50 positivo em todas. Revisar início físico de regeneração e critério com equipe; complementar prova ou ECO formal se necessário. |
-| Ownership | TT c2 bits 4/7; FF c2 bits 1/2/4/7 e c10 todos os bits sem witness de carga. Suplementos históricos P4 reconciliados por hashes e correspondência exata; relatório nominal 12h46, revisão B pendente; preservar INCONCLUSIVE bruto. |
-| Escrita ADDR/DATA/controles | 6 pilotos oficiais preservados; diagnóstico positivo ADDR precharge PASS, negativo publicado FAIL_DIAGNOSTIC, CSb +1500/+2000 ps publicados PASS_DIAGNOSTIC. Coletar e reauditar os dois novos resultados; validar witness/fixture, readbacks e borda real; corrigir/revalidar pilotos antes da expansão oficial. |
-| SNM e Monte Carlo | aprovar método, representatividade, modelo e domínio; reusar 240/240 por modo no escopo medido e complementar cobertura exigida, não reiniciar toda a campanha. |
-| PVT, carga, slew e potência | executar grade preparada, completar grade aprovada, medir transições ausentes; não confundir valor ausente com zero. |
-| Liberty e entrega | regenerar após métricas finais, validar em OpenSTA e SPICE independente; atualizar pacote P10 e reproduzir. |
-| Alteração física eventual | se revisão exigir ECO 4×8, abrir candidato separado, DRC/LVS/PEX e regressão; revalidar dependências vinculadas à nova identidade e manter v6 congelada até aceite. |
-
-## 7. Critérios de fechamento e caminho crítico
-
-P5 deve entregar timing (tACCESS, CLK→DATA, propagação, setup/hold, tEN/tDIS), potência/energia, SNM Hold/Read/MC e Liberty qualificada. Usar perfil aprovado, tolerâncias e domínio declarados, com critérios funcionais, controles, ownership, cobertura e medidas; não inventar aceite ou limites. Conferir arcos por bit/polaridade/corner, grade slew/carga, dados estáveis, gaps e ausência de oposição. Evidências P1–P4 devem estar vinculadas à identidade física, com revisão independente e aceite P3.
-
-O caminho crítico passa pelos brackets e PVT em M1, pela fila diagnóstica M2 (ADDR precharge, CSb e benchmark), pela revisão/correção dos pilotos e liberação do gate oficial, pelas 384 âncoras/refinamentos M2, pela coleta contínua e fechamento B, e por Liberty/STA/P10. As 384 âncoras e refinamentos adicionais demandam acompanhamento de duração e capacidade real; não há previsão de conclusão validada. Repriorizar lotes entre máquinas somente ao concluir a fila vigente, com propriedade e manifesto registrados. Marcos vigentes: M4 14/12/2026 e entrega final 19/12/2026, sujeitos ao estado técnico. O item de configurações adicionais do inventário fica fora do fechamento exclusivo 4×8 e deve ser retomado no plano geral.
-
-Só declarar fechamento 4×8 após métricas completas e aceitas, evidências reproduzíveis, biblioteca aprovada, pacote P10 final e aceite explícito. Até lá manter os estados do cabeçalho. Não promover PASS de ferramenta ou piloto a signoff.
 
 ## 8. Atualização obrigatória a cada rodada
 
