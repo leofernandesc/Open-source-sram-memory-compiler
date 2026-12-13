@@ -39,3 +39,5 @@
 ## 2026-12-13 — FF DATA1 rise setup
 
 Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independently replayed; v4 reproduces both observations except observer identity. Admission requires 319 model checks per case; safe anchor must pass. Provisional only.
+
+- 2026-12-13: DATA1 FF +156 ps allocated after independent replay of +125 PASS and +187 FAIL (61.999666 ps bracket). Diagnostic only; 272 bundle hashes and 319 models checked.
