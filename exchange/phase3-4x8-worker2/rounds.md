@@ -43,3 +43,5 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - 2026-12-13: DATA1 FF +156 ps allocated after independent replay of +125 PASS and +187 FAIL (61.999666 ps bracket). Diagnostic only; 272 bundle hashes and 319 models checked.
 
 - 2026-12-13: independent DATA2 rise setup FF, safe anchor -4000 and exploratory +156/+187 ps; 292 bundle hashes and 319 models per case checked.
+
+- 2026-12-13: independent DATA3 rise setup FF, -4000/+156/+187 ps; DATA2 endpoints independently reaudited. Admission validates 319 models per case; provisional.
