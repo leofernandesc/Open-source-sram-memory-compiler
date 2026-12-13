@@ -31,3 +31,5 @@
 ## 12/12/2026 — refinamento A2 FF +125 ps
 
 - M1 reauditorou PASS 0 ps e FAIL +250 ps. Nova alocação única +125 ps, 272 entradas seladas, preflight 319 modelos aprovado. Manter execução exclusiva M2 e publicar recibo para replay M1. Qualificação diagnóstica.
+
+- 12/12/2026 23h53 Manaus: próxima bisseção FF DATA0 rise setup +187 ps, fronteira +125 PASS / +250 FAIL, recibos independentes M1; alocação 92ac3cd58e884e6442e21eb8f2a133aca208082c91000388f8823e4ed43bf4b7.
