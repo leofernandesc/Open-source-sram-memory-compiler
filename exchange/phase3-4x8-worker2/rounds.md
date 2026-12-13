@@ -35,3 +35,7 @@
 - 12/12/2026 23h53 Manaus: próxima bisseção FF DATA0 rise setup +187 ps, fronteira +125 PASS / +250 FAIL, recibos independentes M1; alocação 92ac3cd58e884e6442e21eb8f2a133aca208082c91000388f8823e4ed43bf4b7.
 
 - 13/12/2026 Manaus: próxima bisseção FF DATA0 rise setup +156 ps, fronteira +125 PASS / +187 FAIL, recibos independentes M1; alocação 5fab550de88e08a340ddfc8b7b22b10203756eb598de040f5a9bc69d1e6dd625.
+
+## 2026-12-13 — FF DATA1 rise setup
+
+Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independently replayed; v4 reproduces both observations except observer identity. Admission requires 319 model checks per case; safe anchor must pass. Provisional only.
