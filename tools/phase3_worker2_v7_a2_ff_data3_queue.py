@@ -147,6 +147,41 @@ def publish(data, case, run):
     command('git','push','origin',f'HEAD:refs/heads/{BRANCH}')
 
 
+def recover_reviewed_interruption(case, run):
+    # One specifically reviewed interruption, with no completed electrical evidence.
+    names = ('attempt.json', 'ngspice.log', 'progress.jsonl')
+    present = {name for name in OUTPUTS if (run/name).exists()}
+    if not present:
+        return
+    require(case == 'FF-DATA3-rise-setup--4000ps' and present == set(names),
+            'Interrupted attempt requires review')
+    attempt = read(run/'attempt.json')
+    expected_preflight = '8ab9e6a462787053c05767586082ecf8741011b08a1f7ab4c673a339c445c0ee'
+    require(attempt.get('start_utc') == '2026-12-14T01:22:20.246652+00:00' and
+            attempt.get('preflight_sha256') == expected_preflight == sha(run/'preflight.json') and
+            attempt.get('model_files_verified') == 319 and
+            attempt.get('timeout_s') == 9000 and attempt.get('no_progress_limit_s') == 1200,
+            'Interrupted attempt identity requires review')
+    progress = [json.loads(line) for line in (run/'progress.jsonl').read_text().splitlines()]
+    require(progress and progress[-1]['stage'] == 'TRANSIENT' and
+            progress[-1]['simulated_ns'] == 31.7518 and progress[-1]['elapsed_s'] == 360.14 and
+            all(row['waveform_bytes'] == 0 for row in progress),
+            'Interrupted attempt progress requires review')
+    archive = BASE/'interrupted_attempts'/'DATA3_FF_20261213T212220'
+    require(not archive.exists(), 'Reviewed interruption already archived; new attempt requires review')
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    archive.mkdir()
+    hashes = {name: sha(run/name) for name in names}
+    for name in names:
+        shutil.copy2(run/name, archive/name)
+    require(all(sha(archive/name) == digest == sha(run/name) for name,digest in hashes.items()),
+            'Interrupted attempt archive mismatch')
+    (archive/'SHA256SUMS').write_text(''.join(f'{digest}  {name}\n' for name,digest in hashes.items()))
+    for name in names:
+        (run/name).unlink()
+    print(f'Reviewed interrupted DATA3 attempt preserved in {archive}', flush=True)
+
+
 def run_one(data):
     require(socket.gethostname() == data['host'], 'Wrong worker host')
     require(command('git','branch','--show-current',capture=True).strip()==BRANCH, 'Wrong worker branch')
@@ -168,6 +203,7 @@ def run_one(data):
                 continue
             run=WORK/REL_BATCH/case/'FF'
             if not (run/'simulation.json').exists():
+                recover_reviewed_interruption(case, run)
                 require(not any((run/n).exists() for n in OUTPUTS), 'Interrupted attempt requires review')
                 require(shutil.disk_usage(WORK).free>=24*2**30,'Disk reserve')
                 available=int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:')))
