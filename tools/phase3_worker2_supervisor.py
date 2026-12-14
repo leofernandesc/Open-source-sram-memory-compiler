@@ -25,6 +25,10 @@ import phase3_worker2_v7_a2_ff_data1_queue as a2_ff_data1
 import phase3_worker2_v7_a2_ff_data1_bracket156_queue as a2_ff_data1_mid156
 import phase3_worker2_v7_a2_ff_data2_queue as a2_ff_data2
 import phase3_worker2_v7_a2_ff_data3_queue as a2_ff_data3
+import phase3_worker2_v7_a2_ff_data4_queue as a2_ff_data4
+import phase3_worker2_v7_a2_ff_data5_queue as a2_ff_data5
+import phase3_worker2_v7_a2_ff_data6_queue as a2_ff_data6
+import phase3_worker2_v7_a2_ff_data7_queue as a2_ff_data7
 
 ROOT=worker.ROOT
 BASE=ROOT/'build/phase3'
@@ -115,7 +119,7 @@ def snapshot(state, detail=None):
         addr_status = {'revised_pending_eligible': 0}
         addr_gate_error = str(error)
     diagnostics={job:(worker.read_json(worker.EXCHANGE/family/job/'receipt.json')['status'] if (worker.EXCHANGE/family/job/'receipt.json').exists() else 'PENDING') for _,family,jobs in QUEUES for job in jobs}
-    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'data_pending_eligible':data_pending,'data_gate_error':data_gate_error,'addr_revision':addr_status,'addr_gate_error':addr_gate_error,'diagnostics':diagnostics,'v7_tt':v7.status() if v7.BUNDLE.exists() else {},'v7_a1_reproduction':a1_reproduction.status() if a1_reproduction.BUNDLE.exists() else {},'v7_a2_ff':a2_ff.status() if a2_ff.BUNDLE.exists() else {},'v7_a2_ff_bracket500':a2_ff_mid.status() if a2_ff_mid.BUNDLE.exists() else {},'v7_a2_ff_bracket250':a2_ff_mid250.status() if a2_ff_mid250.BUNDLE.exists() else {},'v7_a2_ff_bracket125':a2_ff_mid125.status() if a2_ff_mid125.BUNDLE.exists() else {},'v7_a2_ff_bracket187':a2_ff_mid187.status() if a2_ff_mid187.BUNDLE.exists() else {},'v7_a2_ff_bracket156':a2_ff_mid156.status() if a2_ff_mid156.BUNDLE.exists() else {},'v7_a2_ff_data1':a2_ff_data1.status() if a2_ff_data1.BUNDLE.exists() else {},'v7_a2_ff_data1_bracket156':a2_ff_data1_mid156.status() if a2_ff_data1_mid156.BUNDLE.exists() else {},'v7_a2_ff_data2':a2_ff_data2.status() if a2_ff_data2.BUNDLE.exists() else {},'v7_a2_ff_data3':a2_ff_data3.status() if a2_ff_data3.BUNDLE.exists() else {},'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
+    return {'updated_at':now(),'host':socket.gethostname(),'state':state,'detail':detail,'official_counts':counts,'pilot_gate_blockers':gate,'data_pending_eligible':data_pending,'data_gate_error':data_gate_error,'addr_revision':addr_status,'addr_gate_error':addr_gate_error,'diagnostics':diagnostics,'v7_tt':v7.status() if v7.BUNDLE.exists() else {},'v7_a1_reproduction':a1_reproduction.status() if a1_reproduction.BUNDLE.exists() else {},'v7_a2_ff':a2_ff.status() if a2_ff.BUNDLE.exists() else {},'v7_a2_ff_bracket500':a2_ff_mid.status() if a2_ff_mid.BUNDLE.exists() else {},'v7_a2_ff_bracket250':a2_ff_mid250.status() if a2_ff_mid250.BUNDLE.exists() else {},'v7_a2_ff_bracket125':a2_ff_mid125.status() if a2_ff_mid125.BUNDLE.exists() else {},'v7_a2_ff_bracket187':a2_ff_mid187.status() if a2_ff_mid187.BUNDLE.exists() else {},'v7_a2_ff_bracket156':a2_ff_mid156.status() if a2_ff_mid156.BUNDLE.exists() else {},'v7_a2_ff_data1':a2_ff_data1.status() if a2_ff_data1.BUNDLE.exists() else {},'v7_a2_ff_data1_bracket156':a2_ff_data1_mid156.status() if a2_ff_data1_mid156.BUNDLE.exists() else {},'v7_a2_ff_data2':a2_ff_data2.status() if a2_ff_data2.BUNDLE.exists() else {},'v7_a2_ff_data3':a2_ff_data3.status() if a2_ff_data3.BUNDLE.exists() else {},'v7_a2_ff_data4':a2_ff_data4.status() if a2_ff_data4.BUNDLE.exists() else {},'v7_a2_ff_data5':a2_ff_data5.status() if a2_ff_data5.BUNDLE.exists() else {},'v7_a2_ff_data6':a2_ff_data6.status() if a2_ff_data6.BUNDLE.exists() else {},'v7_a2_ff_data7':a2_ff_data7.status() if a2_ff_data7.BUNDLE.exists() else {},'electrical_qualification':'NOT_CHARACTERIZED','signoff_achieved':False}
 
 
 def publish(state,detail=None):
@@ -212,6 +216,22 @@ def tick():
                     publish('RUNNING_V7_A2_FF_DATA3', 'Independent DATA3 rise setup FF')
                     run_data3()
                     publish('V7_A2_FF_DATA3_STEP_COMPLETE')
+                elif a2_ff_data4.BUNDLE.exists() and any(state == 'PENDING' for state in a2_ff_data4.status().values()):
+                    publish('RUNNING_V7_A2_FF_DATA4', 'Independent DATA4 rise setup FF')
+                    run(sys.executable, 'tools/phase3_worker2_v7_a2_ff_data4_queue.py', 'run')
+                    publish('V7_A2_FF_DATA4_STEP_COMPLETE')
+                elif a2_ff_data5.BUNDLE.exists() and any(state == 'PENDING' for state in a2_ff_data5.status().values()):
+                    publish('RUNNING_V7_A2_FF_DATA5', 'Independent DATA5 rise setup FF')
+                    run(sys.executable, 'tools/phase3_worker2_v7_a2_ff_data5_queue.py', 'run')
+                    publish('V7_A2_FF_DATA5_STEP_COMPLETE')
+                elif a2_ff_data6.BUNDLE.exists() and any(state == 'PENDING' for state in a2_ff_data6.status().values()):
+                    publish('RUNNING_V7_A2_FF_DATA6', 'Independent DATA6 rise setup FF')
+                    run(sys.executable, 'tools/phase3_worker2_v7_a2_ff_data6_queue.py', 'run')
+                    publish('V7_A2_FF_DATA6_STEP_COMPLETE')
+                elif a2_ff_data7.BUNDLE.exists() and any(state == 'PENDING' for state in a2_ff_data7.status().values()):
+                    publish('RUNNING_V7_A2_FF_DATA7', 'Independent DATA7 rise setup FF')
+                    run(sys.executable, 'tools/phase3_worker2_v7_a2_ff_data7_queue.py', 'run')
+                    publish('V7_A2_FF_DATA7_STEP_COMPLETE')
                 elif a2_ff.BUNDLE.exists():
                     publish('V7_A2_FF_COMPLETE', 'Awaiting audited next allocation')
                 else:
