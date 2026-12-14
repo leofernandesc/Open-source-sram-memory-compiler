@@ -43,6 +43,36 @@ def run(*args,capture=False,timeout=None):
     return subprocess.run(args,cwd=ROOT,env=ENV,text=True,check=True,stdout=subprocess.PIPE if capture else None,timeout=timeout).stdout
 
 
+def run_data3():
+    # Keep the subprocess traceback in the local journal and report only a
+    # bounded, known diagnostic in the status branch.
+    with tempfile.TemporaryFile(mode='w+t') as errors:
+        result = subprocess.run([sys.executable, 'tools/phase3_worker2_v7_a2_ff_data3_queue.py', 'run'],
+                                cwd=ROOT, env=ENV, text=True, stderr=errors)
+        errors.seek(0)
+        stderr = errors.read()
+        if stderr:
+            print(stderr, file=sys.stderr, end='')
+        if result.returncode:
+            known = ('Allocation identity', 'Bundle input ', 'Manifest identity',
+                     'Prior pilot identity', 'Prior pilot verdict', 'Local input ',
+                     'Wrong worker host', 'Wrong worker branch', 'Dirty worker checkout',
+                     'EDA process active', 'Prior case needs review', 'Safe anchor needs review',
+                     'Interrupted attempt requires review', 'Disk reserve', 'RAM reserve',
+                     'Preserve existing observation', 'Observer identity', 'Observation identity',
+                     'Wave identity', 'Observation verdict', 'Published case already exists')
+            reason = 'See worker2 journal for traceback'
+            for line in reversed(stderr.splitlines()):
+                if line.startswith('RuntimeError: ') and line[14:].startswith(known):
+                    reason = line[:300]
+                    break
+                if line.startswith(('FileNotFoundError:', 'PermissionError:', 'BlockingIOError:', 'OSError:', 'subprocess.CalledProcessError:')):
+                    # Do not publish command arguments or arbitrary paths.
+                    reason = line.split(':', 1)[0]
+                    break
+            raise RuntimeError(f'DATA3 queue exit {result.returncode}: {reason}')
+
+
 def write(path, data):
     path.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.NamedTemporaryFile(mode='w',dir=path.parent,delete=False) as stream:
@@ -180,7 +210,7 @@ def tick():
                     publish('V7_A2_FF_DATA2_STEP_COMPLETE')
                 elif a2_ff_data3.BUNDLE.exists() and any(state == 'PENDING' for state in a2_ff_data3.status().values()):
                     publish('RUNNING_V7_A2_FF_DATA3', 'Independent DATA3 rise setup FF')
-                    run(sys.executable, 'tools/phase3_worker2_v7_a2_ff_data3_queue.py', 'run')
+                    run_data3()
                     publish('V7_A2_FF_DATA3_STEP_COMPLETE')
                 elif a2_ff.BUNDLE.exists():
                     publish('V7_A2_FF_COMPLETE', 'Awaiting audited next allocation')
