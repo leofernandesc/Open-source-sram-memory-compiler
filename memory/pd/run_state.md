@@ -5,9 +5,20 @@ tool:        Magic, Netgen, ngspice, gdstk
 start_time:  2026-11-25T23:50:19-04:00
 last_stage:  baseline_capture
 status:      IN_PROGRESS
-latest_checkpoint: 2026-12-12T17:37:14-04:00 — consolidação Fase 3 v7.
+latest_checkpoint: 2026-12-14T20:46:23-04:00 — supervisor SRAM 4×8.
 
-## Consolidação vigente — 12/12/2026, 17h35 Manaus
+## Consolidação vigente — 2026-12-14, 20:26 Manaus
+
+- **Identidade e escopo:** `candidate_480_v7` (PEX SHA256 `ecafcaf4c4d48e28811e95988f4ba6e9638e6c3c9340f49c01963336b2b481e9`), M1 `integration/phase3-danilo-ss` HEAD `084c7d70`; imagem EDA pinada por digest `921d95e8cd03b8fbe5cec683ea14add4c1b6e0db1d5d05187fac7deb16b5e0f8`, 319 modelos por caso. V6 encerrada, 368 não executados cancelados para agendamento. Fases 1/2 e evidências históricas preservadas.
+- **A1:** 27/27 condições, 7.884 medidas, domínio nominal TT/SS/FF 1,8 V, 27 °C. OMP8 M1 qualificado 1,184×. GPU com peso oficial zero e equivalência inconclusiva.
+- **A2 setup:** subida nominal DATA[7:0] SS e FF, 8/8 bits por corner delimitados em ≤50 ps. SS DATA0–3 offsets +281 PASS/+312 FAIL e DATA4–7 +180 PASS/+214 FAIL; FF DATA0–3 +156 PASS/+187 FAIL e DATA4–7 +117 PASS/+156 FAIL. Offsets programados, setup medido tem convenção de sinal própria. TT somente DATA0 +218 PASS/+250 FAIL. Falta cobertura restante TT, borda oposta, endereço, controles, slew, modos e interação setup/hold conforme G0.
+- **A2 hold:** queda DATA0 SS +31,027303 FAIL/+62,027357 PASS (31,000054 ps); FF +93.028193 FAIL/+125.027843 PASS (31.999651 ps), reauditoria independente M1. SS DATA1 +250 ps PASS (250,028126 ps efetivos); âncora +0 ps observada em execução na M1 às 20:24, sem fronteira concluída. SS DATA2–7 preparados. M2 heartbeat 2026-12-14T20:21:54-04:00 em `RUNNING_V7_A2_FF_HOLD_BITS`, checkout `51471a48a73d993682350c515578a74fd5b8ab20`, PID 310471 observado às 20:21:54, 14 âncoras FF DATA1–7 +250/0 ps alocadas; sete manifestos com 70 candidatos adicionais preparados, ainda sem admissão. Coleta local 2026-12-14T20:21:22-04:00, SHA `51471a48a73d993682350c515578a74fd5b8ab20`. Ref remota de recibos coletados conferida às 20:25 ainda em `96016a97`; publicação da nova coleta não confirmada. Preservar recibos e repetir somente publicação pendente, sem repetir EDA.
+- **A3:** TT/SS/FF high 8,5 ns/low 8 ns PASS em recibos diagnósticos. Não estabelece Fmax, pulso mínimo ou domínio qualificado. **A4/A6:** turnaround, startup e cobertura complementar pendentes.
+- **A5/S1/S2:** estática 270–310 ns TT/SS/FF 0,073810/0,066968/0,342318 µW, deriva 4,954/6,235/1,025%; aceite de estabilidade, energia e capacitância pendentes. SNM 18/18 convergentes em malha 0,5 mV, diagnóstico; método e população Monte Carlo v7 N≥200 pendentes.
+- **Fechamento:** G0/A0 contrato e identidade, completar A2/A3/A4/A5/A6/S1/S2, agregador B, Liberty v7, OpenSTA versus SPICE, P10 reprodução em checkout limpo e aceite formal. Marco 3 integral exige 8×8 (102/102 ciclos e 24/24 ownership auditados; caracterização pendente) e 32×8 (revalidar/corrigir leitura linha 31, esperado 0xDC, observado 0x37); 16×8 integra vistas do Marco 4. M4 de 14/12 e entrega de 19/12 em risco, sem ETA integral validada.
+- **Estado de entrega:** P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`. Prioridade operacional: M1 hold SS por bit; M2 hold FF por bit; refinar até fronteiras válidas ≤50 ps, sem duplicar jobs e com uma EDA pesada por host. Consolidação documental local, sem nova simulação ou alocação nesta revisão.
+
+## Consolidação histórica — 12/12/2026, 17h35 Manaus
 
 - Identidade: `candidate_480_v7`, PEX SHA256 `ecafcaf4c4d48e28811e95988f4ba6e9638e6c3c9340f49c01963336b2b481e9`. V6 arquivada; 368 casos não executados cancelados para agendamento. OMP8 M1 qualificado (1,184×).
 - M1 (`DESKTOP-FQDJ09B`, `59657c9f`): A1 consolidada 27/27 condições, 7.884 medidas. A2 DATA0/rise/setup TT 218 PASS/250 FAIL (32 ps), SS 281 PASS/312 FAIL (31 ps); hold SS DATA0/fall +31 FAIL/+62 PASS (31,000054 ps de largura, valores efetivos 31,027303/62,027357 ps). A revisão do observador distinguiu FAIL elétrico de caso inconclusivo e preservou +2000/+250 ps PASS. Os limites são pilotos provisórios, não tabelas de todos os pinos.
@@ -66,6 +77,716 @@ M1 em `59657c9f`, timers ativos e fila sem caso elegível. M2 em `278ba24f` segu
 - A1 reexecutado offline: 27/27, 7.884 medidas, recibo `e9f62e69287cfad8a20a878e1fa1a0e073864a4cf40944c9c63efe0a70481b94` inalterado. SNM refinado: 18/18 hashes de resultados conferidos, diagnóstico. A5: 12/12 hashes conferidos; diferença entre médias das meias janelas 20,21% TT / 24,14% SS / 6,36% FF, exige revisão de estabilização antes de leakage final.
 - Próximo M1: preparar piloto hold v7 e observador, depois cobertura A2/A3; M2: confirmar estado e alocar refinamento FF (PASS 0 / FAIL +500 ps). +250 ps é candidato de bisseção condicionado à auditoria, sem alocação nesta rodada. Domínio/aceite, capacitância efetiva, MC v7, startup, qualificação B, Liberty/STA, reprodução e P10 continuam pendentes. Reutilizar evidência válida; não repetir A1/SNM piloto ou benchmark OMP8 concluídos. GPU peso zero.
 - M4 14/12 e entrega 19/12 em risco, sem ETA validada. Fechar 4×8 não fecha automaticamente o Marco 3 dimensional. P5 `PROVISIONAL`, P10 `INCOMPLETE`, `NOT_CHARACTERIZED`, `signoff_achieved=false`. Sem mudança de código, simulações, timers, propriedade, commit ou push. Atualização local dos seis documentos; não sincronizada à M2.
+
+## Checkpoint — 2026-12-14T20:46:23-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 558c232db1a37595857f5c89bc55cf4abeeef6c8; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T20:21:22-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 51471a48a73d993682350c515578a74fd5b8ab20; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T20:20:10-04:00 — supervisor SRAM 4×8
+
+- A2 SS DATA1 hold +250 ps: PASS; recibo ffe8945247d0bfaa4123ad3261cce12d8868541c0103a86ba0b8aa35204ff096.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T20:18:50-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA fdb7ebf0eb075b482acaccb68a46b0be2c9e860e; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T20:09:21-04:00 — supervisor SRAM 4×8
+
+- Setup nominal SS/FF 8/8 bits por corner com brackets; DATA7 SS +180 PASS/+214 FAIL (34,000045 ps). M1 hold DATA1/fall/+250 ativo, PID 2070465, 225,835/305,5 ns às 20:08. M2 hold DATA0 FF +93,0281928946 FAIL e +125,0278434738 PASS, largura 31,9996505792 ps, 16 gates válidos; replay isolado do +93 verificou hashes de recibo/ondas e estado anterior. Prova preservada em build/phase3/closure_plan_review_20261211/ff_data0_hold_93_independent_20261214. Lote M2 DATA1–7 +250/0 ps (14 decks, 411 arquivos selados, 319 modelos por caso, seleção validada) publicado em 51471a48a73d993682350c515578a74fd5b8ab20; SHA handoff a5ca915f84753fbdd0896fcae0fd88ab67afd1ebc9c1ce7512aa7c65b49d8185. Heartbeat 20:06:38 ainda anterior à publicação; verificar início. Coletor M1 atualizado para a nova família e para reusar árvores de evidências/coletores Git idênticos após auditoria bem-sucedida; verificação de seleção por árvores reais confirma somente a família DATA0 refine alterada. Coleta em andamento preservada; mudança vale na próxima execução. Whitespace histórico de analyze_ss.py mantido byte a byte (17fa65fb...), único desvio de diff --check no pacote. A2 ainda nominal e diagnóstico; próximos refinamentos e gates A3/A4/A5/A6, SNM/MC, Liberty/OpenSTA, P10 e dimensões maiores pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T19:37:14-04:00 — supervisor SRAM 4×8
+
+- A2 DATA7 SS rise setup: BRACKET_OBSERVED; recibo SHA256 d946332eba57d57166b0ec09f71d967fec6da10d72108bd28c3c56ec6de294e7. Demais pinos, bordas e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T19:35:17-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup-+180ps: PASS, setup efetivo -180.03959641482552 ps, duração 1123.22 s, observação SHA256 946f3c4b3c6c03bde860ae442730a5a8e69c767d67fee5e51764feaab6cdb06a, simulação SHA256 4614485a9bdf4b78116ea52e393c211dba5855caa47f4a99f00f3a38f4719d8a.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T19:33:37-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 35cb0dc0db01dffdc05d097895dc021d8d507d10; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T19:12:50-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup-+214ps: FAIL, setup efetivo -214.03964168041065 ps, duração 1190.23 s, observação SHA256 3bbaf0e26917908a9c95633874134458dc69e788cd487b1ccc7bb58ff04c8f27, simulação SHA256 0b0ab7476213b7931cd48bc93d9b3d139a046d2dbda197378280e9b51597e648.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T18:59:52-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA d700e7849a7e63d19980a1a79a7a2b2d5413ae78; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T18:49:05-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup-+147ps: PASS, setup efetivo -147.03974766827037 ps, duração 1259.33 s, observação SHA256 a33fa554dac0e27e6975b6e71b980b33ad5dfc15ddbc0f41e21066abeaa20cda, simulação SHA256 69419c8a4680696b0bae5448437977c6c95119cdfe6c0f43c68d320965e16fca.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T18:24:07-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup-+13ps: PASS, setup efetivo -13.039597399761949 ps, duração 1361.28 s, observação SHA256 9591ec7fd904308767473377a0916b615d54c84d3fa6b1d6899d77f3353f9220, simulação SHA256 0e70b12e417f2c24bd914a34aa62eb1113c1d40f63eb6df63dd8e9279f526a6b.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T18:16:56-04:00 — supervisor SRAM 4×8
+
+- Preparação antecipada hold FF DATA1–DATA7: 14 decks locais (+250/0 ps por bit), sete manifestos e 14 preflights com hashes e 319 entradas de modelos verificados. Observador generalizado reproduziu os três resultados FF DATA0 (0 FAIL, +250/+2000 PASS), inclusive gates, cruzamentos efetivos e identidade das ondas/correntes. Próxima alocação depende do refinamento DATA0 e validação do supervisor M2; os 14 decks permanecem PREPARED_PENDING_ADMISSION. M1 segue DATA7 setup SS +13 ps, 201,255/305,5 ns às 18:16, sem pausa/erros. M2 alocação publicada 44d5aa92; heartbeat 18:14:29 ainda no SHA 94cbefb7, EDA livre, execução nova não confirmada.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T18:14:27-04:00 — supervisor SRAM 4×8
+
+- M2: refinamento adaptativo hold FF DATA0 publicado e SHA remoto 44d5aa9282e8ac09e8b16ab6b1772cee2ff4a96c confirmado. Três recibos piloto reavaliados: 0 ps FAIL, +250 e +2000 ps PASS; 16 gates válidos. Sete decks selados, 333 arquivos, manifesto c4632295e846439835e6bb30c941342a9fd5e41809f723196f305cae7494aca8, handoff 63b707661b2a78ce3204307d76eb7972185d7c94cbd1c7c7c9fa443883ff7721; 319 modelos/caso verificados. Bisseção parte de +125 ps, seleciona até três casos úteis para largura real <=50 ps; bloqueia resultados inválidos/não monotônicos. Coletor M1 atualizado. Validação de whitespace excluiu exclusivamente arquivo histórico copiado byte a byte (SHA 17fa65fbebea25ec4715609c7a4e131872afce6770e93b3a15f3774075936be6). Execução M2 depende da próxima confirmação por heartbeat; nenhuma simulação pesada adicional na M1.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T17:57:23-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup--255ps: PASS, setup efetivo 254.9602119519014 ps, duração 1110.05 s, observação SHA256 723e9233af2a1a5ee24325ea7fa28a143f6725b98eba940a65b022738187809e, simulação SHA256 74883afcb1d321eb92118200dc1bf130c50a9931bb228b168aa1bcf828ca8c1c.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T17:47:22-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 94cbefb7961630c33ed6a3c6b917b82dc8d3c169; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T17:35:10-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup--790ps: PASS, setup efetivo 789.9603375226543 ps, duração 1117.02 s, observação SHA256 0507a9b58af9d887fe07bc45d14864150c52f9f2f2db065d5b0ed971a8737d9c, simulação SHA256 1d32a41a1788b6ee2c20a7ced67784e61f86f90fb8e76194227791af4f5c51e5.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T17:13:48-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 2178277f7c1098b444b2508eac32e81e19090387; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T17:11:06-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup--1860ps: PASS, setup efetivo 1859.9601915922406 ps, duração 1105.16 s, observação SHA256 20f44316162d8dd92fea927a3c21e587ef73f5295d97df04c2b281bf91d4663a, simulação SHA256 02f811ad6c95c9730cc946437ce7b4908c19a121158f24f5669468516c95a0e9.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T16:50:52-04:00 — supervisor SRAM 4×8
+
+- A2 DATA7 SS: decisão de refinamento SHA256 b5c4b8b7092bcfec43acfedeab7de861940888468f2824d503cd1c88faf9be90; busca até largura de 50 ps com observações verificadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T16:50:04-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA ebf35f87c394daaaaeb9ae9fb5dd088db30daca0; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T16:46:47-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup-+312ps: FAIL, setup efetivo -312.03964075979695 ps, duração 1129.54 s, observação SHA256 0507d52b573aa7304ae366c13163840996a79aa70689f47c1d9e70f1dee57695, simulação SHA256 4224b4a8234e2709c5c7e6e7b5ef560914bcfdf713411eda1e0b5c3f4271ce86.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T16:24:15-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup-+281ps: FAIL, setup efetivo -281.03969695333046 ps, duração 1372.51 s, observação SHA256 e1d47a9fbd27a4331871a027cd957a1191f1f8132967a523ce17dd1875cbc9c4, simulação SHA256 10b5b05f7d737ef5db85753327b2c4b04a7df2490ff99b8b5ca373383d8c12a6.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T16:02:16-04:00 — supervisor SRAM 4×8
+
+- M2 nova alocação hold FF DATA0 50ps/10fF: +2000 ps âncora, 0/+250 ps exploração; commit remoto 27297979f2440afbae247d6a03bf044217d01cde, handoff f1ace4b1d95dfd494ddad629ed289b36606f6a13a82b1b421af7de2991d0ed5b, 294 arquivos selados, 319 modelos verificados por caso. Observador v2 reproduziu SS +31 ps FAIL e +62 ps PASS com gates completos; limites FF independentes pendentes. Coleta M1 integrada; aguardar heartbeat da M2 para confirmação operacional.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T15:57:30-04:00 — supervisor SRAM 4×8
+
+- Retomada M1 autorizada; DATA7 SS +281 ps tentativa parcial e marcador arquivados em build/phase3/supervisor_4x8/interrupted_attempts/SS_DATA7_setup_281ps_20261214T135348; hashes verificados, preflight intacto, 319 modelos verificados; reiniciar integralmente pelo supervisor. M2 FF setup 8/8 coletado; preparar hold FF.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T13:54:01-04:00 — supervisor SRAM 4×8
+
+- M1 pausada por solicitação explícita do usuário às 13:53 (Manaus), por deslocamento. Timers tick/status/collect/fetch interrompidos; marcador m1-pause.json impede novas admissões até autorização explícita. Setup SS DATA7 +281 ps interrompido em 8,54167/305,5 ns, sem waveform final; attempt.json, log, progresso e entradas preservados para revisão e reinício controlado. DATA7 -4000 ps concluído antes da pausa; demais resultados preservados. M2 não foi alterada, último heartbeat conhecido com rodada FF 8/8 PASS e aguardando próxima alocação.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T13:48:19-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA7-rise-setup--4000ps: PASS, setup efetivo 3497.216354388643 ps, duração 1217.35 s, observação SHA256 937c1d5c5f582f768ea721eb74f1712ce865487d1374701aba052387bf395874, simulação SHA256 dafaa28526fded50537bb13f9a8dc672ba21ddcc48d3a84e631f330a4f96e39e.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T13:43:54-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA aa0488cd50d4019cfc89f88955bce539909deedd; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T13:27:57-04:00 — supervisor SRAM 4×8
+
+- A2 DATA6 SS rise setup: BRACKET_OBSERVED; recibo SHA256 7da12b984457e41f0d5dfa1dd46711d714adcf87eeb3ea523d019c9a888ac938. Demais pinos, bordas e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T13:26:08-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup-+180ps: PASS, setup efetivo -180.03301194878233 ps, duração 1180.15 s, observação SHA256 afcf2059aa9b44bbb37d80bcd6249c2be18caf302741ad93e2d017e4917be90e, simulação SHA256 9e8187da38746878d0f458ee81d95f2559c4d98c42ca759ec552d6a37519a3a0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T13:05:29-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA c798730ac2d765be9ff7742929a6ce0fd02efa92; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T12:59:39-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup-+214ps: FAIL, setup efetivo -214.03301149661115 ps, duração 1155.11 s, observação SHA256 4a2ea25052ad73ee38a52b12c12799112125b9475a2501ebdf118cb58ae48b6c, simulação SHA256 7d33d2f5b9177e30e03685b659fc25f2af9bf8128d3a6db435d3091ff4661a27.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T12:38:22-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup-+147ps: PASS, setup efetivo -147.03291476891957 ps, duração 1206.45 s, observação SHA256 8f1f9a4246d3018301fc76d40290265cb94e718e91197a39d98c78e7286c7227, simulação SHA256 38a06be73f6116af749b5f0470d55e3eb3e00874be94beb115f65fcf71fe9b51.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T12:37:07-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 02a4448d412c2e3374b6aa08331c1d7dcbe0cc93; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T12:16:13-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup-+13ps: PASS, setup efetivo -13.032878853008938 ps, duração 1335.69 s, observação SHA256 05b4d2a1310f36551093cc8ec371dd882669ece19be0b3b7b1d976eb60b40b7c, simulação SHA256 fc8f737469a43bca4c194a685358dc516af58c852e2e77a305b9e62e2347545b.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T12:01:52-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 737232b0455b33dd91f7ebb5478a7774c27696c9; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T11:51:52-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup--255ps: PASS, setup efetivo 254.9669521779333 ps, duração 1203.29 s, observação SHA256 b0350d6026834d3d50afc1eb264367f38ceb13b48c41301809533524c7571da5, simulação SHA256 a849c1113e220ae514fef11730545aa3a383f8b17dca1b13d4a0720cdb910fab.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T11:30:39-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 6936016c35b93e031b743f0bbb945501850b5d0a; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T11:27:57-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup--790ps: PASS, setup efetivo 789.9671357917248 ps, duração 1270.36 s, observação SHA256 ca1929b4734e0a8aef8262aa443fafd9ac44cc10950d46806322e036b726e833, simulação SHA256 6dc975c4dfbda0f6c30604ecb8f8a035381fa744374120bc8aeda22e59b605b6.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T11:04:42-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup--1860ps: PASS, setup efetivo 1859.9671030523882 ps, duração 1322.16 s, observação SHA256 8a318f0a5defcc2cd6986fb00b7963cb4efbcbc64cee6657aad7ed2e2a3b826c, simulação SHA256 20527937e353d388290099c76f6b24770345944daddd82ab66a3c7af5a93857c.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T10:54:28-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA fb9020331877db5370c8ac7ef8c50891304748d8; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T10:42:26-04:00 — supervisor SRAM 4×8
+
+- A2 DATA6 SS: decisão de refinamento SHA256 22131d01aef2d76c459163f29a3dd7f919a0c11d09530bb96504d8f3634c4b9c; busca até largura de 50 ps com observações verificadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T10:40:37-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup-+312ps: FAIL, setup efetivo -312.0330531395619 ps, duração 1252.84 s, observação SHA256 bc3fc1ad0d3145a2088de7fdfa0326f5b97e504c0bd090778d6ed499fdec8357, simulação SHA256 73bf54f6ddd93c989215f4297f2138679803611ebd29af4dc05162d558367a7f.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T10:18:49-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA fe67062fc3caddcfe8aa10b97d5281e18d6dd144; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T10:14:40-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup-+281ps: FAIL, setup efetivo -281.03299284393637 ps, duração 1308.65 s, observação SHA256 a2a958ed72228d2b254947c119ac16ffeebd0dcae78b285655cd7c5eb48b369a, simulação SHA256 e6e8e1763b16e085993f466008f16f953f0d1a5abc20b16179af83baa3fe4358.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T09:50:56-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA6-rise-setup--4000ps: PASS, setup efetivo 3497.2177197579235 ps, duração 1342.01 s, observação SHA256 ca3341d751c1e1f0f19abba0640228851f7d9513fd59c3da0279988f2b6f55d0, simulação SHA256 cf180bdf442dcbbfc1f942312cff21764dca0721b499c251a6f1356c15a3c9dc.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T09:48:39-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA aee75b98c1f67d0b05a037fcb239be3c3960abab; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T09:28:28-04:00 — supervisor SRAM 4×8
+
+- A2 DATA5 SS rise setup: BRACKET_OBSERVED; recibo SHA256 0aa3fb726a52511b6573cb48b7df1613405f06c5b6385db3f5567a2595510914. Demais pinos, bordas e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T09:26:37-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup-+180ps: PASS, setup efetivo -180.03516872074442 ps, duração 1323.01 s, observação SHA256 b3e8b5c22224f21a1b9a2815afd8ab6a90edcbf1183754a18f0cfc8a4f50079e, simulação SHA256 85c9893a3d0c2e8cc7fa90a87bb426007f61ec12c422b7cef448b067f9d45ac8.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T09:07:04-04:00 — supervisor SRAM 4×8
+
+- M2: publicada alocação be920e22d87112e64436839d7f1917c5fe650db9 para 8 refinamentos independentes FF DATA4–7 (+78/+117 ps), com recibos próprios PASS -4000 e FAIL +156/+187 ps revalidados, 319 modelos/caso conferidos, 8 decks com alteração exclusiva do HOST alvo, observador v4 preservado e coleta M1 integrada. Quatro avisos de whitespace herdados em analyze_ss.py preservam bytes selados. M1 SS DATA5 +180 ps em execução após +214 ps; hold SS DATA1–7 preparados, próximos após setup. M2 aguarda confirmação do supervisor remoto; resultados ainda pendentes. A1 27/27, 7884 medidas; demais gates A2–A6, Liberty/OpenSTA, reprodução e dimensões 8×8/32×8 seguem abertos. GPU sem qualificação. Não há ETA validada.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T09:02:30-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup-+214ps: FAIL, setup efetivo -214.03522751405453 ps, duração 1231.27 s, observação SHA256 1dce913f1ae494e2b2069a4a7631724f8948e0eb553e356bf6609726669780da, simulação SHA256 79c2e66f22b7e1c9f21415dcd0c90425ae3b5e79a681f7ec259aa254e88c1332.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T08:39:59-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup-+147ps: PASS, setup efetivo -147.03531185556375 ps, duração 1148.42 s, observação SHA256 12ffea54212a42b8077e053fedfdca15ece675e00d9b3f3b69e67b38443625eb, simulação SHA256 65b94318055126acfea3a6e459e18d1c93899365df59e5e069de94a225ffd81d.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T08:18:55-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup-+13ps: PASS, setup efetivo -13.035123381501899 ps, duração 1116.17 s, observação SHA256 b173de3d9176d86af347451c35fed7a362e4b6a34bbc1ef1bdd1d3e1af1ee70c, simulação SHA256 98a3a8c26286206762d82315197fb2a205f3fc917cfa800b56992947e12934e1.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T07:59:26-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 089993e4fb3dec4b6bef005ea717413973c9c1d3; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T07:54:29-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup--255ps: PASS, setup efetivo 254.96482806094423 ps, duração 1147.99 s, observação SHA256 f45b5797b2e35b6956e67b366b1c9f2251ccec245fa897029dde4830ad682c78, simulação SHA256 2f272cc883d2f14602f9f0c5c76b33c3c7aa4a2c78f8864f368782227af26935.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T07:33:25-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup--790ps: PASS, setup efetivo 789.9646465042473 ps, duração 1191.42 s, observação SHA256 b468159a7ad8eaf6be806ca53204444a237e11c0a479cf40f6ff83f5c414515a, simulação SHA256 c8f4438e76299b28bbd91848884afc31fc04abcc0264997efb582e3893546917.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T07:31:04-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 75587d9c922a009f98abb10a129f07b90c60b802; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T07:11:41-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup--1860ps: PASS, setup efetivo 1859.9647590447726 ps, duração 1184.21 s, observação SHA256 0ecb66aab47042a5bac47692140ac1852dde51ea622f514502d9de51dfc6e246, simulação SHA256 5dfa1d7151b4eb107c57a0f4402c9a8f8248dc2a3a2f449f5526a92b64da0dc0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T07:00:36-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA d27b8cf1a0d3896770249ed0e4b2c911856d853a; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T06:51:45-04:00 — supervisor SRAM 4×8
+
+- A2 DATA5 SS: decisão de refinamento SHA256 89aa7cf1948769aa7d259a908d659903fb4127beab92b8cd66b31256ebe6d048; busca até largura de 50 ps com observações verificadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T06:50:05-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup-+312ps: FAIL, setup efetivo -312.0351606738164 ps, duração 1145.52 s, observação SHA256 787e9280cb7b4e929d59ff7b45a6b4f1e50804bb74c1953a307bd359f37bb5e2, simulação SHA256 c1593a75f7e01da02f0c6b22c1833ff2bf3dbbaee925b7ca711be5279c6d9126.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T06:30:14-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 60ba75375a5b969d7418572fc80037991454fdb6; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T06:29:03-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup-+281ps: FAIL, setup efetivo -281.03515895126037 ps, duração 1158.45 s, observação SHA256 59af904407249aad383b249a9cecdf10c991317c83c8043f33ba1e1271f357c8, simulação SHA256 53c39b954ff6e52645ccb419b31a0d3b7399ccc7952f6413ff9c6ef2a4044da5.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T06:07:57-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA5-rise-setup--4000ps: PASS, setup efetivo 3497.218038341679 ps, duração 1164.13 s, observação SHA256 643ce4ffd242d444276c2ff9ece20d7f383c56e2fdfd434ef70e8582bc28b455, simulação SHA256 7439798b39a9a0d66ff98714e575063ba77b5a0dac2c5b15990e324c21cff21c.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T05:58:53-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA b3e32a155ff183f96cef10e071e003ee16308b89; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T05:48:28-04:00 — supervisor SRAM 4×8
+
+- A2 DATA4 SS rise setup: BRACKET_OBSERVED; recibo SHA256 b817f75b21839462c00ed81f9d1bf169d4c8e3f3e2731a0a63fb40e6d0316333. Demais pinos, bordas e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T05:46:43-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup-+180ps: PASS, setup efetivo -180.03631426213127 ps, duração 1127.66 s, observação SHA256 ce1e0e8a1a200478b53610e20f16503fddce21a233cfeabcd55206793abbdb46, simulação SHA256 737502b9a9fe80c1073136638d15a654b054e7f43768b8e295ff49e12536fd5b.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T05:27:06-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 887dd949e4a7370c45319413fc549a85e68a2413; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T05:22:21-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup-+214ps: FAIL, setup efetivo -214.03632080211122 ps, duração 1147.64 s, observação SHA256 c171c358d841a9b738e8d7c12ce0744717d0cbc77db24bbb03ce82a253b71fab, simulação SHA256 e99a1665ca260606647d82c2d5c6c5286185f3902000bbd16f45fd455315e1c1.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T05:01:22-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup-+147ps: PASS, setup efetivo -147.03641492703625 ps, duração 1168.85 s, observação SHA256 3dddf967cdfc7e0ca5434368a8636aacb95afde76f9b9d02daedd53d0e206648, simulação SHA256 626b4bde87a07719964a11f50f34644247fc2d5ed83d6ff4ee3e99b889fe5ca5.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T04:58:41-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 66446418e34b9c33676bf362e26c5e8e1ef2afab; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T04:39:57-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup-+13ps: PASS, setup efetivo -13.036336311083026 ps, duração 1169.96 s, observação SHA256 d296011cf3b1f8733d8d7f850e74ccd28829a47e9814af06bc141b9bdf286d3d, simulação SHA256 fa0bef9b9fa2038cb3453f3e24a4c4284f753125c257c27856e6d9ee1c27654c.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T04:28:44-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA afd6756448cd22ca178b0f68fc5e5d9ac8359f44; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T04:18:18-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup--255ps: PASS, setup efetivo 254.96367826599615 ps, duração 1107.75 s, observação SHA256 a72c231046cf02a06e083d9fd72a309abb05f39c59ac56024f8fff3457ddc64f, simulação SHA256 1a96eaadab4b45296100d3b0d1d07418c560a8d1cac4b49bda649b13d63f6cef.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T03:57:48-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup--790ps: PASS, setup efetivo 789.9633910543535 ps, duração 1155.65 s, observação SHA256 f1b1f4498f61d042c944cdfb18e0e0b6a4cbd863ea2e4c28a856c492f4a969eb, simulação SHA256 d95fe875ea24affd5fb227188e57baf200f4ef33a642e7be840d011e7704659c.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T03:56:54-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 9258ddcf0f944947c5259adb97c4b427cb3cd273; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T03:36:17-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup--1860ps: PASS, setup efetivo 1859.9632910633538 ps, duração 1164.84 s, observação SHA256 2335e50501873eef8a7a2a56cf65977fc3b8f5d3789e3d6a25968c401ff04a85, simulação SHA256 7e7e93f0906dc33899e181c2ab555b398f5c4552a574412255875a7dd47b3a89.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T03:27:02-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 174b8bdd0be8f546e763be8fad2590fce2d546dd; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T03:16:21-04:00 — supervisor SRAM 4×8
+
+- A2 DATA4 SS: decisão de refinamento SHA256 0c5fd3b9b768debb29aedfdea859156fac4644ab052706b842c4e10dc5410d02; busca até largura de 50 ps com observações verificadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T03:14:42-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup-+312ps: FAIL, setup efetivo -312.03632379214275 ps, duração 1100.27 s, observação SHA256 bedd4666e7bf09ea9d4d1165505caf40e68d95a0b25e543a4e9f4878db4f94ac, simulação SHA256 4983445781cd733525e9c4424637844d05f383143e5967252fcd71ce7f68f3c9.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T02:55:16-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 99343feea3f8ad64e41c84ec8452c9df88ae57bc; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T02:53:08-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup-+281ps: FAIL, setup efetivo -281.03651571918556 ps, duração 1122.20 s, observação SHA256 2cfddc76c9c6c05c820bd8b10e168d443aabc678e28bf8810690c4d984465d83, simulação SHA256 61491995418fc1036db1f99106e24b521389398750f09df2281b2177fb793929.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T02:32:22-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA4-rise-setup--4000ps: PASS, setup efetivo 3497.213552132021 ps, duração 1331.62 s, observação SHA256 70ed500b068031b6393ae91b25f6364547799eb81188e2118ab4cbf5b40876a6, simulação SHA256 41bcde8c1dfde9b885860c930615a34edbe899a393a05aa070f6a13e1f2f1682.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T02:24:25-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 15d1d60c0fc18e2c259e8fe876051f86497ca2fd; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T02:21:38-04:00 — supervisor SRAM 4×8
+
+- M1 DATA3 SS setup concluído: âncora -4000 PASS, +281 PASS, +312 FAIL, largura 31,000160 ps. DATA4 SS âncora PID 1625266, 117.453 ns de 305,5 ns no snapshot 2026-12-14T02:21:18-04:00; 3/15 concluídos, 1 ativo, 11 pendentes. M2 heartbeat 2026-12-14T02:15:15-04:00 V7_A2_FF_DATA4_STEP_COMPLETE, DATA4 FF âncora PASS reportada, 11 pendentes; recibo ainda sujeito à reauditoria M1. Preparados 14 decks hold SS fall DATA1–DATA7 (+250/0 ps), manifesto build/phase3/v7_a2_hold_ss_bits_20261214/plan.json SHA256 c312e824af2fd3d4a74c774a2712135ea6f6ad97f3fd64cceaa0d5feb05e2de3. Comparação 14/14 isolou somente o PWL HOST do bit alvo; replay DATA0 +31 FAIL/+62 PASS reproduziu medidas e gates, regressão de bisseção e compilação PASS. Supervisor integrado após fila setup SS; admissão exige lock livre, 319 modelos, hashes e replay. Limites por bit independentes; inconclusivo ou não monotônico exige revisão, sem promoção automática. Novos bits sem evidência elétrica ainda. M2 hold FF não publicado nesta rodada; fila setup permanece automática. GPU peso zero. A1 27/27, 7884 medidas; A2/A3/A4/A5/A6, SNM/MC, Liberty/OpenSTA, reprodução e 8×8/32×8 ainda pendentes. Marcos 14/19 em risco. Sem reinício dos jobs, sem commit/push nesta rodada.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T02:09:41-04:00 — supervisor SRAM 4×8
+
+- A2 DATA3 SS rise setup: BRACKET_OBSERVED; recibo SHA256 75b720a8452ad875232f21b3fc30b83df07876c9226e98c80abc56f28564fc4d. Demais pinos, bordas e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T02:09:41-04:00 — supervisor SRAM 4×8
+
+- A2 DATA3 SS: decisão de refinamento SHA256 c0034e0e0c8fc16b61e5836e86458687799c82c9d971f2545a8837f74e265c95; busca até largura de 50 ps com observações verificadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T02:08:03-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA3-rise-setup-+312ps: FAIL, setup efetivo -312.0326970516225 ps, duração 1258.71 s, observação SHA256 fb91ba60329a1bfda2adf83d442c2777701aaea1f2bc3f270c6ed4409b17e787, simulação SHA256 9f6cbb999f68b51a07c91ebef3145765270d5a5fe40ab5893974c240203bb9ed.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T01:45:00-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA3-rise-setup-+281ps: PASS, setup efetivo -281.0325369619897 ps, duração 1315.85 s, observação SHA256 c6743c56a183988a5efce3f3b5c9a4eec219ae880c29501b8793ecc512fb3157, simulação SHA256 9f7ee81047bca569ad5832b54868597144792c5631ccadedf5a614de4558f017.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T01:42:39-04:00 — supervisor SRAM 4×8
+
+- M1 DATA2 SS concluído (-4000 e +281 PASS, +312 FAIL válido, intervalo 31 ps); DATA3 SS âncora PASS e +281 em execução nesta rodada. Quinze casos DATA3–DATA7 SS admitidos e integrados ao supervisor. M2 DATA3 FF concluído e reauditorado: +156 PASS (-156.032743398 ps), +187 FAIL (-187.032932072 ps), intervalo 31.000189 ps. Publicada alocação de 12 casos DATA4–DATA7 FF no SHA 09d7d8d0f52a2b0ae3a1e9a02b04880a68f70ff8, remoto confirmado, verificação de 319 modelos por caso e regressão do observador PASS; cada bit possui âncora -4000 ps e pontos exploratórios +156/+187 ps, sem transferir limites entre bits. Collector M1 reconhece as quatro famílias. Aguardando heartbeat M2 com novo SHA. Quatro avisos de espaço final em cópias byte-idênticas de arquivo selado histórico preservados; diff restante sem erros. GPU peso elétrico zero. A1 27/27, 7884 medidas; A2 parcial; A3 diagnóstico; A5/SNM/MC, Liberty/OpenSTA, reprodução e 8x8/32x8 pendentes. Marcos 14/19 em risco.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T01:21:01-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA3-rise-setup--4000ps: PASS, setup efetivo 3497.219271479587 ps, duração 1278.88 s, observação SHA256 a9b01f811eebcebb167b70bf184464e9efebb841ac4779edf4cd52a7492c97ac, simulação SHA256 43d7a69d65a6952958921cc822d4ff75f0cfc7d16f0307500c371c374df18a2b.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T01:15:11-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA cc37874ae765bc332e67642e697d290983944473; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:56:51-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA7 rise setup piloto SS 50ps/10fF, 3 casos preparados, admissão M1 SHA256 782253d3b93231658fc437a61acfe978c1b3375e2c692a2c9d57e0da7d0a5be5; manifesto 61e2bd03cd2aeda8df3049263bc29793e3c395b1284c3f5ca7a1addc4bd520bb; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 27/27 auditados; A2 TT nominal bracket 32 ps; GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:56:41-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA6 rise setup piloto SS 50ps/10fF, 3 casos preparados, admissão M1 SHA256 3b13d4ccda47a4c81ef3e083e08381c34d13a1346a49ff6833916d4d9ba98a27; manifesto 149999655eaf2a25dc051c49d0ec23251a9e07c2acddf013e07598834bd9f482; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 27/27 auditados; A2 TT nominal bracket 32 ps; GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:56:31-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA5 rise setup piloto SS 50ps/10fF, 3 casos preparados, admissão M1 SHA256 f0f51d6d873f2e857875746f21869581849457a903b308760cc23ae0e02e7974; manifesto ade4b2fe5f11a31905911df8de1c6e956cf9cd754feb2a0ef3d0b9c622c71514; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 27/27 auditados; A2 TT nominal bracket 32 ps; GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:56:22-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA4 rise setup piloto SS 50ps/10fF, 3 casos preparados, admissão M1 SHA256 16fa18ede2f3fb1fd4501239ad699d75655dc76a39c683cb895b0136200eab1d; manifesto 53b390a96045e70ffb3ca689e2cffee1f35a612952eee50804d5128a63a20a0f; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 27/27 auditados; A2 TT nominal bracket 32 ps; GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:56:12-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA3 rise setup piloto SS 50ps/10fF, 3 casos preparados, admissão M1 SHA256 dbc08f270cffc3993c5a89bc48331094887733dd7b2c3add6ec0df3621b02b98; manifesto a2c6fe7432e102eb1261969979c6de83f711f16aed776de6a8179000141c09bb; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 27/27 auditados; A2 TT nominal bracket 32 ps; GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:41:10-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 7651132b727c7a289e812be41af5ea4416263fd6; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:36:27-04:00 — supervisor SRAM 4×8
+
+- A2 DATA2 SS rise setup: BRACKET_OBSERVED; recibo SHA256 f36ff83a71cf1cf562ad3ad8aa740ef4326a9188a4e356afcf13b463766fffac. Demais pinos, bordas e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:36:27-04:00 — supervisor SRAM 4×8
+
+- A2 DATA2 SS: decisão de refinamento SHA256 61bc0732a390ecbcfd288d515ed3b3d7cca552945b998e1f344be11467e26936; busca até largura de 50 ps com observações verificadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:34:46-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA2-rise-setup-+312ps: FAIL, setup efetivo -312.0358750954442 ps, duração 1195.92 s, observação SHA256 002d7dee7cf5038eeca8ab9d1791b31ae818bfb93902213a23218e0dec360dc6, simulação SHA256 eee7e12551987c274bea85463f9ec46e55f284c868b58d81590039e86f4917e4.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:12:46-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 746a99470af4068c2d83f2daef98e15c5173d3fe; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-14T00:12:44-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA2-rise-setup-+281ps: PASS, setup efetivo -281.0358767753137 ps, duração 1244.23 s, observação SHA256 9526049d18a81df5b2b1c7e2aae6977febb77ae391dc8618f567969db358fc1e, simulação SHA256 957eb914f87d27d19d7543ae0c4e7c6e076c90cefea303c840769e2dc8a2f375.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T23:49:50-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA2-rise-setup--4000ps: PASS, setup efetivo 3497.2175798794847 ps, duração 1178.42 s, observação SHA256 a1dcf6819af086bd9dbc3cececc3229f75bd4537247ccd623d26965406fbe531, simulação SHA256 2857230d8937176ffce0dfe7c9076fdc2be1a47506966163091d7fed511bb757.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T23:30:37-04:00 — supervisor SRAM 4×8
+
+- M1 A2 DATA2 rise SS 50ps/10fF: 3 casos preparados e admitidos (manifesto 209227184932c5fff994056eb9ef27d854e22a7a43aa020d0a3e0d6df8b705db, admissão 2911191793577b712c220febab952209816a241419ef84b61dbd3ae6d753f5fb), regressão offline PASS, 319 modelos por caso; decks diferem de DATA1 apenas nas fontes HOST1/HOST2. OMP8, âncora -4000 ps em execução às 23:30 (PID 1575181), +281/+312 ps pendentes; refinamento automático até ≤50 ps. M2: imagem fixada já baixada, mas tentativa de 21:22 interrompida após 31,7518 ns em 360,14 s, sem ondas/recibo; causa original desconhecida. Publicada recuperação específica f1dc9eb0af67d63d38f3d7f2ca938107b86e51b7, com validação de identidade, arquivamento SHA256 sob locks e bloqueio de novas interrupções; testes locais de recuperação, rejeição de onda existente e segunda recuperação PASS. Ref remoto confirmado às 23:30; heartbeat 23:27 ainda bloqueado, sem confirmação de execução no host M2. GPU peso 0. A1 27/27; demais arcos, potência/SNM MC, Liberty/OpenSTA, 8×8/32×8 e aceite formal pendentes; sem ETA integral validada.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T23:28:47-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA2 rise setup piloto SS 50ps/10fF, 3 casos preparados, admissão M1 SHA256 2911191793577b712c220febab952209816a241419ef84b61dbd3ae6d753f5fb; manifesto 209227184932c5fff994056eb9ef27d854e22a7a43aa020d0a3e0d6df8b705db; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 27/27 auditados; A2 TT nominal bracket 32 ps; GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T22:01:10-04:00 — supervisor SRAM 4×8
+
+- M2 heartbeat de 21h59:37: checkout 072eeae7, BLOCKED_OPERATIONAL, DATA3 FF três PENDING, EDA livre; heartbeat anterior com RAM disponível 16921056 KiB. Preflight local do lote (292 hashes e 319 modelos por caso) exit 0. SSH para 192.168.50.2:22 expirou (124); sem acesso ao journal M2. Supervisor revisado em commit 6c0abac4eaf0378fa026fba6a30fa052b6e63f6a, publicado e SHA remoto confirmado; três testes de reporte PASS, py_compile e diff --check PASS. Próximo heartbeat após atualização deverá distinguir falha de pré-requisito, EDA, disco/RAM ou outra exceção. Causa específica ainda não comprovada; nenhum deck/recibo alterado e nenhuma simulação nova nesta rodada.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T21:22:45-04:00 — supervisor SRAM 4×8
+
+- A2 DATA1 SS rise setup: BRACKET_OBSERVED; recibo SHA256 8c82f5de888a7613a6eff4ed8601ccace711769f13b75221c14c2c6d1788fcc6. Demais pinos, bordas e condições pendentes.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T21:22:45-04:00 — supervisor SRAM 4×8
+
+- A2 DATA1 SS: decisão de refinamento SHA256 25da68b0f6850181314b4966d9e7855d84220da283a095c01e30ebf6fa3c7dd1; busca até largura de 50 ps com observações verificadas.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T21:21:14-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA1-rise-setup-+312ps: FAIL, setup efetivo -312.0367334897768 ps, duração 1871.90 s, observação SHA256 05486ec665de82e2a71441ef9e3e2cd0cc79364c444bdd22e4fde0e2f35419f8, simulação SHA256 13b31e86ee1f43c35aa51b3c1f6271361812a3a0e51813740271cf9da8c51f4f.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T21:14:32-04:00 — supervisor SRAM 4×8
+
+- M1 SS DATA1 rise setup: -4000 e +281 ps PASS, +312 ps em execução às 21h13 (171,462/305,5 ns). M2 DATA2 FF -4000/+156 PASS, +187 FAIL, reauditoria M1 confirmada; intervalo efetivo 31,000062 ps. Alocação independente DATA3 FF -4000/+156/+187 ps, 292 hashes, publicada em 072eeae7 após recuperação do Git Credential Manager; confirmação de início depende de heartbeat M2 atualizado (último remoto 21h11, anterior à publicação). GPU peso zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T15:40:52-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA1-rise-setup-+281ps: PASS, setup efetivo -281.0369539049728 ps, duração 1593.08 s, observação SHA256 507e7ec67afc8afe5cebd2c7681abfe4f96166e7b60b53a70b01dd820093efae, simulação SHA256 5fc6be7f300bdf7c2dbc29483adf1fe544fe7bb56743f9e231f7fdca1165fb02.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T15:12:28-04:00 — supervisor SRAM 4×8
+
+- A2 v7 SS-DATA1-rise-setup--4000ps: PASS, setup efetivo 3497.2139226632485 ps, duração 1195.43 s, observação SHA256 ed68f71e9e9ab711594f1211ec6f559ebe4990436ca9078681abfaf2b0879548, simulação SHA256 5b0be4190e6e6ad4fbc737aebafbbf762927af4c4e02b02e20aec2a3565029c8.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T15:01:24-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA ae9ff63c6602b8aff5c89a0ab9289e48ffd224a0; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T14:52:19-04:00 — supervisor SRAM 4×8
+
+- A3 8,5/8 ns TT/SS/FF PASS (8/8 leituras, sete gates, 253 ns); 60,606 MHz diagnóstico, sem Fmax qualificada. M1 A2 SS DATA1 rise setup: manifesto 8f999d384ef2a40873d39c3416be73b82a85eebb6542afe386c9ba6d69136b2d, admissão 06cef5fa5007834c71e16f255c728526a52df49e4b285ec63549b9410acf183c, offsets -4000/+281/+312 ps, âncora independente exigida, OMP8; replay FF DATA1 -4000 PASS e +187 FAIL idêntico ao arquivo JSON após normalização; expansão e bisseção até 50 ps condicionadas a observações válidas. M2 heartbeat 14:50:20, DATA2 FF -4000/+156 PASS, +187 em execução PID 587161; GPU peso zero. Fase 3 aberta.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T14:51:55-04:00 — supervisor SRAM 4×8
+
+- A2 v7 DATA1 rise setup piloto SS 50ps/10fF, 3 casos preparados, admissão M1 SHA256 06cef5fa5007834c71e16f255c728526a52df49e4b285ec63549b9410acf183c; manifesto 8f999d384ef2a40873d39c3416be73b82a85eebb6542afe386c9ba6d69136b2d; regressão offline PASS; 319 modelos verificados por caso; OMP8. A1 27/27 auditados; A2 TT nominal bracket 32 ps; GPU peso 0.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T14:30:36-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 0bc60680aed72ba35c81cd1cbc1eb05f5aab9da9; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T14:28:15-04:00 — supervisor SRAM 4×8
+
+- M1 A3 FF 8,5/8 ns: PASS; recibo 8e35b0c648f86090cb5bd368af9be9745d97c1b9f63db108e887405cb62bcca7. Diagnóstico sem Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T14:08:22-04:00 — supervisor SRAM 4×8
+
+- M1 A3 TT 8,5/8 ns: PASS; recibo 7c1257e71ce9445e50bb8e9517b829c0f379703718bb1f8ccb08ec1e3b496141. Diagnóstico sem Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T13:54:34-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 343e8521456bdf17ca5ea13d42429d884f66efbf; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T13:48:18-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS combinado 8,5/8 ns PASS (8/8 leituras, sete gates, 1.196,248 s, exit 0, horizonte 253 ns), replay independente idêntico, SHA256 0ff9b82e9c549971bfb774061e2930b680640f3c93c1cbe89afe60a26cc6378d. TT e FF no mesmo período 16,5 ns preparados com fontes A1 verificadas, OMP8, 1,8 V/27 °C/50 ps/10 fF, 319 modelos por caso e regressão PASS; admissão ff75f286bfdf284fb24f72f053062112dc307368146f08639c33c3d170d20afa. Fila integrada ao supervisor, TT seguido de FF mesmo se um resultado for inconclusivo; sem qualificação Fmax. M2 segue FF DATA2 conforme heartbeat 13:44:09, SHA cf281bf6. GPU peso oficial zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T13:35:32-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS-high8.5ns-low8ns: PASS; recibo 0ff9b82e9c549971bfb774061e2930b680640f3c93c1cbe89afe60a26cc6378d. Piloto diagnóstico, sem limite Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T13:15:02-04:00 — supervisor SRAM 4×8
+
+- M1 piloto A3 combinado 8,5/8 ns admitido após replay, 319 modelos e regressão PASS (admissão 4c1ac19349c47c3b1df15367f23027a499e18c87e313ce8cc3b8d4f611fcb9d1), supervisor atualizado. M2 DATA1 +156 ps PASS reauditorado na M1 às 13:14, intervalo 30,999790 ps; coletor reconhece novo lote DATA2 publicado cf281bf6. Sem signoff.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T13:14:01-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA fccf427e11ce29070be3965b92e790922766ad09; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T13:13:46-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS 8,375/10 INCONCLUSIVE reproduzido (SHA256 788112b02ef96f0760d39990f12dff040f2848903a81ac595bd5d0f2636f2b66), 1/8 leituras, simulação 1151,708 s exit 0; próximo 8,5/8 combinado preparado, admissão aguarda lock do supervisor durante coleta. M2 DATA1 +156 PASS remoto (setup medido -156,037300 ps), coleta independente pendente; DATA2 FF -4000/+156/+187 publicado cf281bf6, 292 hashes e 319 modelos por caso verificados, sem transferir limite de DATA1. GPU peso zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T12:52:05-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS-high8.375ns-low10ns: INCONCLUSIVE; recibo 788112b02ef96f0760d39990f12dff040f2848903a81ac595bd5d0f2636f2b66. Piloto diagnóstico, sem limite Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T12:32:51-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS 8,25/10 ns INCONCLUSIVE confirmado por replay independente (SHA256 e165bcd367d8cc8211201bb8c97b1a0f2b20487e19be6a9f4fbe00129b267f3a), 1/8 leituras, sem limite inferior elétrico válido. 8,375/10 ns admitido com 319 modelos e regressão PASS (admissão cfc410098806d8458019001eec7b0618b23dc63781d8058559a0ef9d4c8f8942); supervisor atualizado sob lock. M2 DATA1 FF +125 PASS/+187 FAIL reproduzidos na M1, intervalo 61,999666 ps; +156 ps publicado em 88aa3a83, 272 hashes e 319 modelos conferidos, adoção remota ainda a confirmar. GPU peso zero. Demais gates, 8×8/32×8 e marcos permanecem pendentes conforme plano.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T11:48:44-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS-high8.25ns-low10ns: INCONCLUSIVE; recibo e165bcd367d8cc8211201bb8c97b1a0f2b20487e19be6a9f4fbe00129b267f3a. Piloto diagnóstico, sem limite Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T11:37:37-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 9d2e1d5deac37368f09975e83a0f5f32dd0fb53f; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T11:29:00-04:00 — supervisor SRAM 4×8
+
+- M1: A3 SS 8,5/10 ns PASS, 8/8 leituras, 1171,03 s; admitido piloto 8,25/10 ns (319 modelos e regressão verificados), recibo fd666809d8cee3941c0ecbcfa3608beb4be6a91938382186d663806b7d67525d. 8/10 permanece inconclusivo; sem qualificação de Fmax.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T11:00:52-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA f8554efe4802e3b8e43de9aaf823f5bb98f72c0e; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T10:29:57-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 4b9324a394ccc846014979a938eabb3663c216f4; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T10:10:26-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS-high8.5ns-low10ns: PASS; recibo 5e512992010fdc5353c03dd3c05a8cc4d36672b9499581d58b3fb72e014b6001. Piloto diagnóstico, sem limite Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T09:54:25-04:00 — supervisor SRAM 4×8
+
+- M2: fronteira FF DATA0 +156 PASS / +187 FAIL, largura 30,999752 ps, alvo piloto ≤50 ps cumprido; observador v4 reproduziu ambos os resultados integralmente salvo identidade do observador. Novo piloto DATA1 FF -4000/+125/+187 ps, 292 hashes de insumos e 319 modelos por caso verificados, handoff d5a7a31d3aadd9ce58d2f6221b2b9253a09b78c68a2c500684dbfbd7261c5564 publicado em df66a94b; coletor registrado. Adoção M2 pendente de heartbeat. M1 SS 8,5/10 ns em execução; GPU sem peso oficial. Preservar 8/10 inconclusivo e 8/8 pendente.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T09:50:23-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS 8.5/10 ns admitido após revalidar 10/8 e 9/10 PASS, 319 modelos e regressão do observador. Recibo d79b533cda13f3e388430b5c870c18a43dac37324bf1328d690b9c67208e994a. Piloto diagnóstico, sem qualificação Fmax.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T08:02:14-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 678b52ec58bd4c6d4ce31558a0299b392a73ce04; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T07:43:08-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS-high9ns-low10ns: PASS; recibo cfddb4d77fc9d997b3804c000f6985e2c680cc26fc3a15eb75dbbb2bc690c4f9. Piloto diagnóstico, sem limite Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T07:24:33-04:00 — supervisor SRAM 4×8
+
+- A3 SS 10/8 ns PASS, 1236,553 s; 8/10 permanece INCONCLUSIVE. Novo piloto independente 9/10 ns com 319 modelos verificados, regressão PASS e admissão SHA256 9c91f09dcdd2ed79e46d8e56ff8a8008a9c9ee8d6c41d98f481945d5faca3f34; supervisor iniciou monitor OMP8. M2 +187 FAIL em -187,036161 ps reauditorado; +125 PASS em -125,036403 ps, fronteira 61,999758 ps. +156 preparado, 272 arquivos e 319 modelos verificados, handoff 5fab550de88e08a340ddfc8b7b22b10203756eb598de040f5a9bc69d1e6dd625 publicado em 3369a41133057680092619fb649afbe88cff1b58, adoção pendente de heartbeat. Coletor atualizado. GPU peso zero. Preservados casos e locks anteriores.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T00:35:11-04:00 — supervisor SRAM 4×8
+
+- M2 coletada e reauditorada no SHA 99e53a8ab2a8ad5aa804d4358952d3fe65807603; campanha oficial continua sujeita ao gate de pilotos.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-13T00:16:38-04:00 — supervisor SRAM 4×8
+
+- M1 A3 independente SS-high10ns-low8ns: PASS; recibo aee2be47436ab8f9de8f79cb7eb89bdedf2a25730a3848ede689f44df55e3674. 8/10 permanece INCONCLUSIVE; 8/8 exige revisão.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T23:56:10-04:00 — supervisor SRAM 4×8
+
+- M1 A3 8/10 ns permanece INCONCLUSIVE (1/8 leituras, gates de clock/modo/protocolo/retenção válidos); hashes de entradas, simulação e ondas dos dois casos anteriores verificados. Admissão independente 10/8 ns SHA256 45aa06822223588235df5392008013625ae6bc7232b202505aa03350d56aa9d0, ngspice PID 1007107 observado às 23:55. 8/8 aguarda revisão. M2 bisseção +187 ps, fronteira +125 PASS/+250 FAIL, 272 arquivos e 319 modelos verificados; alocação 92ac3cd58e884e6442e21eb8f2a133aca208082c91000388f8823e4ed43bf4b7 publicada em 3fad4a19871f920e524b8df30652e2167178972e; adoção e resultado ainda pendentes. Coletor M1 preparado. Preservados resultados anteriores, locks e peso GPU zero.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
+
+## Checkpoint — 2026-12-12T17:50:39-04:00 — supervisor SRAM 4×8
+
+- M1 A3 SS-high8ns-low10ns: INCONCLUSIVE; recibo 070b6dd67b7e044eb3af731560a5d228a05b3741f9d680b7615841682caa4a97. Piloto diagnóstico, sem limite Fmax qualificado.
+- P5 PROVISIONAL; P10 INCOMPLETE; NOT_CHARACTERIZED; signoff_achieved=false.
 
 ## Checkpoint — 2026-12-12T17:27:10-04:00 — supervisor SRAM 4×8
 
