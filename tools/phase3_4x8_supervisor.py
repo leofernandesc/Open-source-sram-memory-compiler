@@ -233,21 +233,53 @@ def collect_locked():
                 'v7_a2_ff_results_20261210': 'phase3_worker2_v7_a2_ff_queue.py',
                 'v7_a2_ff_bracket500_results_20261210': 'phase3_worker2_v7_a2_ff_bracket500_queue.py',
                 'v7_a2_ff_bracket250_results_20261212': 'phase3_worker2_v7_a2_ff_bracket250_queue.py',
-                'v7_a2_ff_bracket125_results_20261212': 'phase3_worker2_v7_a2_ff_bracket125_queue.py'}
+                'v7_a2_ff_bracket125_results_20261212': 'phase3_worker2_v7_a2_ff_bracket125_queue.py',
+                'v7_a2_ff_bracket187_results_20261212': 'phase3_worker2_v7_a2_ff_bracket187_queue.py',
+                'v7_a2_ff_bracket156_results_20261212': 'phase3_worker2_v7_a2_ff_bracket156_queue.py',
+                'v7_a2_ff_data1_results_20261213': 'phase3_worker2_v7_a2_ff_data1_queue.py',
+                'v7_a2_ff_data1_bracket156_results_20261213': 'phase3_worker2_v7_a2_ff_data1_bracket156_queue.py',
+                'v7_a2_ff_data2_results_20261213': 'phase3_worker2_v7_a2_ff_data2_queue.py',
+                'v7_a2_ff_data3_results_20261213': 'phase3_worker2_v7_a2_ff_data3_queue.py',
+                'v7_a2_ff_data4_results_20261214': 'phase3_worker2_v7_a2_ff_data4_queue.py',
+                'v7_a2_ff_data5_results_20261214': 'phase3_worker2_v7_a2_ff_data5_queue.py',
+                'v7_a2_ff_data6_results_20261214': 'phase3_worker2_v7_a2_ff_data6_queue.py',
+                'v7_a2_ff_data7_results_20261214': 'phase3_worker2_v7_a2_ff_data7_queue.py',
+                'v7_a2_ff_data4_refine_results_20261214': 'phase3_worker2_v7_a2_ff_data4_refine_queue.py',
+                'v7_a2_ff_data5_refine_results_20261214': 'phase3_worker2_v7_a2_ff_data5_refine_queue.py',
+                'v7_a2_ff_data6_refine_results_20261214': 'phase3_worker2_v7_a2_ff_data6_refine_queue.py',
+                'v7_a2_ff_data7_refine_results_20261214': 'phase3_worker2_v7_a2_ff_data7_refine_queue.py',
+                'v7_a2_ff_hold_data0_results_20261214': 'phase3_worker2_v7_a2_ff_hold_data0_queue.py',
+                'v7_a2_ff_hold_data0_refine_results_20261214': 'phase3_worker2_v7_a2_ff_hold_data0_refine_queue.py',
+                'v7_a2_ff_hold_bits_results_20261214': 'phase3_worker2_v7_a2_ff_hold_bits_queue.py'}
     for family in optional:
         if command(['git','ls-tree',target,f'{exchange}/{family}'],cwd=COLLECT,capture=True).strip():
             families += (family,)
     fingerprint={name:command(['git','rev-parse',f'{target}:{exchange}/{name}'],cwd=COLLECT,capture=True).strip() for name in families}
     previous = STATE / 'm2-collected.json'
-    if previous.exists() and read(previous).get('evidence_trees')==fingerprint:
+    if previous.exists():
         data = read(previous)
-        if data['sha'] != target:
-            data.update(sha=target, audited_at=now())
-            write(previous, data)
-        return
+        if data.get('sha') == target and data.get('evidence_trees') == fingerprint:
+            return
     command(['git','switch','--detach',target],cwd=COLLECT)
-    scripts = ('phase3_worker2.py','phase3_worker2_queue.py','phase3_worker2_pilot_recovery_queue.py','phase3_worker2_pilot_revision_queue.py')
-    scripts += tuple(script for family, script in optional.items() if family in fingerprint)
+    # Reuse a successful audit for byte-identical evidence and its collector.
+    # A changed or missing receipt tree is independently replayed before recording the new SHA.
+    prior = read(previous) if previous.exists() else {}
+    old_trees = prior.get('evidence_trees', {})
+    old_sha = prior.get('sha')
+    def unchanged(family, script):
+        if not old_sha or old_trees.get(family) != fingerprint.get(family):
+            return False
+        try:
+            before = command(['git','rev-parse',f'{old_sha}:tools/{script}'], cwd=COLLECT, capture=True).strip()
+            after = command(['git','rev-parse',f'{target}:tools/{script}'], cwd=COLLECT, capture=True).strip()
+            return before == after
+        except subprocess.CalledProcessError:
+            return False
+    base_collectors = dict(zip(('results','diagnostics','pilot_recovery_20261206','pilot_revision_20261206'),
+                           ('phase3_worker2.py','phase3_worker2_queue.py','phase3_worker2_pilot_recovery_queue.py','phase3_worker2_pilot_revision_queue.py')))
+    # The historical collectors may depend on one another, so rerun the group on any change.
+    scripts = tuple(base_collectors.values()) if not all(unchanged(f, c) for f,c in base_collectors.items()) else ()
+    scripts += tuple(script for family, script in optional.items() if family in fingerprint and not unchanged(family, script))
     for script in scripts:
         command([sys.executable, 'tools/'+script,'collect','--target',ROOT],cwd=COLLECT)
     counts={'PASS':0,'FAIL':0,'INCONCLUSIVE':0,'PENDING':384}
@@ -492,7 +524,57 @@ def cpu_step():
                 if hold_bracket_step():
                     return True
                 from phase3_4x8_v7_a3_queue import ADMISSION as a3_admission, step as a3_step
-                if a3_admission.exists() and a3_step():
+                from phase3_4x8_v7_a3_low_width import REVIEW as a3_review, step as a3_low_step
+                if a3_review.exists():
+                    if a3_low_step():
+                        return True
+                elif a3_admission.exists() and a3_step():
+                    return True
+                from phase3_4x8_v7_a3_high9_queue import ADMISSION as high9_admission, step as high9_step
+                if high9_admission.exists() and high9_step():
+                    return True
+                from phase3_4x8_v7_a3_high85_queue import ADMISSION as high85_admission, step as high85_step
+                if high85_admission.exists() and high85_step():
+                    return True
+                from phase3_4x8_v7_a3_high825_queue import ADMISSION as high825_admission, step as high825_step
+                from phase3_4x8_v7_a3_high8375_queue import ADMISSION as high8375_admission, step as high8375_step
+                from phase3_4x8_v7_a3_combined85low8_queue import ADMISSION as combined85low8_admission, step as combined85low8_step
+                if combined85low8_admission.exists():
+                    if combined85low8_step():
+                        return True
+                    from phase3_4x8_v7_a3_cross_corner import ADMISSION as cross_admission, step as cross_step
+                    if cross_admission.exists() and cross_step():
+                        return True
+                elif high8375_admission.exists():
+                    if high8375_step():
+                        return True
+                elif high825_admission.exists() and high825_step():
+                    return True
+                from phase3_4x8_v7_a2_ss_data1_queue import ADMISSION as data1_admission, step as data1_step
+                if data1_admission.exists():
+                    if data1_step():
+                        return True
+                    from phase3_4x8_v7_a2_ss_data1_bracket import step as data1_bracket_step
+                    if data1_bracket_step():
+                        return True
+                from phase3_4x8_v7_a2_ss_data2_queue import ADMISSION as data2_admission, step as data2_step
+                if data2_admission.exists():
+                    if data2_step():
+                        return True
+                    from phase3_4x8_v7_a2_ss_data2_bracket import step as data2_bracket_step
+                    if data2_bracket_step():
+                        return True
+                from importlib import import_module
+                for bit in range(3, 8):
+                    queue = import_module(f'phase3_4x8_v7_a2_ss_data{bit}_queue')
+                    if queue.ADMISSION.exists():
+                        if queue.step():
+                            return True
+                        bracket = import_module(f'phase3_4x8_v7_a2_ss_data{bit}_bracket')
+                        if bracket.step():
+                            return True
+                from phase3_4x8_v7_hold_bits import PLAN as hold_bits_plan, step as hold_bits_step
+                if hold_bits_plan.exists() and hold_bits_step():
                     return True
                 return False
             from phase3_4x8_v7_a2_queue import step
@@ -765,6 +847,26 @@ def status():
         report['v7_a2_ss'] = ss_status()
         from phase3_4x8_v7_a2_ss_bracket import status as ss_bracket_status
         report['v7_a2_ss_bracket'] = ss_bracket_status()
+        from phase3_4x8_v7_a2_ss_data2_queue import ADMISSION as data2_admission, status as data2_status, OUT as data2_out
+        if data2_admission.exists():
+            from phase3_4x8_v7_a2_ss_data2_bracket import status as data2_bracket_status
+            report['v7_a2_ss_data2'] = data2_status()
+            report['v7_a2_ss_data2']['progress_ns'] = {name: log_progress_ns(data2_out/name/'SS') for name, state in report['v7_a2_ss_data2']['cases'].items() if state == 'ATTEMPT'}
+            report['v7_a2_ss_data2_bracket'] = data2_bracket_status()
+        from importlib import import_module
+        for bit in range(3, 8):
+            queue = import_module(f'phase3_4x8_v7_a2_ss_data{bit}_queue')
+            if queue.ADMISSION.exists():
+                key = f'v7_a2_ss_data{bit}'
+                report[key] = queue.status()
+                report[key]['progress_ns'] = {name: log_progress_ns(queue.OUT/name/'SS') for name, state in report[key]['cases'].items() if state == 'ATTEMPT'}
+                report[key+'_bracket'] = import_module(f'phase3_4x8_v7_a2_ss_data{bit}_bracket').status()
+        from phase3_4x8_v7_hold_bits import PLAN as hold_bits_plan, OUT as hold_bits_out
+        if hold_bits_plan.exists():
+            report['v7_a2_ss_hold_bits'] = {
+                f'DATA{bit}': read(hold_bits_out/f'DATA{bit}'/'status.json')
+                if (hold_bits_out/f'DATA{bit}'/'status.json').exists()
+                else {'status':'PREPARED_PENDING_ADMISSION'} for bit in range(1,8)}
         from phase3_4x8_v7_snm import status as snm_status
         report['v7_snm'] = snm_status()
         from phase3_4x8_v7_snm_retry import status as snm_retry_status
@@ -822,6 +924,14 @@ def status():
         lines.insert(9, f'V7 A2 bracket: {report["v7_a2_bracket"]}')
         lines.insert(10, f'V7 A2 SS: {report["v7_a2_ss"]}')
         lines.insert(11, f'V7 A2 SS bracket: {report["v7_a2_ss_bracket"]}')
+        if 'v7_a2_ss_data2' in report:
+            lines.append(f'V7 A2 SS DATA2: {report["v7_a2_ss_data2"]}')
+            lines.append(f'V7 A2 SS DATA2 bracket: {report["v7_a2_ss_data2_bracket"]}')
+        for bit in range(3, 8):
+            key = f'v7_a2_ss_data{bit}'
+            if key in report:
+                lines.append(f'V7 A2 SS DATA{bit}: {report[key]}')
+                lines.append(f'V7 A2 SS DATA{bit} bracket: {report[key+"_bracket"]}')
         lines.insert(12, f'V7 SNM: {report["v7_snm"]}')
         lines.insert(13, f'V7 SNM retry: {report["v7_snm_retry"]}')
         lines.insert(14, f'V7 A5 static power: {report["v7_a5_static_power"]}')
