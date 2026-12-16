@@ -16,12 +16,12 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / 'build/phase3'
 EXCHANGE = ROOT / 'exchange/phase3-4x8-worker2'
-BUNDLE = EXCHANGE / 'v7_a3_ff_width_20261216'
+BUNDLE = EXCHANGE / 'v7_a3_ff_width_ready_20261216'
 RESULTS = EXCHANGE / 'v7_a3_ff_width_results_20261216'
-WORK = BASE / 'v7_m2_a3_ff_width_20261216'
-REL_BATCH = Path('build/phase3/v7_m2_a3_ff_width_omp1_20261215')
+WORK = BASE / 'v7_m2_a3_ff_width_recovery_20261216'
+REL_BATCH = Path('build/phase3/v7_m2_a3_ff_width_ready_20261216')
 BRANCH = 'integration/phase3-4x8-worker2'
-HANDOFF_SHA = '6c785df21cbca18942850fb8e002c619f42840a6262e32eb9783e5df40bed333'
+HANDOFF_SHA = 'eaa4fe68c1319680b5224030feba6c2556931dbec29d170d94396c93f5ab0561'
 CHUNK = 32 * 2**20
 
 
@@ -77,7 +77,6 @@ def docker(data, *args, heavy=False):
     command(*cmd, '--entrypoint', 'python3', data['image'], '-B', *args)
 
 
-OBSERVER = Path('tools/phase3_4x8_v7_a2_observer_v3.py')
 OUTPUTS = ('attempt.json', 'simulation.json', 'waveform.dat', 'currents.dat',
            'ngspice.log', 'progress.jsonl', 'a3-observation.json')
 
@@ -236,7 +235,11 @@ if __name__=='__main__':
     elif args.action=='check':
         check(data)
     elif args.action=='run':
-        run_one(data)
+        try:
+            run_one(data)
+        except (OSError, RuntimeError, subprocess.SubprocessError) as error:
+            write(BASE/'phase3-worker2-a3-width-error.json', {'error': str(error)})
+            raise
     else:
         require(args.target is not None,'M1 target required')
         collect(data,args.target.resolve())

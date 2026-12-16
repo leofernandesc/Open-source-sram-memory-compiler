@@ -285,7 +285,15 @@ def tick():
                         publish('BLOCKED_V7_A3_FF_REVIEW', 'Clock-width observation requires review')
                     elif 'PENDING' in widths:
                         publish('RUNNING_V7_A3_FF_WIDTH', 'One allocated FF clock-width case per tick')
-                        run(sys.executable, 'tools/phase3_worker2_v7_a3_ff_width_queue.py', 'run')
+                        error_path = worker.BASE/'phase3-worker2-a3-width-error.json'
+                        if error_path.exists():
+                            error_path.unlink()
+                        try:
+                            run(sys.executable, 'tools/phase3_worker2_v7_a3_ff_width_queue.py', 'run')
+                        except subprocess.CalledProcessError as error:
+                            if error_path.exists():
+                                raise RuntimeError(worker.read_json(error_path)['error'][:500]) from error
+                            raise
                         publish('V7_A3_FF_WIDTH_STEP_COMPLETE')
                     else:
                         publish('V7_A3_FF_WIDTH_COMPLETE', 'Awaiting audited next allocation')
