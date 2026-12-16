@@ -285,7 +285,7 @@ def tick():
                         publish('BLOCKED_V7_A3_FF_REVIEW', 'Clock-width observation requires review')
                     elif 'PENDING' in widths:
                         publish('RUNNING_V7_A3_FF_WIDTH', 'One allocated FF clock-width case per tick')
-                        error_path = worker.BASE/'phase3-worker2-a3-width-error.json'
+                        error_path = BASE/'phase3-worker2-a3-width-error.json'
                         if error_path.exists():
                             error_path.unlink()
                         try:
