@@ -26,9 +26,9 @@ def main():
     args = parser.parse_args()
     queue.BUNDLE = BUNDLE
     queue.RESULTS = RESULTS
-    queue.WORK = queue.BASE / 'v7_m2_a3_ff_low_period_worker_20261216'
+    queue.WORK = queue.BASE / 'v7_m2_a3_ff_low_period_worker_v2_20261216'
     queue.REL_BATCH = Path('build/phase3/v7_m2_a3_ff_low_period_20261216')
-    queue.HANDOFF_SHA = '6790dcce3dddbc587a78f96a500b9c2c093ec28bfb61f2ff4111efcc900490f2'
+    queue.HANDOFF_SHA = 'ff17e412fe07633e552b2e47c3c42626c27c979f03342987fa4f9a380fdd2d44'
     data = queue.allocation()
     if args.action == 'check':
         queue.check(data)
