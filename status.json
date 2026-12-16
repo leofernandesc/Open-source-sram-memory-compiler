@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-16T10:57:38-04:00",
+  "updated_at": "2026-12-16T11:02:47-04:00",
   "host": "DESKTOP-P4UHIV5",
-  "state": "V7_A3_FF_WIDTH_COMPLETE",
-  "detail": "Awaiting audited next allocation",
+  "state": "BLOCKED_OPERATIONAL",
+  "detail": "Command '['docker', 'run', '--rm', '--pull', 'never', '--network', 'none', '--mount', 'type=bind,source=/home/danilo_cunha/projetos/ueletronica/projeto-sram-worker2/build/phase3/v7_m2_a3_ff_low_period_worker_20261216,target=/work', '-w', '/work', '--user', '1000:1000', '--init', '--cpus', '1', '--memory', '3g', '--memory-swap', '3584m', '--entrypoint', 'python3', 'isaiassh/unic-cass-tools@sha256:921d95e8cd03b8fbe5cec683ea14add4c1b6e0db1d5d05187fac7deb16b5e0f8', '-B', 'tools/strongarm_nominal/mon",
   "official_counts": {
     "PASS": 6,
     "FAIL": 8,
@@ -247,12 +247,18 @@
     "FF-high8.125ns-low8ns": "PASS",
     "FF-high8ns-low8ns": "PASS"
   },
+  "v7_a3_ff_low_period": {
+    "FF-high10ns-low8ns": "PENDING",
+    "FF-high10ns-low7.5ns": "PENDING",
+    "FF-high8.5ns-low8.5ns": "PENDING",
+    "FF-high8.25ns-low8.25ns": "PENDING"
+  },
   "electrical_qualification": "NOT_CHARACTERIZED",
   "signoff_achieved": false,
-  "state_updated_at": "2026-12-16T10:57:20-04:00",
-  "checkout_sha": "7b68bd8919b08834fce0541fa42107fa976c0872",
+  "state_updated_at": "2026-12-16T11:01:58-04:00",
+  "checkout_sha": "462e8e1c8c677e607f51c17daa00e611660a552d",
   "eda_busy": false,
   "processes": "    PID     ELAPSED %CPU   RSS COMMAND\n",
-  "memory_available_kib": 16088544,
+  "memory_available_kib": 16082952,
   "cpu_threads": 8
 }
