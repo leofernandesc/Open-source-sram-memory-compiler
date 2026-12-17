@@ -42,3 +42,11 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 - M1 reauditorou os quatro casos anteriores de tLOW/período com PASS e conferiu a âncora 8/8 ns.
 - M2 recebe três pares high/low em ns: 7,75/8, 10/7,25 e 7,875/7,875. A comparação dos dois casos com período 15,75 ns verifica o efeito do duty cycle.
 - Handoff `7c445df413c621ff15d9bf0d47ad82c0e49f97d50c640bd2ba945018be7b03c7`. OMP1, 319 modelos por caso e um caso por tick. O supervisor exige PASS do lote anterior e interrompe a sequência em caso inconclusivo. A coleta M1 reproduz o observador. Evidência diagnóstica provisória.
+
+
+## 2026-12-17T11:34:00-04:00 — nova alocação A3 FF
+
+- Após os três pontos da alocação anterior passarem na reauditoria M1, foi preparada uma rodada diagnóstica com `FF-high7.5ns-low8ns`, `FF-high10ns-low7ns` e `FF-high7.5ns-low7.5ns`.
+- O handoff está validado offline: PEX `ecafcaf4…`, 319 modelos por caso, OMP1, âncora e observador A3 conferidos; hash do handoff `841fbef717dea4632d9f03a3b000e24b188c4c645d23726098ed6aa493e478c7`.
+- Supervisor e fila versionada integrados no branch em revisão. A simulação só começa após publicação fast-forward e confirmação do supervisor M2; nenhum caso desta rodada tem recibo ainda. A sequência para se houver INCONCLUSIVE/erro.
+- Fmax continua sem qualificação; P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED e `signoff_achieved=false`.

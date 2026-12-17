@@ -51,3 +51,10 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - M1 reauditorou os quatro casos anteriores de tLOW/período com PASS e conferiu a âncora 8/8 ns.
 - M2 recebe três pares high/low em ns: 7,75/8, 10/7,25 e 7,875/7,875. A comparação dos dois casos com período 15,75 ns verifica o efeito do duty cycle.
 - Handoff `7c445df413c621ff15d9bf0d47ad82c0e49f97d50c640bd2ba945018be7b03c7`. OMP1, 319 modelos por caso e um caso por tick. O supervisor exige PASS do lote anterior e interrompe a sequência em caso inconclusivo. A coleta M1 reproduz o observador. Evidência diagnóstica provisória.
+
+
+## 2026-12-17T11:34:00-04:00 — A3 FF, refinamento de tHIGH/tLOW/período
+
+- Depois da reauditoria M1 dos três pontos anteriores (7,75/8; 10/7,25; 7,875/7,875 ns, todos PASS), handoff novo com três casos: 7,5/8 ns (refina tHIGH), 10/7 ns (refina tLOW) e 7,5/7,5 ns (período balanceado de 15 ns).
+- Preparação offline: 319 modelos em cada caso, fonte original, PEX, agenda e observador preservados; regressão sintética e gates da âncora verificados. Handoff `841fbef717dea4632d9f03a3b000e24b188c4c645d23726098ed6aa493e478c7`.
+- Execução em OMP1, um caso por tick, somente depois do publish fast-forward e do check remoto. Resultados ainda pendentes, diagnóstico somente.
