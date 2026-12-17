@@ -50,3 +50,11 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 - O handoff está validado offline: PEX `ecafcaf4…`, 319 modelos por caso, OMP1, âncora e observador A3 conferidos; hash do handoff `841fbef717dea4632d9f03a3b000e24b188c4c645d23726098ed6aa493e478c7`.
 - Supervisor e fila versionada integrados no branch em revisão. A simulação só começa após publicação fast-forward e confirmação do supervisor M2; nenhum caso desta rodada tem recibo ainda. A sequência para se houver INCONCLUSIVE/erro.
 - Fmax continua sem qualificação; P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED e `signoff_achieved=false`.
+
+
+## 2026-12-17T13:09:32-04:00 — A3 FF fronteira refinada, lote concluído
+
+- Os três casos publicados pelo commit `505388126efb9bfdc95a80fa572ff24e267e426d` terminaram PASS e foram reauditorados pela M1: 7,5/8 ns, 10/7 ns e 7,5/7,5 ns. Cada observação teve os sete gates verdadeiros.
+- Observações / recibos independentes M1: 7,5/8 `e7622795…` / `20c90a55…`; 10/7 `a95078b3…` / `a80f5706…`; 7,5/7,5 `5a0599d6…` / `498bdd70…`. Evidências publicadas nos commits `7f8d3b84`, `22de65df` e `ab2d2065`.
+- M2 confirmou `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, heartbeat 13:06:41. Evidência A3 diagnóstica: não fecha brackets em TT/SS, não qualifica Fmax e não constitui signoff. Próximo: completar TT/SS e determinar brackets por corner sob critérios G0 aprovados.
+- P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, `signoff_achieved=false`.

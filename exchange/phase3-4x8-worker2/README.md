@@ -182,3 +182,8 @@ independente da M1. P5 PROVISIONAL, NOT_CHARACTERIZED, signoff_achieved=false.
 ## Refinamento A3 FF — 17/12/2026
 
 O supervisor v7 agora encadeia a rodada de refinamento de fronteira após todos os casos da alocação A3 FF anterior passarem. Os casos alteram separadamente tHIGH (7,5/8 ns), tLOW (10/7 ns) e o período com duty balanceado (7,5/7,5 ns). OMP1, um caso por tick; qualquer INCONCLUSIVE ou erro suspende a família para revisão. A fila `tools/phase3_worker2_v7_a3_ff_boundary_refine_queue.py` expõe `check`, `run` e `collect`. A M1 deve reauditar os recibos antes da alocação seguinte. Resultados são DIAGNOSTIC_ONLY e não qualificam Fmax.
+
+
+## Estado do lote FF de 17/12
+
+O lote `v7_a3_ff_boundary_refine_20261217` terminou nos três casos com PASS: 7,5/8, 10/7 e 7,5/7,5 ns. A M1 coletou e reexecutou independentemente o observador; sete gates verdadeiros por caso. M2 está ociosa. Os resultados são diagnósticos e não qualificam Fmax.
