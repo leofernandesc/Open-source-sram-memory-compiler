@@ -36,3 +36,9 @@ Pendente significa ausência de recibo; não determina se existe simulação ati
 | `build/phase3/p5_control_constraints_20261205/TT/read/CSb_fall_setup_-1000ps` | FAIL | `910cce1c545012bfaa699d511c2c32b33de37524ffc6e7c18d21f7779bc261dd` |
 
 Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
+
+## 2026-12-17T01:08:47-04:00 — A3 v7 FF, refinamento de pulsos e período
+
+- M1 reauditorou os quatro casos anteriores de tLOW/período com PASS e conferiu a âncora 8/8 ns.
+- M2 recebe três pares high/low em ns: 7,75/8, 10/7,25 e 7,875/7,875. A comparação dos dois casos com período 15,75 ns verifica o efeito do duty cycle.
+- Handoff `7c445df413c621ff15d9bf0d47ad82c0e49f97d50c640bd2ba945018be7b03c7`. OMP1, 319 modelos por caso e um caso por tick. O supervisor exige PASS do lote anterior e interrompe a sequência em caso inconclusivo. A coleta M1 reproduz o observador. Evidência diagnóstica provisória.
