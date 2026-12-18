@@ -197,3 +197,7 @@ Após a reauditoria PASS da alocação anterior, a próxima execução isolada r
 ## Rodada A3 v7 FF — 2026-12-17
 
 O caso `FF-high8.46875ns-low8ns` foi publicado e reauditorado PASS no commit `97c023fdda5a3a944473e964db507dbc2c45a38e`. A alocação seguinte contém somente `FF-high7ns-low8ns` (OMP1), fixando tLOW=8 ns. O supervisor encadeia a fila após PASS da anterior. A evidência continua diagnóstica, sem qualificação de Fmax ou signoff. Consulte `progress.md` e `rounds.md` para hashes e status.
+
+## Continuação A3 FF — 2026-12-18
+
+O caso `FF-high7ns-low8ns` foi PASS e reauditorado independentemente pela M1. O ponto isolado seguinte é `FF-high6.5ns-low8ns`, OMP1, com tLOW mantido em 8 ns; o supervisor só o executa após PASS dos antecedentes. Estado e hashes estão em `progress.md` e `rounds.md`. Evidência continua diagnóstica, sem qualificação de Fmax ou signoff.

@@ -69,3 +69,10 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 
 - FF-high8.46875ns-low8ns terminou PASS em M2 e foi reauditorado pela M1. Heartbeat M2 `2026-12-17T22:03:28-04:00`, SHA remoto/coletado `97c023fdda5a3a944473e964db507dbc2c45a38e`, `V7_A3_FF_WIDTH_COMPLETE`, EDA livre.
 - O supervisor M2 agora encadeia um único FF-high7ns-low8ns após PASS integral da etapa anterior. Preparação com PEX/imagem pinados, 319 modelos, OMP1; handoff SHA256 `2249ab436ce18e926d12e01ed9106bd1d1ea75ffbaf850472cf9af6f94e620b5`. Ainda sem evidência de execução. Diagnóstico apenas; não representa Fmax ou signoff.
+
+
+## 2026-12-18T00:15-04:00 — FF 7/8 ns reauditorado; próximo ponto 6,5/8 ns
+
+- FF-high7ns-low8ns: PASS publicado no SHA M2 `a36023cab2f1346946c61679b5c0936efe853ced`, heartbeat `2026-12-18T00:06:45-04:00`, sete gates verdadeiros. A coleta/reauditoria M1 concluiu no mesmo SHA às 00:11:04; recibo independente SHA256 `3050c325…`, observação `94304236…`.
+- Próximo diagnóstico isolado FF-high6.5ns-low8ns; OMP1, 319 modelos, supervisor condicionado ao PASS da etapa anterior. Handoff SHA256 `5a10080f85a0afcf39cda06423e290ae5630db579030f20e7463f7342a97b429`; ainda aguarda publicação e execução.
+- EDA livre em ambos os hosts nos últimos snapshots. Manter classificação DIAGNOSTIC_ONLY, P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.

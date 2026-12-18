@@ -78,3 +78,10 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - Receipt do caso 8,46875/8 ns: PASS; observador independente M1: sete gates verdadeiros. Commit de evidência M2 `97c023fdda5a3a944473e964db507dbc2c45a38e`; coleta M1 concluída para o mesmo SHA.
 - Próximo ponto único: FF-high7ns-low8ns, mantendo tLOW e alterando tHIGH, preparado e validado offline (319 modelos). Supervisor M2 OMP1; execução condicionada ao heartbeat após atualização do checkout. Handoff `2249ab436ce18e926d12e01ed9106bd1d1ea75ffbaf850472cf9af6f94e620b5`.
 - Classificação DIAGNOSTIC_ONLY; demais corners e brackets permanecem abertos. P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
+
+
+## 2026-12-18T00:15-04:00 — FF 7/8 ns reauditorado; próximo ponto 6,5/8 ns
+
+- FF-high7ns-low8ns: PASS publicado no SHA M2 `a36023cab2f1346946c61679b5c0936efe853ced`, heartbeat `2026-12-18T00:06:45-04:00`, sete gates verdadeiros. A coleta/reauditoria M1 concluiu no mesmo SHA às 00:11:04; recibo independente SHA256 `3050c325…`, observação `94304236…`.
+- Próximo diagnóstico isolado FF-high6.5ns-low8ns; OMP1, 319 modelos, supervisor condicionado ao PASS da etapa anterior. Handoff SHA256 `5a10080f85a0afcf39cda06423e290ae5630db579030f20e7463f7342a97b429`; ainda aguarda publicação e execução.
+- EDA livre em ambos os hosts nos últimos snapshots. Manter classificação DIAGNOSTIC_ONLY, P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
