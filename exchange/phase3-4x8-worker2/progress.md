@@ -58,3 +58,8 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 - Observações / recibos independentes M1: 7,5/8 `e7622795…` / `20c90a55…`; 10/7 `a95078b3…` / `a80f5706…`; 7,5/7,5 `5a0599d6…` / `498bdd70…`. Evidências publicadas nos commits `7f8d3b84`, `22de65df` e `ab2d2065`.
 - M2 confirmou `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, heartbeat 13:06:41. Evidência A3 diagnóstica: não fecha brackets em TT/SS, não qualifica Fmax e não constitui signoff. Próximo: completar TT/SS e determinar brackets por corner sob critérios G0 aprovados.
 - P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, `signoff_achieved=false`.
+
+## 2026-12-17 — A3 FF próximo midpoint
+
+- Lote isolado `FF-high8.46875ns-low8ns` preparado para M2 com OMP1; 319 modelos verificados no digest EDA pinado. Manifesto preparado `1aad4c6b…`; handoff `c324b209…`. Supervisor encadeado depois do lote anterior reauditorado PASS.
+- Heartbeat pré-publicação 21:22:38: M2 `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, checkout e coleta no SHA `938566a0`. A execução aguarda pull fast-forward no host. Evidência diagnóstica somente; sem Fmax/signoff.

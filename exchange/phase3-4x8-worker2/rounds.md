@@ -66,3 +66,8 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - Observações / recibos independentes M1: 7,5/8 `e7622795…` / `20c90a55…`; 10/7 `a95078b3…` / `a80f5706…`; 7,5/7,5 `5a0599d6…` / `498bdd70…`. Evidências publicadas nos commits `7f8d3b84`, `22de65df` e `ab2d2065`.
 - M2 confirmou `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, heartbeat 13:06:41. Evidência A3 diagnóstica: não fecha brackets em TT/SS, não qualifica Fmax e não constitui signoff. Próximo: completar TT/SS e determinar brackets por corner sob critérios G0 aprovados.
 - P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, `signoff_achieved=false`.
+
+## 2026-12-17T21:22-04:00 — A3 FF midpoint high 8,46875 ns
+
+- Após 3/3 PASS anteriores com reauditoria M1, preparado um único ponto FF 8,46875/8 ns (tLOW fixo), OMP1. Imagem e PEX pinados; 319 modelos verificados por `compact_sweep.model_check`; preparação e regressão offline aprovadas.
+- Handoff SHA256 `c324b209212fba30a3833f5279b9316422fd3f09b7a6c83fdc86a845e96052e6`. O supervisor despacha após o lote anterior e publica um caso por tick. Heartbeat M2 21:22:38 indica EDA livre antes desta publicação. Resultado ainda pendente de execução e coleta M1; somente diagnóstico.

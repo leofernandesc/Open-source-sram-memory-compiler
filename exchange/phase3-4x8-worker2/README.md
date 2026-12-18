@@ -187,3 +187,8 @@ O supervisor v7 agora encadeia a rodada de refinamento de fronteira após todos 
 ## Estado do lote FF de 17/12
 
 O lote `v7_a3_ff_boundary_refine_20261217` terminou nos três casos com PASS: 7,5/8, 10/7 e 7,5/7,5 ns. A M1 coletou e reexecutou independentemente o observador; sete gates verdadeiros por caso. M2 está ociosa. Os resultados são diagnósticos e não qualificam Fmax.
+
+
+## A3 FF — midpoint high 8,46875 ns — 2026-12-17
+
+Após a reauditoria PASS da alocação anterior, a próxima execução isolada reduz `tHIGH` de 8,5 para 8,46875 ns mantendo `tLOW=8 ns`. O lote tem um caso, OMP1, 319 modelos verificados no container pinado e handoff SHA `c324b209212fba30a3833f5279b9316422fd3f09b7a6c83fdc86a845e96052e6`. O supervisor só despacha após o refinamento anterior estar todo PASS; execução sequencial e somente diagnóstico. A coleta M1 exige reauditoria independente antes de qualquer nova fronteira.
