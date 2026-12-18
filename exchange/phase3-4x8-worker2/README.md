@@ -201,3 +201,10 @@ O caso `FF-high8.46875ns-low8ns` foi publicado e reauditorado PASS no commit `97
 ## Continuação A3 FF — 2026-12-18
 
 O caso `FF-high7ns-low8ns` foi PASS e reauditorado independentemente pela M1. O ponto isolado seguinte é `FF-high6.5ns-low8ns`, OMP1, com tLOW mantido em 8 ns; o supervisor só o executa após PASS dos antecedentes. Estado e hashes estão em `progress.md` e `rounds.md`. Evidência continua diagnóstica, sem qualificação de Fmax ou signoff.
+
+
+## Continuação A3 FF — 6,5/8 concluído; ponto 6/8 preparado — 2026-12-18T01:05:33-04:00
+
+`FF-high6.5ns-low8ns` concluiu em M2 com exit 0, 319 modelos e observador PASS (sete gates). A M1 coletou o commit `821ab825bcb694b119a7a5024cd90d2a8517fe4f` e reexecutou o observador independentemente: PASS; recibo M1 `ebab6ab8d1e1fcd5ae6c1fca659f5e1cf3fc04ae2f37d9b74a437039575e2b4a`, observação `637a37000fc9ac19bb925acf5a3c46f9988a3b8c1a92fba16c303af36642db1a`.
+
+A próxima execução isolada é `FF-high6ns-low8ns`, OMP1. Bundle com 278 arquivos, PEX e imagem pinados, 319 modelos verificados. Handoff SHA256 `089603f1062ad97f6a884b00f51878885cf6c730e6bf62b0ebf2538d26ea1ced`; receipt de preflight SHA256 `2b75e3ed593c8bb4cb371e1f49137df0d2f294861aa977e7145deaf717bbd577`. A M2 reportou `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, heartbeat `2026-12-18T01:02:58-04:00`; a nova fila só executa após fast-forward e validação local pelo supervisor. Resultado continua DIAGNOSTIC_ONLY, sem Fmax ou signoff.

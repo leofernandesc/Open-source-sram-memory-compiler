@@ -85,3 +85,11 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - FF-high7ns-low8ns: PASS publicado no SHA M2 `a36023cab2f1346946c61679b5c0936efe853ced`, heartbeat `2026-12-18T00:06:45-04:00`, sete gates verdadeiros. A coleta/reauditoria M1 concluiu no mesmo SHA às 00:11:04; recibo independente SHA256 `3050c325…`, observação `94304236…`.
 - Próximo diagnóstico isolado FF-high6.5ns-low8ns; OMP1, 319 modelos, supervisor condicionado ao PASS da etapa anterior. Handoff SHA256 `5a10080f85a0afcf39cda06423e290ae5630db579030f20e7463f7342a97b429`; ainda aguarda publicação e execução.
 - EDA livre em ambos os hosts nos últimos snapshots. Manter classificação DIAGNOSTIC_ONLY, P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
+
+
+## 2026-12-18T01:05:33-04:00 — A3 FF 6,5/8 PASS; nova rodada 6/8 ns
+
+- O caso FF 6,5/8 ns terminou com ngspice `COMPLETED`, return code 0, 223 ns e 1631,071 s; 319 modelos verificados. Observador M2 PASS, sete gates.
+- A reauditoria independente M1 no commit `821ab825bcb694b119a7a5024cd90d2a8517fe4f` também PASS. Recibo independente `ebab6ab8d1e1fcd5ae6c1fca659f5e1cf3fc04ae2f37d9b74a437039575e2b4a`; observação `637a37000fc9ac19bb925acf5a3c46f9988a3b8c1a92fba16c303af36642db1a`.
+- Próxima alocação diagnóstica: `FF-high6ns-low8ns`, OMP1. O handoff local foi validado com PEX/imagem fixos, 319 modelos, preflight e fila registrada no supervisor. Publicar fast-forward; aguardar confirmação do supervisor M2 antes da execução.
+- P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.

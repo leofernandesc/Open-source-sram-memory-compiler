@@ -76,3 +76,8 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 - FF-high7ns-low8ns: PASS publicado no SHA M2 `a36023cab2f1346946c61679b5c0936efe853ced`, heartbeat `2026-12-18T00:06:45-04:00`, sete gates verdadeiros. A coleta/reauditoria M1 concluiu no mesmo SHA às 00:11:04; recibo independente SHA256 `3050c325…`, observação `94304236…`.
 - Próximo diagnóstico isolado FF-high6.5ns-low8ns; OMP1, 319 modelos, supervisor condicionado ao PASS da etapa anterior. Handoff SHA256 `5a10080f85a0afcf39cda06423e290ae5630db579030f20e7463f7342a97b429`; ainda aguarda publicação e execução.
 - EDA livre em ambos os hosts nos últimos snapshots. Manter classificação DIAGNOSTIC_ONLY, P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
+
+
+- 2026-12-18T01:05:33-04:00: A3 FF `6.5/8 ns` PASS na simulação e na reauditoria independente M1. Commit de evidência M2 `821ab825bcb694b119a7a5024cd90d2a8517fe4f`; simulação SHA256 `202667e0870e0874d2aa7d3b1f530cbd86885b3fe2d43422ffbfedbd704da7f1`; recibo independente M1 `ebab6ab8d1e1fcd5ae6c1fca659f5e1cf3fc04ae2f37d9b74a437039575e2b4a`; observação independente `637a37000fc9ac19bb925acf5a3c46f9988a3b8c1a92fba16c303af36642db1a`. Sete gates verdadeiros, exit 0, 319 modelos.
+- 2026-12-18T01:05:33-04:00: preparada alocação única `FF-high6ns-low8ns` (OMP1) após M2 heartbeat fresco idle e coleta M1 no SHA 821ab825. 319 modelos validados; handoff `089603f1062ad97f6a884b00f51878885cf6c730e6bf62b0ebf2538d26ea1ced`, preflight `2b75e3ed593c8bb4cb371e1f49137df0d2f294861aa977e7145deaf717bbd577`. Publicação no branch do worker2 ainda pendente neste checkpoint.
+- A3 continua diagnóstico de tHIGH; pontos isolados não estabelecem Fmax, margem mínima qualificada ou signoff.
