@@ -101,3 +101,9 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - FF-high5.5ns-low8ns: um ponto novo, tLOW mantido em 8 ns, OMP1. Preparação offline SHA256 `09f3c27f3affd1b80832ba1e78ff45f14806e306dde0d7cf0ca5081854b73292`; preflight fixado em 319 modelos, receipt `84c1b3695b3f1fdc8912c2313551357c55b374548114b8a4a815be6a2e88139e`; handoff `69a7d336355082248101d80034cc198396569efe36643fb0331a87b358bedb9f`.
 - Supervisor M2 integrado para executar após PASS da cadeia anterior. Publicação fast-forward e heartbeat de adoção ainda pendentes; classificação DIAGNOSTIC_ONLY, sem Fmax qualificada.
 - P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
+
+## 2026-12-18T02:34-04:00 — próxima largura A3 FF
+
+- Observado heartbeat fresco M2 às 02:34:47-04:00: o lote FF 5,5/8 ns está PASS, host `DESKTOP-P4UHIV5`, EDA livre. SHA M2 `c2d5e5c80e3e21858f6b0edaa14bffd9b926d137` está alinhado à coleta M1.
+- Preparado handoff single-case `FF-high5ns-low8ns`, tLOW fixo, OMP1; 319 modelos e imagem/PEX pinados. Manifesto `6612f4b6…`, preflight `a29823fe…`, handoff `24aec6ae…`. Fila integrada após PASS da cadeia 5,5ns; aguardando publicação e confirmação do timer no host.
+- DIAGNOSTIC_ONLY; sem conclusão de Fmax ou signoff.

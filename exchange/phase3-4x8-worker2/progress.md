@@ -87,3 +87,9 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 - 2026-12-18T01:05:33-04:00: A3 FF `6.5/8 ns` PASS na simulação e na reauditoria independente M1. Commit de evidência M2 `821ab825bcb694b119a7a5024cd90d2a8517fe4f`; simulação SHA256 `202667e0870e0874d2aa7d3b1f530cbd86885b3fe2d43422ffbfedbd704da7f1`; recibo independente M1 `ebab6ab8d1e1fcd5ae6c1fca659f5e1cf3fc04ae2f37d9b74a437039575e2b4a`; observação independente `637a37000fc9ac19bb925acf5a3c46f9988a3b8c1a92fba16c303af36642db1a`. Sete gates verdadeiros, exit 0, 319 modelos.
 - 2026-12-18T01:05:33-04:00: preparada alocação única `FF-high6ns-low8ns` (OMP1) após M2 heartbeat fresco idle e coleta M1 no SHA 821ab825. 319 modelos validados; handoff `089603f1062ad97f6a884b00f51878885cf6c730e6bf62b0ebf2538d26ea1ced`, preflight `2b75e3ed593c8bb4cb371e1f49137df0d2f294861aa977e7145deaf717bbd577`. Publicação no branch do worker2 ainda pendente neste checkpoint.
 - A3 continua diagnóstico de tHIGH; pontos isolados não estabelecem Fmax, margem mínima qualificada ou signoff.
+
+## 2026-12-18T02:34-04:00 — FF 5,5/8 PASS; handoff 5/8 preparado
+
+- Heartbeat M2 às 02:34:47-04:00: `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, checkout `c2d5e5c80e3e21858f6b0edaa14bffd9b926d137`; o SHA remoto coincide com a coleta M1 (`m2-collected.json`, auditoria 02:27:26). `FF-high5.5ns-low8ns` consta PASS.
+- Próximo caso `FF-high5ns-low8ns`, OMP1, tLOW=8 ns, 319 modelos. Manifesto preparado SHA256 `6612f4b6e2e35c8cf0646a142a2701241d03a63e41b56d7a9938f51277474a4a`; preflight SHA256 `a29823fe59d222815c7181dcc889696c4a8fb3cedc194da1be27e8ddd3217c59`; handoff SHA256 `24aec6ae036dee50f473017eafad16928a3e431f88068f779477e1b180be474a`.
+- Supervisor encadeado depois de 5,5/8, execução condicionada à publicação fast-forward e heartbeat de adoção. Diagnóstico A3; Fmax não qualificada. P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, `signoff_achieved=false`.
