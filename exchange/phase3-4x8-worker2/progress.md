@@ -7,6 +7,12 @@ Gerado dos recibos locais. O commit e push do caso tornam este ledger visível
 à máquina principal. A coleta e reauditoria independente são registradas pela M1.
 Pendente significa ausência de recibo; não determina se existe simulação ativa.
 
+## A3 FF — pulso de clock (18/12/2026)
+
+- FF-high6ns-low8ns: PASS no heartbeat M2 `2026-12-18T01:43:45-04:00`, checkout `716c272bf60f3b13a33dbdc10c9e3fbda500b9b9`; M1 coletou o mesmo SHA. Auditoria independente detalhada M1 pendente.
+- Próximo: FF-high5.5ns-low8ns, preparado e pinado em 319 modelos. Supervisor executa somente após puxar o fast-forward e confirmar a cadeia anterior PASS.
+- Escopo diagnóstico; P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
+
 | Família | Total | PASS | FAIL | INCONCLUSIVE | Pendente |
 |---|---:|---:|---:|---:|---:|
 | p5_write_addr_pilot_20261205 | 48 | 0 | 0 | 2 | 46 |

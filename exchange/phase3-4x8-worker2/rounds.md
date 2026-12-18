@@ -93,3 +93,11 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - A reauditoria independente M1 no commit `821ab825bcb694b119a7a5024cd90d2a8517fe4f` também PASS. Recibo independente `ebab6ab8d1e1fcd5ae6c1fca659f5e1cf3fc04ae2f37d9b74a437039575e2b4a`; observação `637a37000fc9ac19bb925acf5a3c46f9988a3b8c1a92fba16c303af36642db1a`.
 - Próxima alocação diagnóstica: `FF-high6ns-low8ns`, OMP1. O handoff local foi validado com PEX/imagem fixos, 319 modelos, preflight e fila registrada no supervisor. Publicar fast-forward; aguardar confirmação do supervisor M2 antes da execução.
 - P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
+
+
+## 2026-12-18T01:45-04:00 — A3 FF 6/8 PASS; próximo ponto 5,5/8 ns
+
+- FF-high6ns-low8ns: heartbeat M2 `2026-12-18T01:43:45-04:00`, PASS, 319 modelos, checkout `716c272bf60f3b13a33dbdc10c9e3fbda500b9b9`; M1 collector confirmou o SHA remoto. A auditoria elétrica independente do novo ponto ainda será feita no fechamento da rodada M1.
+- FF-high5.5ns-low8ns: um ponto novo, tLOW mantido em 8 ns, OMP1. Preparação offline SHA256 `09f3c27f3affd1b80832ba1e78ff45f14806e306dde0d7cf0ca5081854b73292`; preflight fixado em 319 modelos, receipt `84c1b3695b3f1fdc8912c2313551357c55b374548114b8a4a815be6a2e88139e`; handoff `69a7d336355082248101d80034cc198396569efe36643fb0331a87b358bedb9f`.
+- Supervisor M2 integrado para executar após PASS da cadeia anterior. Publicação fast-forward e heartbeat de adoção ainda pendentes; classificação DIAGNOSTIC_ONLY, sem Fmax qualificada.
+- P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
