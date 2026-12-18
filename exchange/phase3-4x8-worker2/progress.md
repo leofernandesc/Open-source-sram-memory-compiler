@@ -99,3 +99,10 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 - M2 heartbeat fresco 03:31:04-04:00: `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, SHA `5ce5f6d54e4e53a23ae207eec7699dfa4270b121`; lote `FF-high5ns-low8ns` PASS. M1 reauditoria PASS: recibo `570a7bee6027754852def0d1f4d67b9ad54f1ba694ba34784b8f850120b340c5`, observação `7c3659db01132a5ff4369d85dc417f509f4bdf60f1a646abf67f3fb1283e6112`.
 - Preparado próximo ponto `FF-high4.5ns-low8ns`, OMP1, 319 modelos. Manifesto `640efae02521e667eb19b29e55ca69c57b46ae8a95db29a9edf552c5d5f68696`; preflight `e2e2c26b3d26f978c8a544dad66661be3b4c37072b6b79cf4857062be40225fa`; handoff `4c867e0b9ccba77f7b7df462019318c8fc5dae69d3cac314b9f7813a11d9b4d7`.
 - Supervisor encadeado após 5/8 PASS. Publicação fast-forward ainda pendente; aguardar heartbeat de adoção. Diagnóstico apenas; Fmax não qualificada.
+
+## 2026-12-18T04:27-04:00 — FF 4,5/8 reauditorado; próximo 4/8 preparado
+
+- Heartbeat M2 `2026-12-18T04:27:25-04:00`: host `DESKTOP-P4UHIV5`, estado `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, checkout `0b3458503f9c08c3632088a945d30adea0aee4f2`; `FF-high4.5ns-low8ns` PASS.
+- M1 coletou o mesmo SHA e concluiu auditoria independente PASS; recibo `7d12dceae2b240b3facdbb3a352a7e43ecef385027f32715fbe88d7113de761b`, observação `e13757d8c0eaa393b9f25524e4586490ab0c158aaa09683279e2027aa76d0a11`.
+- Próximo ponto diagnóstico isolado `FF-high4ns-low8ns`, OMP1, tLOW fixo 8 ns. Manifesto preparado `6327c88e3c5abca7b82d8caf1e9f50fe0b7ac5273b41c282f038ee67152e09a1`; preflight offline 319 modelos `35b05b7d43235fbd1aa5ffc8eb4c348571cd7fb1fb68d5e297c66fac3c79edce`; handoff `ca34e0757c9c25c92de738ad0d50669a718f314c093d2a282b2957b2cc784da9`.
+- Supervisor M2 encadeado para executar 4/8 após PASS de 4,5/8. Worktree de preparação baseado no SHA `0b345850`; pacote aguardando publicação e heartbeat de adoção. Continua `DIAGNOSTIC_ONLY`; não qualifica Fmax ou signoff.

@@ -112,3 +112,9 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 
 - Caso FF 5/8 PASS em M2, 319 modelos, coleta M1 SHA alinhada e reauditoria independente PASS; recibo M1 `570a7bee…`, observação `7c3659db…`. Heartbeat 03:31:04: M2 ociosa no SHA `5ce5f6d5`.
 - Novo handoff individual FF 4,5/8, tLOW 8 ns, OMP1; manifesto `640efae0…`, preflight `e2e2c26b…`, handoff `4c867e0b…`. Uma etapa por tick após PASS anterior. Aguardando publicação/adoção no host. DIAGNOSTIC_ONLY, sem Fmax ou signoff.
+
+## 2026-12-18T04:27-04:00 — FF 4,5/8 PASS; handoff 4/8 preparado
+
+- M2 heartbeat `04:27:25-04:00`, `DESKTOP-P4UHIV5`, EDA livre, SHA `0b3458503f9c08c3632088a945d30adea0aee4f2`; `FF-high4.5ns-low8ns` PASS. M1 coletou esse SHA e reauditorou PASS: recibo `7d12dceae2b240b3facdbb3a352a7e43ecef385027f32715fbe88d7113de761b`, observação `e13757d8c0eaa393b9f25524e4586490ab0c158aaa09683279e2027aa76d0a11`.
+- Preparado `FF-high4ns-low8ns` (OMP1, 319 modelos, PEX/imagem pinados). Manifesto `6327c88e3c5abca7b82d8caf1e9f50fe0b7ac5273b41c282f038ee67152e09a1`; preflight `35b05b7d43235fbd1aa5ffc8eb4c348571cd7fb1fb68d5e297c66fac3c79edce`; handoff `ca34e0757c9c25c92de738ad0d50669a718f314c093d2a282b2957b2cc784da9`.
+- Supervisor condicionado ao PASS do ponto 4,5/8; handoff ainda aguarda publicação/adoção pelo timer M2. Diagnóstico A3; Fmax não qualificada.

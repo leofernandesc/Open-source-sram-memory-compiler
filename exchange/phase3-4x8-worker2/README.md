@@ -218,3 +218,7 @@ O caso anterior `FF-high5.5ns-low8ns` foi publicado como PASS; a M1 coletou o SH
 ## Continuação A3 FF — 2026-12-18, 4,5/8 ns
 
 O ponto `FF-high5ns-low8ns` terminou PASS em M2 e passou pela reauditoria independente M1 no checkout `5ce5f6d54e4e53a23ae207eec7699dfa4270b121`; recibo M1 `570a7bee6027754852def0d1f4d67b9ad54f1ba694ba34784b8f850120b340c5`, observação `7c3659db01132a5ff4369d85dc417f509f4bdf60f1a646abf67f3fb1283e6112`. Próximo diagnóstico isolado `FF-high4.5ns-low8ns`, OMP1, tLOW fixo em 8 ns. A preparação/preflight validaram PEX/imagem e 319 modelos. O supervisor executa após PASS da sequência anterior. Não qualifica Fmax nem signoff.
+
+### Diagnósticos FF A3 de tHIGH — 18/12/2026
+
+A sequência OMP1, com tLOW=8 ns, avançou até `FF-high4.5ns-low8ns`: M2 PASS e auditoria independente M1 PASS no SHA `0b3458503f9c08c3632088a945d30adea0aee4f2`. O lote seguinte, `FF-high4ns-low8ns`, foi preparado em pacote isolado (319 modelos, PEX e imagem pinados) e encadeado no supervisor após PASS anterior. Handoff SHA256 `ca34e0757c9c25c92de738ad0d50669a718f314c093d2a282b2957b2cc784da9`; ainda requer publicação fast-forward e heartbeat de adoção antes da execução. Pontos diagnósticos não qualificam Fmax nem signoff.
