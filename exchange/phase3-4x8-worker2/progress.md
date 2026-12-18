@@ -63,3 +63,9 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 
 - Lote isolado `FF-high8.46875ns-low8ns` preparado para M2 com OMP1; 319 modelos verificados no digest EDA pinado. Manifesto preparado `1aad4c6b…`; handoff `c324b209…`. Supervisor encadeado depois do lote anterior reauditorado PASS.
 - Heartbeat pré-publicação 21:22:38: M2 `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, checkout e coleta no SHA `938566a0`. A execução aguarda pull fast-forward no host. Evidência diagnóstica somente; sem Fmax/signoff.
+
+
+## 2026-12-17T22:07-04:00 — A3 FF 8,46875 ns PASS; próximo ponto admitido
+
+- FF-high8.46875ns-low8ns terminou PASS em M2 e foi reauditorado pela M1. Heartbeat M2 `2026-12-17T22:03:28-04:00`, SHA remoto/coletado `97c023fdda5a3a944473e964db507dbc2c45a38e`, `V7_A3_FF_WIDTH_COMPLETE`, EDA livre.
+- O supervisor M2 agora encadeia um único FF-high7ns-low8ns após PASS integral da etapa anterior. Preparação com PEX/imagem pinados, 319 modelos, OMP1; handoff SHA256 `2249ab436ce18e926d12e01ed9106bd1d1ea75ffbaf850472cf9af6f94e620b5`. Ainda sem evidência de execução. Diagnóstico apenas; não representa Fmax ou signoff.

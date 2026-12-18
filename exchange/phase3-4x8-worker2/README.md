@@ -192,3 +192,8 @@ O lote `v7_a3_ff_boundary_refine_20261217` terminou nos três casos com PASS: 7,
 ## A3 FF — midpoint high 8,46875 ns — 2026-12-17
 
 Após a reauditoria PASS da alocação anterior, a próxima execução isolada reduz `tHIGH` de 8,5 para 8,46875 ns mantendo `tLOW=8 ns`. O lote tem um caso, OMP1, 319 modelos verificados no container pinado e handoff SHA `c324b209212fba30a3833f5279b9316422fd3f09b7a6c83fdc86a845e96052e6`. O supervisor só despacha após o refinamento anterior estar todo PASS; execução sequencial e somente diagnóstico. A coleta M1 exige reauditoria independente antes de qualquer nova fronteira.
+
+
+## Rodada A3 v7 FF — 2026-12-17
+
+O caso `FF-high8.46875ns-low8ns` foi publicado e reauditorado PASS no commit `97c023fdda5a3a944473e964db507dbc2c45a38e`. A alocação seguinte contém somente `FF-high7ns-low8ns` (OMP1), fixando tLOW=8 ns. O supervisor encadeia a fila após PASS da anterior. A evidência continua diagnóstica, sem qualificação de Fmax ou signoff. Consulte `progress.md` e `rounds.md` para hashes e status.

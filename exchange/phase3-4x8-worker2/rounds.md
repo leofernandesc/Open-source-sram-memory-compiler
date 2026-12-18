@@ -71,3 +71,10 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 
 - Após 3/3 PASS anteriores com reauditoria M1, preparado um único ponto FF 8,46875/8 ns (tLOW fixo), OMP1. Imagem e PEX pinados; 319 modelos verificados por `compact_sweep.model_check`; preparação e regressão offline aprovadas.
 - Handoff SHA256 `c324b209212fba30a3833f5279b9316422fd3f09b7a6c83fdc86a845e96052e6`. O supervisor despacha após o lote anterior e publica um caso por tick. Heartbeat M2 21:22:38 indica EDA livre antes desta publicação. Resultado ainda pendente de execução e coleta M1; somente diagnóstico.
+
+
+## 2026-12-17T22:07-04:00 — FF A3 high 8,46875/8 ns e alocação 7/8 ns
+
+- Receipt do caso 8,46875/8 ns: PASS; observador independente M1: sete gates verdadeiros. Commit de evidência M2 `97c023fdda5a3a944473e964db507dbc2c45a38e`; coleta M1 concluída para o mesmo SHA.
+- Próximo ponto único: FF-high7ns-low8ns, mantendo tLOW e alterando tHIGH, preparado e validado offline (319 modelos). Supervisor M2 OMP1; execução condicionada ao heartbeat após atualização do checkout. Handoff `2249ab436ce18e926d12e01ed9106bd1d1ea75ffbaf850472cf9af6f94e620b5`.
+- Classificação DIAGNOSTIC_ONLY; demais corners e brackets permanecem abertos. P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, signoff_achieved=false.
