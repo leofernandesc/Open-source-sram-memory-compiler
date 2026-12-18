@@ -107,3 +107,8 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - Observado heartbeat fresco M2 às 02:34:47-04:00: o lote FF 5,5/8 ns está PASS, host `DESKTOP-P4UHIV5`, EDA livre. SHA M2 `c2d5e5c80e3e21858f6b0edaa14bffd9b926d137` está alinhado à coleta M1.
 - Preparado handoff single-case `FF-high5ns-low8ns`, tLOW fixo, OMP1; 319 modelos e imagem/PEX pinados. Manifesto `6612f4b6…`, preflight `a29823fe…`, handoff `24aec6ae…`. Fila integrada após PASS da cadeia 5,5ns; aguardando publicação e confirmação do timer no host.
 - DIAGNOSTIC_ONLY; sem conclusão de Fmax ou signoff.
+
+## 2026-12-18T03:31-04:00 — A3 FF 5/8 PASS; próximo 4,5/8
+
+- Caso FF 5/8 PASS em M2, 319 modelos, coleta M1 SHA alinhada e reauditoria independente PASS; recibo M1 `570a7bee…`, observação `7c3659db…`. Heartbeat 03:31:04: M2 ociosa no SHA `5ce5f6d5`.
+- Novo handoff individual FF 4,5/8, tLOW 8 ns, OMP1; manifesto `640efae0…`, preflight `e2e2c26b…`, handoff `4c867e0b…`. Uma etapa por tick após PASS anterior. Aguardando publicação/adoção no host. DIAGNOSTIC_ONLY, sem Fmax ou signoff.

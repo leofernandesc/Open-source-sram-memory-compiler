@@ -93,3 +93,9 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 - Heartbeat M2 às 02:34:47-04:00: `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, checkout `c2d5e5c80e3e21858f6b0edaa14bffd9b926d137`; o SHA remoto coincide com a coleta M1 (`m2-collected.json`, auditoria 02:27:26). `FF-high5.5ns-low8ns` consta PASS.
 - Próximo caso `FF-high5ns-low8ns`, OMP1, tLOW=8 ns, 319 modelos. Manifesto preparado SHA256 `6612f4b6e2e35c8cf0646a142a2701241d03a63e41b56d7a9938f51277474a4a`; preflight SHA256 `a29823fe59d222815c7181dcc889696c4a8fb3cedc194da1be27e8ddd3217c59`; handoff SHA256 `24aec6ae036dee50f473017eafad16928a3e431f88068f779477e1b180be474a`.
 - Supervisor encadeado depois de 5,5/8, execução condicionada à publicação fast-forward e heartbeat de adoção. Diagnóstico A3; Fmax não qualificada. P5 PROVISIONAL, P10 INCOMPLETE, NOT_CHARACTERIZED, `signoff_achieved=false`.
+
+## 2026-12-18T03:31-04:00 — FF 5/8 reauditorado; handoff 4,5/8
+
+- M2 heartbeat fresco 03:31:04-04:00: `V7_A3_FF_WIDTH_COMPLETE`, EDA livre, SHA `5ce5f6d54e4e53a23ae207eec7699dfa4270b121`; lote `FF-high5ns-low8ns` PASS. M1 reauditoria PASS: recibo `570a7bee6027754852def0d1f4d67b9ad54f1ba694ba34784b8f850120b340c5`, observação `7c3659db01132a5ff4369d85dc417f509f4bdf60f1a646abf67f3fb1283e6112`.
+- Preparado próximo ponto `FF-high4.5ns-low8ns`, OMP1, 319 modelos. Manifesto `640efae02521e667eb19b29e55ca69c57b46ae8a95db29a9edf552c5d5f68696`; preflight `e2e2c26b3d26f978c8a544dad66661be3b4c37072b6b79cf4857062be40225fa`; handoff `4c867e0b9ccba77f7b7df462019318c8fc5dae69d3cac314b9f7813a11d9b4d7`.
+- Supervisor encadeado após 5/8 PASS. Publicação fast-forward ainda pendente; aguardar heartbeat de adoção. Diagnóstico apenas; Fmax não qualificada.

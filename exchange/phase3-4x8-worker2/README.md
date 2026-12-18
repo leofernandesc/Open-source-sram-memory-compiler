@@ -213,3 +213,8 @@ A próxima execução isolada é `FF-high6ns-low8ns`, OMP1. Bundle com 278 arqui
 ## Continuação A3 FF — 2026-12-18, 5/8 ns
 
 O caso anterior `FF-high5.5ns-low8ns` foi publicado como PASS; a M1 coletou o SHA do checkout `c2d5e5c80e3e21858f6b0edaa14bffd9b926d137`. Próximo ponto isolado: `FF-high5ns-low8ns`, mantendo tLOW=8 ns. Preparação e preflight validaram PEX/imagem pinados e 319 modelos; OMP1. O supervisor executa este caso somente após PASS integral de 5,5/8 ns. O handoff segue diagnóstico: não qualifica Fmax nem signoff.
+
+
+## Continuação A3 FF — 2026-12-18, 4,5/8 ns
+
+O ponto `FF-high5ns-low8ns` terminou PASS em M2 e passou pela reauditoria independente M1 no checkout `5ce5f6d54e4e53a23ae207eec7699dfa4270b121`; recibo M1 `570a7bee6027754852def0d1f4d67b9ad54f1ba694ba34784b8f850120b340c5`, observação `7c3659db01132a5ff4369d85dc417f509f4bdf60f1a646abf67f3fb1283e6112`. Próximo diagnóstico isolado `FF-high4.5ns-low8ns`, OMP1, tLOW fixo em 8 ns. A preparação/preflight validaram PEX/imagem e 319 modelos. O supervisor executa após PASS da sequência anterior. Não qualifica Fmax nem signoff.
