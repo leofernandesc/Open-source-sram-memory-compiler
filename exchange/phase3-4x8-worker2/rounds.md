@@ -118,3 +118,7 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 - M2 heartbeat `04:27:25-04:00`, `DESKTOP-P4UHIV5`, EDA livre, SHA `0b3458503f9c08c3632088a945d30adea0aee4f2`; `FF-high4.5ns-low8ns` PASS. M1 coletou esse SHA e reauditorou PASS: recibo `7d12dceae2b240b3facdbb3a352a7e43ecef385027f32715fbe88d7113de761b`, observação `e13757d8c0eaa393b9f25524e4586490ab0c158aaa09683279e2027aa76d0a11`.
 - Preparado `FF-high4ns-low8ns` (OMP1, 319 modelos, PEX/imagem pinados). Manifesto `6327c88e3c5abca7b82d8caf1e9f50fe0b7ac5273b41c282f038ee67152e09a1`; preflight `35b05b7d43235fbd1aa5ffc8eb4c348571cd7fb1fb68d5e297c66fac3c79edce`; handoff `ca34e0757c9c25c92de738ad0d50669a718f314c093d2a282b2957b2cc784da9`.
 - Supervisor condicionado ao PASS do ponto 4,5/8; handoff ainda aguarda publicação/adoção pelo timer M2. Diagnóstico A3; Fmax não qualificada.
+
+## 20/12/2026 — A3 tLOW FF 10/6,5 ns
+
+M2 OMP1, base fcf9c6e6, 319 modelos verificados. Âncora 10/7 PASS. Manter tHIGH 3,5/8 INCONCLUSIVE isolado conforme recibo ef90266b. Novo diagnóstico independente, sem Fmax qualificada. Aguardar adoção, recibo e reauditoria M1. Handoff SHA256 019a3d321b625e3b4b80d42c19f8e04a377c7e171ea87bf892b8bbae13bfca74.

@@ -106,3 +106,7 @@ Qualificação elétrica: NOT_CHARACTERIZED; signoff_achieved=false.
 - M1 coletou o mesmo SHA e concluiu auditoria independente PASS; recibo `7d12dceae2b240b3facdbb3a352a7e43ecef385027f32715fbe88d7113de761b`, observação `e13757d8c0eaa393b9f25524e4586490ab0c158aaa09683279e2027aa76d0a11`.
 - Próximo ponto diagnóstico isolado `FF-high4ns-low8ns`, OMP1, tLOW fixo 8 ns. Manifesto preparado `6327c88e3c5abca7b82d8caf1e9f50fe0b7ac5273b41c282f038ee67152e09a1`; preflight offline 319 modelos `35b05b7d43235fbd1aa5ffc8eb4c348571cd7fb1fb68d5e297c66fac3c79edce`; handoff `ca34e0757c9c25c92de738ad0d50669a718f314c093d2a282b2957b2cc784da9`.
 - Supervisor M2 encadeado para executar 4/8 após PASS de 4,5/8. Worktree de preparação baseado no SHA `0b345850`; pacote aguardando publicação e heartbeat de adoção. Continua `DIAGNOSTIC_ONLY`; não qualifica Fmax ou signoff.
+
+## 20/12/2026 — A3 tLOW FF 10/6,5 ns
+
+M2 OMP1, base fcf9c6e6, 319 modelos verificados. Âncora 10/7 PASS. Manter tHIGH 3,5/8 INCONCLUSIVE isolado conforme recibo ef90266b. Novo diagnóstico independente, sem Fmax qualificada. Aguardar adoção, recibo e reauditoria M1. Handoff SHA256 019a3d321b625e3b4b80d42c19f8e04a377c7e171ea87bf892b8bbae13bfca74.
