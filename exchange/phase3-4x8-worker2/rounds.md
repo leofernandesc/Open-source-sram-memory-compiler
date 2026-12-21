@@ -122,3 +122,12 @@ Independent pilot -4000/+125/+187 ps. DATA0 +156 PASS and +187 FAIL independentl
 ## 20/12/2026 — A3 tLOW FF 10/6,5 ns
 
 M2 OMP1, base fcf9c6e6, 319 modelos verificados. Âncora 10/7 PASS. Manter tHIGH 3,5/8 INCONCLUSIVE isolado conforme recibo ef90266b. Novo diagnóstico independente, sem Fmax qualificada. Aguardar adoção, recibo e reauditoria M1. Handoff SHA256 019a3d321b625e3b4b80d42c19f8e04a377c7e171ea87bf892b8bbae13bfca74.
+
+## 21/12/2026 — A2 FF DATA0, polaridades opostas
+
+Base 55975701. Lote v7 A2 FF DATA0 OMP1 no pacote `v7_a2_ff_opposite_20261221`.
+Quatro âncoras e refinamento adaptativo até largura medida de 50 ps. Os 82 decks
+incluem alternativas, com um caso por tick. Acompanhar `v7_a2_ff_opposite` e
+conferir recibos em `v7_a2_ff_opposite_results_20261221`. Preservar interrupções
+e inconclusões para revisão. Coleta independente M1 obrigatória. Diagnóstico
+sem signoff. O estado de execução depende do heartbeat após publicação.
