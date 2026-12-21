@@ -26,7 +26,8 @@ def main():
     args = parser.parse_args()
     queue.BUNDLE = BUNDLE
     queue.RESULTS = RESULTS
-    queue.WORK = queue.BASE / 'v7_m2_a3_ff_low625_worker_20261220'
+    # Keep the interrupted first attempt intact and retry in a fresh work tree.
+    queue.WORK = queue.BASE / 'v7_m2_a3_ff_low625_worker_retry1_20261220'
     queue.REL_BATCH = Path('build/phase3/v7_m2_a3_ff_low625_20261220')
     queue.HANDOFF_SHA = 'f569c167e638ea0c8ef1ace0d8c0a0acd1854904c63174d53940987046ef271e'
     data = queue.allocation()
