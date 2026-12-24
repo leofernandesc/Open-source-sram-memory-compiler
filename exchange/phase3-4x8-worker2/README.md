@@ -222,3 +222,13 @@ O ponto `FF-high5ns-low8ns` terminou PASS em M2 e passou pela reauditoria indepe
 ### Diagnósticos FF A3 de tHIGH — 18/12/2026
 
 A sequência OMP1, com tLOW=8 ns, avançou até `FF-high4.5ns-low8ns`: M2 PASS e auditoria independente M1 PASS no SHA `0b3458503f9c08c3632088a945d30adea0aee4f2`. O lote seguinte, `FF-high4ns-low8ns`, foi preparado em pacote isolado (319 modelos, PEX e imagem pinados) e encadeado no supervisor após PASS anterior. Handoff SHA256 `ca34e0757c9c25c92de738ad0d50669a718f314c093d2a282b2957b2cc784da9`; ainda requer publicação fast-forward e heartbeat de adoção antes da execução. Pontos diagnósticos não qualificam Fmax nem signoff.
+
+## Benchmark v7 FF de 24/12/2026
+
+Após a coleta independente de FF DATA7 e admissão pela M1, o supervisor testa
+OMP4, OMP2, OMP6 e OMP8, um caso por tick, sob os locks da M2. Referência
+FF-DATA7-setup-fall--1000ps OMP1 (1854,834 s). Conferir omp_reports no heartbeat
+e os originais em build/phase3/v7_m2_a2_ff_opposite_bits_20261222/omp_benchmark_20261224.
+Preservar tentativas interrompidas. Exigir ondas e correntes idênticas, mesmos
+gates, cruzamentos e resultado, além de ganho ≥1,15×. Revisar a melhor opção
+antes de alterar outra fila. Até lá manter OMP1. Diagnóstico sem signoff.

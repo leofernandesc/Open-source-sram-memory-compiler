@@ -53,6 +53,7 @@ import phase3_worker2_v7_a3_ff_4ns_queue as a3_ff_4ns
 import phase3_worker2_v7_a3_ff_3_5ns_queue as a3_ff_3_5ns
 import phase3_worker2_v7_a2_ff_opposite_queue as opposite
 import phase3_worker2_v7_a2_ff_opposite_bits_queue as opposite_bits
+import phase3_worker2_v7_omp as omp
 import phase3_worker2_v7_a3_ff_low65_queue as a3_ff_low65
 
 ROOT=worker.ROOT
@@ -162,6 +163,8 @@ def monitor():
     data['processes']=subprocess.run(['ps','-C','ngspice,magic,netgen','-o','pid,etime,pcpu,rss,comm'],text=True,capture_output=True).stdout
     data['memory_available_kib']=int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemAvailable:')))
     data['cpu_threads']=os.cpu_count()
+    if omp.ROOT.exists():
+        data['omp_reports'] = [worker.read_json(p) for p in sorted(omp.ROOT.glob('*/benchmark.json'))]
     write(STATE/'heartbeat.json',data)
     def git_input(args, payload):
         return subprocess.run(['git',*args],input=payload,cwd=ROOT,env=ENV,text=True,check=True,stdout=subprocess.PIPE,timeout=120).stdout.strip()
@@ -309,6 +312,11 @@ def tick():
                     publish('RUNNING_V7_A2_FF_OPPOSITE_BITS',pending)
                     run(sys.executable,'tools/phase3_worker2_v7_a2_ff_opposite_bits_queue.py','run')
                     publish('V7_A2_FF_OPPOSITE_BITS_STEP_COMPLETE',pending)
+                elif (opposite_bits.BUNDLE.exists() and omp.ready(opposite_bits.status())
+                      and omp.progress()[0] is not None):
+                    publish('RUNNING_V7_OMP', 'OMP%d' % omp.progress()[0])
+                    run(sys.executable, '-B', 'tools/phase3_worker2_v7_omp.py')
+                    publish('V7_OMP_STEP_COMPLETE', omp.progress()[1])
                 elif a3_ff_width.BUNDLE.exists():
                     widths = a3_ff_width.status().values()
                     script = 'tools/phase3_worker2_v7_a3_ff_width_queue.py'

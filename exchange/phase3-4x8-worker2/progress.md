@@ -119,3 +119,13 @@ incluem alternativas, com um caso por tick. Acompanhar `v7_a2_ff_opposite` e
 conferir recibos em `v7_a2_ff_opposite_results_20261221`. Preservar interrupções
 e inconclusões para revisão. Coleta independente M1 obrigatória. Diagnóstico
 sem signoff. O estado de execução depende do heartbeat após publicação.
+
+## Benchmark v7 FF de 24/12/2026
+
+Após a coleta independente de FF DATA7 e admissão pela M1, o supervisor testa
+OMP4, OMP2, OMP6 e OMP8, um caso por tick, sob os locks da M2. Referência
+FF-DATA7-setup-fall--1000ps OMP1 (1854,834 s). Conferir omp_reports no heartbeat
+e os originais em build/phase3/v7_m2_a2_ff_opposite_bits_20261222/omp_benchmark_20261224.
+Preservar tentativas interrompidas. Exigir ondas e correntes idênticas, mesmos
+gates, cruzamentos e resultado, além de ganho ≥1,15×. Revisar a melhor opção
+antes de alterar outra fila. Até lá manter OMP1. Diagnóstico sem signoff.
