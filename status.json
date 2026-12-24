@@ -115,10 +115,10 @@
     "FF-DATA7-hold-rise-+156ps": "PASS",
     "_decision_FF-DATA7": "BRACKET_OBSERVED"
   },
-  "updated_at": "2026-12-24T16:58:28-04:00",
+  "updated_at": "2026-12-24T17:03:33-04:00",
   "host": "DESKTOP-P4UHIV5",
-  "state": "BLOCKED_OPERATIONAL",
-  "detail": "Interrupted OMP attempt, preserve for review",
+  "state": "RUNNING_V7_OMP",
+  "detail": "OMP4",
   "official_counts": {
     "PASS": 6,
     "FAIL": 8,
@@ -411,12 +411,32 @@
   },
   "electrical_qualification": "NOT_CHARACTERIZED",
   "signoff_achieved": false,
-  "state_updated_at": "2026-12-24T16:57:24-04:00",
+  "state_updated_at": "2026-12-24T16:58:31-04:00",
   "checkout_sha": "3ce0a3a59256d5422910975d27684658de5e13ae",
-  "eda_busy": false,
-  "processes": "    PID     ELAPSED %CPU   RSS COMMAND\n",
-  "memory_available_kib": 16036736,
+  "eda_busy": true,
+  "processes": "    PID     ELAPSED %CPU   RSS COMMAND\n 590890       04:57  181 1694452 ngspice\n",
+  "memory_available_kib": 14168848,
   "cpu_threads": 8,
   "omp_reports": [],
-  "omp_interrupted": []
+  "omp_interrupted": [
+    {
+      "threads": 4,
+      "archived_at": "2026-12-24T20:58:31+00:00",
+      "reason": "Incomplete pre-simulation attempt preserved before retry",
+      "archive": "interrupted/4-pre-simulation-20261224T205831373219Z",
+      "files": {
+        "bench.spice": "01bcc78b406f7b486ace8fc5398335afcd12c3d765ad523dbee4e82fc146b877",
+        "binding.spice": "501cae6ba92e84fa20a446ddb8abd6035045b5df958e54fcfa7c7bc6586f60be",
+        "config.json": "16bc0c5b49f8de006c1bfd1b98059ef3e527be313d07378d9de0e3e776f56f14",
+        "fabric.spice": "b0dc2ef1510430008e27d85d1e8a33f101f02397d1b04a5985b104a543f6b75f",
+        "internals.json": "c22fc1fb095392afccd8e4a2ecde96f77e404ec87cb78f761db43a18c5a02a89",
+        "model_hashes.json": "3145e3762bf282bb0428afb9f28ef1710bb40c11447442d93b206c43369249b6",
+        "monitor.py": "cc05de996fab3ad8061debfcc88145f1b5531f7231b04fe4a5643f528c13b91b",
+        "preflight.json": "6afb130c57f7551bf8d1add81ebdbb2b86a5a56e0082b36e35992157607aff64",
+        "probes.json": "b19c414edf8b755e41369d1d5d4248eb7d71839b8f16b238a74ee58d594f67a1",
+        "schedule.json": "01644000175ff43b7766501af0647c571217fd15e37c8636596aacc074b63236",
+        "voltage_nodes.json": "87067b314c4a6bcc6f436ab628bfb9a60918e9caae3d05fb526fcde909f8c114"
+      }
+    }
+  ]
 }
