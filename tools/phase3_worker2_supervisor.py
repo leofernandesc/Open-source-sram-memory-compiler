@@ -165,6 +165,9 @@ def monitor():
     data['cpu_threads']=os.cpu_count()
     if omp.ROOT.exists():
         data['omp_reports'] = [worker.read_json(p) for p in sorted(omp.ROOT.glob('*/benchmark.json'))]
+        archives = omp.ROOT / omp.ARCHIVE_DIR
+        data['omp_interrupted'] = ([worker.read_json(p) for p in sorted(archives.glob('*.json'))]
+                                   if archives.exists() else [])
     write(STATE/'heartbeat.json',data)
     def git_input(args, payload):
         return subprocess.run(['git',*args],input=payload,cwd=ROOT,env=ENV,text=True,check=True,stdout=subprocess.PIPE,timeout=120).stdout.strip()

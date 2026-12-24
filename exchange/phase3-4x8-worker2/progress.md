@@ -129,3 +129,16 @@ e os originais em build/phase3/v7_m2_a2_ff_opposite_bits_20261222/omp_benchmark_
 Preservar tentativas interrompidas. Exigir ondas e correntes idênticas, mesmos
 gates, cruzamentos e resultado, além de ganho ≥1,15×. Revisar a melhor opção
 antes de alterar outra fila. Até lá manter OMP1. Diagnóstico sem signoff.
+
+### Revisão do runner OMP — 24/12/2026
+
+A primeira tentativa OMP4 na M2 no checkout `9825e104` parou antes da
+simulação: o monitor era invocado com `/case` como diretório de execução e o
+lock de `run_once.simulate` caía em `/`, sem permissão para o usuário do
+contêiner. O diretório preparado será preservado em
+`omp_benchmark_20261224/interrupted/4-pre-simulation-<UTC>/`, com manifesto de
+hashes ao lado, e OMP4 recomeça com os arquivos de execução em `/case/run`,
+mantendo `/work` somente leitura. Qualquer tentativa nova com artefatos de
+simulação continua bloqueada para revisão. O heartbeat publica
+`omp_reports` e `omp_interrupted`; a referência OMP1 permanece inalterada.
+`DIAGNOSTIC_ONLY`, sem signoff.
