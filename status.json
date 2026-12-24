@@ -115,10 +115,10 @@
     "FF-DATA7-hold-rise-+156ps": "PASS",
     "_decision_FF-DATA7": "BRACKET_OBSERVED"
   },
-  "updated_at": "2026-12-24T17:28:59-04:00",
+  "updated_at": "2026-12-24T17:34:04-04:00",
   "host": "DESKTOP-P4UHIV5",
   "state": "RUNNING_V7_OMP",
-  "detail": "OMP4",
+  "detail": "OMP2",
   "official_counts": {
     "PASS": 6,
     "FAIL": 8,
@@ -411,13 +411,79 @@
   },
   "electrical_qualification": "NOT_CHARACTERIZED",
   "signoff_achieved": false,
-  "state_updated_at": "2026-12-24T16:58:31-04:00",
+  "state_updated_at": "2026-12-24T17:33:14-04:00",
   "checkout_sha": "3ce0a3a59256d5422910975d27684658de5e13ae",
   "eda_busy": true,
-  "processes": "    PID     ELAPSED %CPU   RSS COMMAND\n 590890       30:24  258 1716764 ngspice\n",
-  "memory_available_kib": 14312180,
+  "processes": "    PID     ELAPSED %CPU   RSS COMMAND\n 596550       00:48 99.9 1072108 ngspice\n",
+  "memory_available_kib": 14923972,
   "cpu_threads": 8,
-  "omp_reports": [],
+  "omp_reports": [
+    {
+      "threads": 4,
+      "baseline": "46a6bae91a18c2fbc31ad000e9be611fe34660e655db899d582b97243567591a",
+      "image": "isaiassh/unic-cass-tools@sha256:921d95e8cd03b8fbe5cec683ea14add4c1b6e0db1d5d05187fac7deb16b5e0f8",
+      "runner": "01b424ce20592024e58e787a8285a30eda95c4346202d4ed9a01a1472c1f730c",
+      "files": {
+        ".uniform_simulator.lock": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "monitor.py": "cc05de996fab3ad8061debfcc88145f1b5531f7231b04fe4a5643f528c13b91b",
+        "observation.json": "83429d807241306d8d280456d2c20b18e8d6a32564856fdd08952ec94d09a5f7",
+        "run/attempt.json": "37f77e633b889abbca40fc06ddb313883a2f9a4fce0b9321f8a62e8598a88c3d",
+        "run/bench.spice": "01bcc78b406f7b486ace8fc5398335afcd12c3d765ad523dbee4e82fc146b877",
+        "run/binding.spice": "501cae6ba92e84fa20a446ddb8abd6035045b5df958e54fcfa7c7bc6586f60be",
+        "run/config.json": "16bc0c5b49f8de006c1bfd1b98059ef3e527be313d07378d9de0e3e776f56f14",
+        "run/currents.dat": "711945a7691ad1c8f1a8fb1c38f4e5264b7af78e994eceabcf9bbb50e6a3a921",
+        "run/fabric.spice": "b0dc2ef1510430008e27d85d1e8a33f101f02397d1b04a5985b104a543f6b75f",
+        "run/internals.json": "c22fc1fb095392afccd8e4a2ecde96f77e404ec87cb78f761db43a18c5a02a89",
+        "run/model_hashes.json": "3145e3762bf282bb0428afb9f28ef1710bb40c11447442d93b206c43369249b6",
+        "run/ngspice.log": "814ce4155599b310f2065c01a01d0c8a442cc6b2d097afd7fec12104622e6f67",
+        "run/preflight.json": "6afb130c57f7551bf8d1add81ebdbb2b86a5a56e0082b36e35992157607aff64",
+        "run/probes.json": "b19c414edf8b755e41369d1d5d4248eb7d71839b8f16b238a74ee58d594f67a1",
+        "run/progress.jsonl": "9de846751eb3f716a95fbe0dd300aa9d660e2c0b3592fa34d1d50a3161ce4100",
+        "run/schedule.json": "01644000175ff43b7766501af0647c571217fd15e37c8636596aacc074b63236",
+        "run/simulation.json": "9bc20d751f193d2ff38b72c941b03eae799f791772472faae5d18b33b5ea86e1",
+        "run/voltage_nodes.json": "87067b314c4a6bcc6f436ab628bfb9a60918e9caae3d05fb526fcde909f8c114",
+        "run/waveform.dat": "0922727b33ac69439c3d33fc6c9f55e4b3bbb2f4e706ecab32a731ed3a006b10"
+      },
+      "metrics": {
+        "equivalent": true,
+        "speedup": 0.9246600553986397,
+        "elapsed_s": 2005.9633926019887,
+        "eligible_for_review": false,
+        "status": "PASS",
+        "crossings": {
+          "data_crossings_s": [
+            1.4901003769417133e-07,
+            1.4902504260212482e-07,
+            1.4904003804805869e-07
+          ],
+          "clock_crossings_s": [
+            1.5000999999999998e-07,
+            1.5002499999999997e-07,
+            1.5003999999999996e-07
+          ],
+          "leading_fall_crossings_s": null,
+          "measured_ps": 999.9573978751438
+        },
+        "gates": {
+          "effective_stimulus": true,
+          "strong_host": true,
+          "target_steady_current": true,
+          "independent_protocol": true,
+          "unique_write_enable": true,
+          "control_address_wordlines": true,
+          "independent_retention": true,
+          "target_read_ownership": true,
+          "target_other_lanes": true,
+          "independent_reads": true
+        },
+        "returncode": 0,
+        "model_files_verified": 319,
+        "errors": []
+      },
+      "qualification": "DIAGNOSTIC_ONLY",
+      "signoff_achieved": false
+    }
+  ],
   "omp_interrupted": [
     {
       "threads": 4,
