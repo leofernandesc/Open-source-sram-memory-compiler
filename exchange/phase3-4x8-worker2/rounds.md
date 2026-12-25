@@ -154,3 +154,7 @@ mantendo `/work` somente leitura. Qualquer tentativa nova com artefatos de
 simulação continua bloqueada para revisão. O heartbeat publica
 `omp_reports` e `omp_interrupted`; a referência OMP1 permanece inalterada.
 `DIAGNOSTIC_ONLY`, sem signoff.
+
+## 25/12/2026 — A3 FF tLOW
+
+A3 FF 10/6,125 ns em OMP1, após PASS reauditorado de 10/6,25 ns. Benchmark equivalente em 2/4/6/8 threads, abaixo do ganho de 1,15×. Aguardar recibo e coleta independente.
