@@ -213,7 +213,14 @@ def tick():
                     publish('V7_TT_CASE_COMPLETE')
                 elif a2_addr_ff_refine.BUNDLE.exists() and any(state == 'PENDING' for state in a2_addr_ff_refine.status().values()):
                     publish('RUNNING_V7_A2_ADDR_FF_REFINE', 'FF ADDR0 read setup fall -250ps; one sealed case per tick')
-                    run(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_refine_queue.py', 'run')
+                    error_path = BASE/'phase3-worker2-a2-addr-ff-error.json'
+                    previous = error_path.stat().st_mtime_ns if error_path.exists() else None
+                    try:
+                        run(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_refine_queue.py', 'run')
+                    except subprocess.CalledProcessError as error:
+                        if error_path.exists() and error_path.stat().st_mtime_ns != previous:
+                            raise RuntimeError(worker.read_json(error_path)['error'][:500]) from error
+                        raise
                     publish('V7_A2_ADDR_FF_REFINE_STEP_COMPLETE')
                 elif a2_addr_ff.BUNDLE.exists() and any(state == 'PENDING' for state in a2_addr_ff.status().values()):
                     publish('RUNNING_V7_A2_ADDR_FF', 'FF ADDR0 read setup fall, OMP1')
