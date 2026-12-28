@@ -57,6 +57,7 @@ import phase3_worker2_v7_omp as omp
 import phase3_worker2_v7_a3_ff_low65_queue as a3_ff_low65
 import phase3_worker2_v7_a3_ff_low6125_queue as a3_ff_low6125
 import phase3_worker2_v7_a3_ff_low6075_queue as a3_ff_low6075
+import phase3_worker2_v7_a2_addr_ff_queue as a2_addr_ff
 
 ROOT=worker.ROOT
 BASE=ROOT/'build/phase3'
@@ -160,6 +161,8 @@ def monitor():
     previous=worker.read_json(STATE/'status.json') if (STATE/'status.json').exists() else {'state':'NOT_STARTED','detail':None}
     data=snapshot(previous['state'],previous.get('detail'))
     data['state_updated_at']=previous.get('updated_at')
+    if a2_addr_ff.BUNDLE.exists():
+        data['v7_a2_addr_ff'] = a2_addr_ff.status()
     data['checkout_sha']=run('git','rev-parse','HEAD',capture=True).strip()
     data['eda_busy']=busy()
     data['processes']=subprocess.run(['ps','-C','ngspice,magic,netgen','-o','pid,etime,pcpu,rss,comm'],text=True,capture_output=True).stdout
@@ -205,6 +208,10 @@ def tick():
                     publish('RUNNING_V7_TT', 'Seven allocated v7 TT cases; one sealed case per tick')
                     run(sys.executable, 'tools/phase3_worker2_v7_queue.py', 'run')
                     publish('V7_TT_CASE_COMPLETE')
+                elif a2_addr_ff.BUNDLE.exists() and any(state == 'PENDING' for state in a2_addr_ff.status().values()):
+                    publish('RUNNING_V7_A2_ADDR_FF', 'FF ADDR0 read setup fall, OMP1')
+                    run(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_queue.py', 'run')
+                    publish('V7_A2_ADDR_FF_CASE_COMPLETE')
                 elif a1_reproduction.BUNDLE.exists() and any(state == 'PENDING' for state in a1_reproduction.status().values()):
                     publish('RUNNING_V7_A1_REPRODUCTION', 'Original TT-25ps-5ff pinned deck; missing external receipt')
                     run(sys.executable, 'tools/phase3_worker2_v7_a1_reproduction_queue.py', 'run')

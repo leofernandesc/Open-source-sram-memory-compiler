@@ -150,3 +150,5 @@ A3 FF 10/6,125 ns em OMP1, após PASS reauditorado de 10/6,25 ns. Benchmark equi
 ## 25/12/2026 — A3 FF 10/6,075 ns
 
 Após PASS FF 10/6,125 ns em 1380778c e reauditoria independente PASS, alocado FF 10/6,075 ns OMP1. Preflight de 319 modelos aprovado. Handoff 8bced2ab6fc16404a62d4856fc5cdb69a9c668c582f6c5e1fb3d04d3d1796fae. Aguardar execução e coleta. DIAGNOSTIC_ONLY, sem signoff.
+
+- 28/12/2026 — A2 v7 FF ADDR0 leitura setup fall. Âncoras −1000/+500 ps, 1,8 V e 27 °C, OMP1. 319 modelos por caso verificados em preflight. Aguardar execução e reauditoria M1.
