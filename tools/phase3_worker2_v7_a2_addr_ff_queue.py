@@ -90,10 +90,15 @@ def check(data):
 
 def status():
     data = read(BUNDLE / 'handoff.json')
-    return {case: read(RESULTS / case / 'receipt.json')['status']
-            if (RESULTS / case / 'receipt.json').is_file() else 'PENDING'
-            for case in data['cases']}
-
+    states = {case: read(RESULTS / case / 'receipt.json')['status']
+              if (RESULTS / case / 'receipt.json').is_file() else 'PENDING'
+              for case in data['cases']}
+    refine = EXCHANGE / 'v7_a2_addr_ff_refine_20261228' / 'handoff.json'
+    if refine.is_file():
+        sidecar = EXCHANGE / 'v7_a2_addr_ff_refine_results_20261228'
+        for case in json.loads(refine.read_text())['cases']:
+            states[case] = read(sidecar / case / 'receipt.json')['status'] if (sidecar / case / 'receipt.json').is_file() else 'PENDING'
+    return states
 
 def audit(work, run, output):
     code = "import sys; from pathlib import Path; sys.path.insert(0,sys.argv[1]); import phase3_4x8_v7_a2_addr_ff_observer as o; o.write(Path(sys.argv[3]),o.audit(Path(sys.argv[2])))"
@@ -143,6 +148,12 @@ def publish(data, case, run):
 
 
 def run_one(data):
+    refine = EXCHANGE / 'v7_a2_addr_ff_refine_20261228' / 'handoff.json'
+    if refine.is_file():
+        pending = status()
+        if any(pending.get(case) == 'PENDING' for case in json.loads(refine.read_text())['cases']):
+            command(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_refine_queue.py', 'run')
+            return True
     require(socket.gethostname() == data['host'], 'Wrong worker host')
     require(command('git','branch','--show-current',capture=True).strip()==BRANCH, 'Wrong worker branch')
     require(not command('git','status','--porcelain',capture=True).strip(), 'Dirty worker checkout')
@@ -173,7 +184,8 @@ def run_one(data):
 
 
 def collect(data,target):
-    for case,state in status().items():
+    for case in data['cases']:
+        state = status()[case]
         if state=='PENDING':
             continue
         result=RESULTS/case
