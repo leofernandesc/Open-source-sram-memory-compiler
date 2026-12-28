@@ -21,7 +21,7 @@ RESULTS = EXCHANGE / 'v7_a2_addr_ff_refine_results_20261228'
 WORK = BASE / 'v7_m2_a2_addr_ff_refine_worker_20261228'
 REL_BATCH = Path('build/phase3/v7_a2_addr_ff_refine_20261228')
 BRANCH = 'integration/phase3-4x8-worker2'
-HANDOFF_SHA = 'af3d8c28ec21e4beb06a2ab5abb19c77554eae3856a45e235886d97c5bebb4a6'
+HANDOFF_SHA = '049135704326d6776bca88c9fef666e476477362e7b859ec7f897edafd6362dd'
 CHUNK = 32 * 2**20
 
 
