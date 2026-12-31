@@ -60,6 +60,7 @@ import phase3_worker2_v7_a3_ff_low6075_queue as a3_ff_low6075
 import phase3_worker2_v7_a2_addr_ff_queue as a2_addr_ff
 import phase3_worker2_v7_a2_addr_ff_refine_queue as a2_addr_ff_refine
 import phase3_worker2_v7_a2_addr_ff_refine125_queue as a2_addr_ff_refine125
+import phase3_worker2_v7_a2_addr_ff_refine312_queue as a2_addr_ff_refine312
 
 ROOT=worker.ROOT
 BASE=ROOT/'build/phase3'
@@ -169,6 +170,8 @@ def monitor():
         data['v7_a2_addr_ff_refine'] = a2_addr_ff_refine.status()
     if a2_addr_ff_refine125.BUNDLE.exists():
         data['v7_a2_addr_ff_refine125'] = a2_addr_ff_refine125.status()
+    if a2_addr_ff_refine312.BUNDLE.exists():
+        data['v7_a2_addr_ff_refine312'] = a2_addr_ff_refine312.status()
     data['checkout_sha']=run('git','rev-parse','HEAD',capture=True).strip()
     data['eda_busy']=busy()
     data['processes']=subprocess.run(['ps','-C','ngspice,magic,netgen','-o','pid,etime,pcpu,rss,comm'],text=True,capture_output=True).stdout
@@ -231,6 +234,12 @@ def tick():
                             'FF ADDR0 read setup fall +125ps; one sealed M2 case per tick')
                     run(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_refine125_queue.py', 'run')
                     publish('V7_A2_ADDR_FF_REFINE125_STEP_COMPLETE')
+                elif (a2_addr_ff_refine312.BUNDLE.exists()
+                      and any(state == 'PENDING' for state in a2_addr_ff_refine312.status().values())):
+                    publish('RUNNING_V7_A2_ADDR_FF_REFINE312',
+                            'FF ADDR0 read setup fall +312ps; one sealed M2 case per tick')
+                    run(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_refine312_queue.py', 'run')
+                    publish('V7_A2_ADDR_FF_REFINE312_STEP_COMPLETE')
                 elif a2_addr_ff.BUNDLE.exists() and any(state == 'PENDING' for state in a2_addr_ff.status().values()):
                     publish('RUNNING_V7_A2_ADDR_FF', 'FF ADDR0 read setup fall, OMP1')
                     run(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_queue.py', 'run')
