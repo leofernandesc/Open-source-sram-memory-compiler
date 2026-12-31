@@ -63,6 +63,7 @@ import phase3_worker2_v7_a2_addr_ff_refine125_queue as a2_addr_ff_refine125
 import phase3_worker2_v7_a2_addr_ff_refine312_queue as a2_addr_ff_refine312
 import phase3_worker2_v7_a2_addr_ff_refine218_queue as a2_addr_ff_refine218
 import phase3_worker2_v7_a2_addr_ff_refine265_queue as a2_addr_ff_refine265
+import phase3_worker2_v7_a2_addr1_ff_setup_fall_queue as addr1_ff
 
 ROOT=worker.ROOT
 BASE=ROOT/'build/phase3'
@@ -178,6 +179,8 @@ def monitor():
         data['v7_a2_addr_ff_refine218'] = a2_addr_ff_refine218.status()
     if a2_addr_ff_refine265.BUNDLE.exists():
         data['v7_a2_addr_ff_refine265'] = a2_addr_ff_refine265.status()
+    if addr1_ff.BUNDLE.exists():
+        data['v7_a2_addr1_ff_setup_fall'] = addr1_ff.status()
     data['checkout_sha']=run('git','rev-parse','HEAD',capture=True).strip()
     data['eda_busy']=busy()
     data['processes']=subprocess.run(['ps','-C','ngspice,magic,netgen','-o','pid,etime,pcpu,rss,comm'],text=True,capture_output=True).stdout
@@ -258,6 +261,10 @@ def tick():
                             'FF ADDR0 read setup fall +265ps; one sealed M2 case per tick')
                     run(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_refine265_queue.py', 'run')
                     publish('V7_A2_ADDR_FF_REFINE265_STEP_COMPLETE')
+                elif addr1_ff.BUNDLE.exists() and addr1_ff.ready():
+                    publish('RUNNING_V7_A2_ADDR1_FF', 'FF ADDR1 read setup fall, OMP1')
+                    run(sys.executable, 'tools/phase3_worker2_v7_a2_addr1_ff_setup_fall_queue.py', 'run')
+                    publish('V7_A2_ADDR1_FF_STEP_COMPLETE')
                 elif a2_addr_ff.BUNDLE.exists() and any(state == 'PENDING' for state in a2_addr_ff.status().values()):
                     publish('RUNNING_V7_A2_ADDR_FF', 'FF ADDR0 read setup fall, OMP1')
                     run(sys.executable, 'tools/phase3_worker2_v7_a2_addr_ff_queue.py', 'run')
